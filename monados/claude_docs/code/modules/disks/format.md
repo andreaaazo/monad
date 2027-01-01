@@ -32,8 +32,7 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
 
 ## Open points
 
-- Python back in the script by another name, as `zfs_2_3`: no test sees it until one limits all that a cloud server
-  holds in memory. A compiler: `test:iso`.
+- Back by another name, as `zfs_2_3`: Python is seen by `test-installer-memory`, a compiler by `test:iso`.
 - No test formats a disk that was in ZFS, since only its `ztest` writes true labels; one on a partition was only read, in
   `disk-deactivate.jq`.
 - A `size` of the partner too small stops the format after the wipe (trial). With a system disk

@@ -26,16 +26,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`close.md`).
 - A cut at any write, or in the middle of one, left a passphrase that opens (trial, on images with two and three keys): the
   new slot is written and synced, then the old one is wiped. With no slot free it writes over the old one, and a cut left
-  a disk that nothing opens (trial; `crypt_keyslot_change_by_passphrase`, cryptsetup 2.8.9): that takes 32 keys, and a disk
-  of ours starts with three at most.
+  a disk that nothing opens (trial; cryptsetup 2.8.9): that takes 32 keys, and a disk of ours starts with three at most.
 - The recovery key of a workstation is a slot of its own, with a token, another for each disk: disko runs
   `systemd-cryptenroll --recovery-key`. `--wipe-slot=recovery` writes the new one before it wipes the old (systemd 262.2;
-  trial), and leaves the passphrase, the way in while the new paper is not tried. It remembers the passphrase for two and a
-  half minutes, and then does not ask it for the next disk (`ask-password-api.c`).
+  trial), and leaves the passphrase, the way in while the new paper is not tried. For two and a half minutes it remembers the
+  passphrase, and does not ask it again (`ask-password-api.c`).
 - A server takes only 8 groups of 8 letters: `installer open` and `installer repair` refuse another form
   (`errUnlike`, `open.go`), so the steps make one as `server.nix` does.
 - On a workstation the words are made where they are typed at a start, on a text console
-  (`claude_docs/code/modules/keyboard.md`). It pastes nothing, so each command is short.
+  (`claude_docs/code/modules/keyboard.md`), which pastes nothing.
 
 ## What it does not do
 
@@ -43,6 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   cloud it is another server (ADR 0084).
 - An SSD may keep the blocks of the old slot in its flash (`FAQ.md` 5.19, 2.8.9).
 - A disk that was out keeps the old one. On md its header comes back with the copy; on btrfs the steps are done again.
+- A format by hand prints the recovery key on stdout, which a pipe keeps; the installer does not.
 
 ## Rejected
 
@@ -50,8 +50,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `luksAddKey`, a try, then `luksRemoveKey` | typed again on a disk already done, the new one is taken away, and no passphrase is left (trial) |
 | A command of ours | it would do what `luksChangeKey` does (principle 19), and a workstation has no `monad-disks` |
-| A loop over the disks | it cannot be typed by hand on a text console |
-| The names of the disks in the steps | one more for each layout, and the one left out still opens |
+| A loop over the disks | too long for a text console |
+| The names of the disks in the steps | one left out still opens |
 
 ## Tests
 
@@ -64,5 +64,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Not tried: a real disk; the real `sudo` and `cryptsetup` on a terminal; a start with the new passphrase on a
-  workstation.
+- Not tried: a real disk; `sudo` and `cryptsetup` on a terminal; a start of a workstation by the new one.

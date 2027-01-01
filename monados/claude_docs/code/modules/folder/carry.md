@@ -29,23 +29,20 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 - `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it replaces a device, or
   holds one thing more, which Nix might read.
-- `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
-  `tar` on the PC names what it takes, and keeps what it replaces.
+- `cloud install` and `cloud mend` write it. At home `monad-files` gives it with its `key.pub`, by the address of who enters (`SSH_CONNECTION`). The
+  `tar` on the PC keeps what it replaces.
 
 ## A round
 
-1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, or ten minutes. With no way to one
+1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, ten minutes. With no way to one
    nothing leaves.
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.
 3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.
-4. It goes up under another name, synced, then renamed; then older ones go. One of a device not in the folder goes after a day: it
-   may be new.
-5. Each new file is taken. One that does not open has three tries a day from each server. When this PC lacks something, the owner reads it, and
-   each file has its tries again once mended. Facts say it, never a program's words, which who left the file may choose: a
-   key, room in the history, 1 GiB on the disk.
-6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes (trial). One that
-   stands still has its share of nine minutes; one that floods, 256 names of devices, 256 of nobody, 1 MiB.
+4. It goes up under another name, synced, then renamed; then older ones go. What else goes, and when: `carry-told.md`.
+5. Each new file is taken, also from a server that writes nothing. One that does not open has three tries a day from each server.
+6. What failed, whose fault it is and what the owner reads: `carry-told.md`. A server that stands still has its share of the nine minutes; one
+   that floods has 256 names of devices, 256 of nobody, and 1 MiB.
 
 ## A taking, in order
 
@@ -53,8 +50,8 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 2. The hash in the name, or it was cut.
 3. age opens it.
 4. Git reads the bundle in a history apart, with 512 MiB and two minutes of processor: a file of 300 KiB asks for 300 MiB. In one
-   thread: with 32 it did not start (trial).
-5. The note must be signed by the device that the name says. Whoever was in the folder can seal.
+   thread: with 32 it did not start.
+5. The note must be signed by the device that the name says. Whoever was in can seal.
 6. No object past 256 MiB: each look reads it.
 7. Only then `refs/devices/<name>`, unless it holds that change.
 
@@ -67,17 +64,16 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 ## The PC is lost
 
-The key of the stick opens what the servers hold: `Gather` takes each file as above, and gives the last change of each device to `restore`
-(`restore.md`).
+The key of the stick opens what the servers hold: `Gather` takes each file as above (`restore.md`).
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
-| `LoadCredential` | each program of the person reads it while the round runs |
-| Steps by hand | they check no signature |
+| `LoadCredential` | the person's programs read it during the round |
+| Steps by hand | no signature checked |
 
 ## Open points
 
-- A device that went out fills the disk of a server, or deletes, until its update.
-- A program killed for memory uses a try: a day at most.
+- A device that went out fills the disk of a server, or deletes, until it is shut (`servers.md`).
+- A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.

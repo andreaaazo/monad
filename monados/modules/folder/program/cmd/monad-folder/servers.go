@@ -32,6 +32,18 @@ const (
 	sshCommand  = "ssh"
 	updatesWord = "updates"
 
+	// Shut lets nobody into the account by which the devices leave their copies on a server, then
+	// ends who is in it, also one that was on the way in: sshd enters no ChrootDirectory that a
+	// group may write in. A start of the server opens it again, to who its version lets in.
+	shut = `place=/var/lib/%[1]s
+[ -d "$place" ] || exit 0
+chmod g+w "$place"
+shut=$?
+sleep 1
+pkill -KILL -u %[1]s || [ $? = 1 ] || exit 1
+exit $shut`
+
+	wrong  = "\"When Something Goes Wrong\" of README.md says what to do"
 	byHand = "the folder has no address of it: do \"Update a Server\" of README.md"
 )
 
@@ -146,6 +158,15 @@ func (turn *turn) goes(ctx context.Context, pass func(context.Context, *turn) er
 	}
 }
 
+// root runs something on the server as root, which asks the password on the terminal.
+func (turn *turn) root(ctx context.Context, words ...string) error {
+	runs := exec.CommandContext(ctx, sshCommand, slices.Concat(turn.ssh,
+		[]string{"-t", turn.server.at(), "sudo"}, words)...)
+	runs.Stdin, runs.Stdout, runs.Stderr = os.Stdin, os.Stdout, os.Stderr
+
+	return runs.Run()
+}
+
 // stopped is why a server is left when the owner stops the round, or nothing for one that is done.
 func (turn *turn) stopped() error {
 	switch {
@@ -175,7 +196,8 @@ func (round *round) asks(ctx context.Context, turn *turn) error {
 	return err
 }
 
-// ends is the first pass: a restart began the only trial of a server that waited for it, and the
+// ends is for who has the version already: a restart began the only trial of a server that waited
+// for it, and the
 // minutes of that pass.
 func (round *round) ends(ctx context.Context, turn *turn) error {
 	if !turn.isKept {
@@ -190,15 +212,15 @@ func (round *round) ends(ctx context.Context, turn *turn) error {
 	return round.stays(ctx, turn)
 }
 
-// goes takes each server as far as it goes: first the ones that have the version already, then the
-// update of all the others, then one restart at a time.
+// goes takes each server as far as it goes: all are shut, then come the ones that have the version
+// already, then the update of all the others, then one restart at a time.
 func (round *round) goes(ctx context.Context, servers []*server) []*turn {
 	turns := make([]*turn, 0, len(servers))
 	for _, server := range servers {
 		turns = append(turns, &turn{server: server})
 	}
 	for _, pass := range []func(context.Context, *turn) error{
-		round.asks, round.ends, round.takes, round.settles,
+		round.asks, round.shuts, round.ends, round.takes, round.settles,
 	} {
 		for _, turn := range turns {
 			turn.goes(ctx, pass)
@@ -284,7 +306,7 @@ func (round *round) nh(ctx context.Context, turn *turn, word string) error {
 	err := runs.Run()
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		//nolint:err113 // The words are for the owner.
-		return errors.New("nh os " + word + " did not end well, as it says above")
+		return errors.New("nh os " + word + " did not end well, as it says above: " + wrong)
 	}
 
 	return err
@@ -295,10 +317,7 @@ func (round *round) nh(ctx context.Context, turn *turn, word string) error {
 func (*round) says(ctx context.Context, turn *turn) (bool, error) {
 	const open, mute = 65, 255
 
-	asks := exec.CommandContext(ctx, sshCommand, slices.Concat(turn.ssh,
-		[]string{"-t", turn.server.at(), "sudo", "monad-boot", "stays"})...)
-	asks.Stdin, asks.Stdout, asks.Stderr = os.Stdin, os.Stdout, os.Stderr
-	err := asks.Run()
+	err := turn.root(ctx, "monad-boot", "stays")
 	ended, isEnded := errors.AsType[*exec.ExitError](err)
 	switch {
 	case !isEnded:
@@ -330,6 +349,25 @@ func (round *round) settles(ctx context.Context, turn *turn) error {
 	return round.stays(ctx, turn)
 }
 
+// shuts is before any server is updated: until it starts again no device leaves files there.
+func (round *round) shuts(ctx context.Context, turn *turn) error {
+	if turn.isKept {
+		return nil
+	}
+	err := tell("\n" + turn.server.Name + " first takes no more files from any device, until it " +
+		"starts again. It asks your password there.\n")
+	if err != nil {
+		return err
+	}
+	err = turn.root(ctx, "sh", "-c", "'"+fmt.Sprintf(shut, round.given.Carry.Account)+"'")
+	if _, ended := errors.AsType[*exec.ExitError](err); ended {
+		//nolint:err113 // The words are for the owner.
+		return errors.New("it may still take files from who went out, as it says above: " + wrong)
+	}
+
+	return err
+}
+
 // stays waits until the version of a server is written for good, and says how the ones of before
 // go.
 func (round *round) stays(ctx context.Context, turn *turn) error {
@@ -347,8 +385,8 @@ func (round *round) stays(ctx context.Context, turn *turn) error {
 	}
 }
 
-// takes is the second pass: each other server gets its version before any restarts again, since
-// until then it lets in who went out.
+// takes gives each other server its version before any restarts again, since until then it lets in
+// who went out.
 func (round *round) takes(ctx context.Context, turn *turn) error {
 	if turn.isKept {
 		return nil
@@ -381,7 +419,7 @@ func (round *round) waits(ctx context.Context) error {
 
 // judge says which system each machine of a folder gets.
 func (given *settings) judge() *judge.Judge {
-	return &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix}
+	return &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix, Wait: given.wait}
 }
 
 // tell says something on the terminal of the person.

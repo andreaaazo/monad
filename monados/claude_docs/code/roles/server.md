@@ -23,20 +23,21 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 ## At rest
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
-  plain NixOS.
-- The plain one has no encryption and no copy: "Open points".
-- Limits: 1% of one core; plain NixOS's and 10%, once they are apart by 0.2% of a core at least; 256 MiB beyond
+  plain NixOS ("Open points").
+- Then a third machine enters both by SSH: an empty command, and the first after a restart, from the kernel on; ours alone opens
+  disks and asks for an address. `late-card` of `wide.nix` is undone, and a start that waits for a disk is red.
+- These, and how often a task ran, have no limit yet: twice the worst, after thirty runs.
+- Limits: 1% of one core; plain NixOS's and 10%, once 0.2% of a core apart; 256 MiB beyond
   it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
   passes. Both miss the journals ("Open points"). From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
-- Why 0.2: 10% of plain NixOS is 0.02, and the windows of one machine differ by 0.07 (the manager, by delegation).
-- Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
-  the gap was over twice as wide with it (trial). Without `tsc` the run stops.
-- **It does not see** what a program holds once a name resolves, as 31 MiB of chronyd until #538, nor `nix-leftovers`, off where
+- Why 0.2: plain NixOS's windows differ by 0.07. It has 0.19 to 0.30: past 0.5 a red names a slow runner.
+- Both read the time by `tsc`: with the `acpi_pm` of nixpkgs' tests the gap was twice as wide (trial).
+- **It does not see** what a program holds once a name resolves, nor `nix-leftovers`, off where
   the store is the PC's (`tests/nodes.nix`).
 - The processor from `/proc/schedstat`, in nanoseconds: `/proc/stat` misses what is shorter than a tick.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
-  `/proc/zoneinfo`), which neither counts: they moved the plain one by 14 MiB from a start to the next (trial). What the
-  firmware takes is in neither: UEFI leaves the server 86 MiB less than the BIOS of the plain one.
+  `/proc/zoneinfo`), which neither counts: 14 MiB from a start to the next (trial). What UEFI
+  takes, 86 MiB more than BIOS, is in neither.
 
 ## What it costs (S19)
 
@@ -74,5 +75,4 @@ Left out, as it answers no threat:
   not also of LUKS, md and seven more disks, and both limits would say more.
 - The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
   their size: chosen before the first server.
-- `monad-guard` still makes 15 of the cloud server's 50 wakeups a second (trial, an older guard): fewer take inotify,
-  85 lines more in what brings a server back: not worth it.
+- `monad-guard` still looks each second: to wait by inotify costs 85 lines in what brings a server back.

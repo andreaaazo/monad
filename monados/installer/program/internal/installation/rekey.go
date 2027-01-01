@@ -28,8 +28,9 @@ went out if you changed it since, or with a copy of the stick as it is now: dest
 other key opens the disks in use any more.
 `
 
-const rekeyingFormat = `The new version of %[1]s is whole, and the stick of the key was being
-changed: if a start asks for the recovery passphrase, type it. Once the cause is gone, run again:
+const rekeyingFormat = `The new version of %[1]s is whole, with the new password of %[2]s, and the
+stick of the key was being changed: if a start asks for the recovery passphrase, type it.
+` + stillEnterText + `Once the cause is gone, run again:
 installer repair %[1]s`
 
 var (
@@ -72,7 +73,7 @@ func (todo *job) rekey(ctx context.Context) error {
 		return errTwoKeys
 	default:
 	}
-	todo.state = stateError(fmt.Sprintf(rekeyingFormat, todo.host))
+	todo.state = stateError(fmt.Sprintf(rekeyingFormat, todo.host, todo.plan.Name))
 
 	key, stick := draw(keySize), partitions+todo.plan.Server.Layout.Stick
 	if addErr := todo.addKey(ctx, key); addErr != nil {

@@ -22,7 +22,10 @@ let
       ./.
       {
         _file = toString ./tests.nix;
-        _module.args = { inherit server; };
+        _module.args = {
+          inherit (packages) installer;
+          inherit server;
+        };
         nixpkgs.hostPlatform = "x86_64-linux";
       }
     ];
@@ -90,6 +93,35 @@ let
     map (file: lib.removePrefix "${data}/" (toString file)) (
       lib.filesystem.listFilesRecursive data
     );
+
+  taking =
+    packages:
+    let
+      machine = {
+        config = {
+          boot.initrd.systemd.contents = { };
+          environment.systemPackages = packages;
+          system = {
+            build = {
+              diskoScript = null;
+              initialRamdisk.overrideAttrs = _: { inputDerivation = null; };
+              toplevel = null;
+            };
+            path.inputDerivation = null;
+          };
+        };
+        extendModules = _: machine;
+      };
+    in
+    machine;
+
+  startless =
+    machine:
+    machine.extendModules {
+      modules = [
+        { system.build.initialRamdisk = lib.mkForce iso.pkgs.emptyDirectory; }
+      ];
+    };
 
   sectionOf =
     title:
@@ -228,20 +260,7 @@ in
                 xdg.configFile.example.source = example "setting";
               };
           };
-          server = {
-            config = {
-              boot.initrd.systemd.contents = { };
-              environment.systemPackages = [ ];
-              system = {
-                build = {
-                  diskoScript = null;
-                  initialRamdisk.overrideAttrs = _: { inputDerivation = null; };
-                  toplevel = null;
-                };
-                path.inputDerivation = null;
-              };
-            };
-          };
+          server = taking [ ];
           sources = [ ];
         };
       in
@@ -262,7 +281,7 @@ in
     expr =
       map
         (
-          { config, pkgs, ... }:
+          { config, pkgs, ... }@machine:
           let
             initrd = config.system.build.initialRamdisk;
             held = lib.concatMap (input: namedIn input.drvAttrs) (
@@ -271,6 +290,7 @@ in
           in
           {
             role = lib.attrNames config.monad.host.role;
+            built = carries initrd;
             format = carries config.system.build.diskoScript;
             initrdLacks = lib.subtractLists held (namedIn {
               inherit (initrd) compress nativeBuildInputs;
@@ -283,7 +303,7 @@ in
             start = lib.all (content: content.source == null || carries content.source) (
               lib.attrValues config.boot.initrd.systemd.contents
             );
-            system = carries config.system.build.toplevel;
+            system = carries (startless machine).config.system.build.toplevel;
           }
         )
         [
@@ -294,6 +314,7 @@ in
       map
         (role: {
           role = [ role ];
+          built = false;
           format = true;
           initrdLacks = [ ];
           packages = true;
@@ -324,6 +345,82 @@ in
         ]
       );
     expected = [ ];
+  };
+
+  testEachHostBuildsAnInitrdOfItsOwnSoNoneIsCarried = {
+    expr =
+      let
+        named =
+          name:
+          (machine { settings.networking.hostName = lib.mkForce name; })
+          .config.system.build.initialRamdisk.outPath;
+      in
+      named "attic" == named "web";
+    expected = false;
+  };
+
+  testCarriesOfAPackageTheOutputThatTheSystemTakes = {
+    expr =
+      let
+        inherit (iso.pkgs) libressl;
+        namesIn =
+          packages:
+          let
+            carried = map toString (
+              import ./closure.nix {
+                inherit lib;
+                inherit (iso) pkgs;
+                sources = [ ];
+              } [ (taking packages) ]
+            );
+          in
+          lib.filter (output: lib.elem "${libressl.${output}}" carried) libressl.outputs;
+      in
+      {
+        chosen = namesIn [ libressl.nc ];
+        whole = namesIn [ libressl ];
+      };
+    expected = {
+      chosen = [ "nc" ];
+      whole = [
+        "bin"
+        "man"
+      ];
+    };
+  };
+
+  testCarriesWhatBuildsTheCheckThatKeepsPerlOutOfAServer = {
+    expr =
+      let
+        inherit (server) pkgs;
+        tools = map toString (
+          import ./closure.nix {
+            inherit lib pkgs;
+            sources = [ ];
+          } [ ]
+        );
+        inherit (server.config.system.systemBuilderArgs.closureInfo) nativeBuildInputs;
+      in
+      map (tool: lib.elem "${lib.getDev tool}" tools) (
+        lib.filter (tool: lib.getName tool == "jq") nativeBuildInputs
+      );
+    expected = [ true ];
+  };
+
+  testHoldsNoProgramOfGrubWhichNixpkgsStillBrings = {
+    expr = {
+      held = lib.filter (lib.hasInfix "grub") (
+        map lib.getName iso.config.environment.systemPackages
+      );
+      brought = lib.any (
+        { file, value }:
+        lib.hasSuffix "/iso-image.nix" file && lib.elem iso.pkgs.grub2 value
+      ) iso.options.environment.systemPackages.definitionsWithLocations;
+    };
+    expected = {
+      held = [ ];
+      brought = true;
+    };
   };
 
   testCarriesNoInputsThatForgetWhatTheyName = {
@@ -660,8 +757,8 @@ in
         ) kept
       )
       ++ lacks "Take the Keys of monadOS Out of the Firmware" [
-        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
-        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+        "sbctl -- reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl -- reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
   };
@@ -875,6 +972,8 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
+        "sudo chmod g+w /var/lib/monad-folder"
+        "sudo pkill --signal KILL --uid monad-folder || true"
         "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
         "cd ~/monad"
         "rm --recursive --force devices"

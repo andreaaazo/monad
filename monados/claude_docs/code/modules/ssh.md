@@ -62,8 +62,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With `clients = "anywhere"` a source is a whole `/48` of IPv6, the largest RIPE-690 advises for one
   client. Its cost: who shares the `/48` of the owner shares their four logins and their penalties
   (`srclimit.c`). On a wire it stays one address: a house shares one `/64`.
-- Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, and the
-  owner enters from another address (VM test).
+- Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, the
+  owner enters from another, by either rule (VM test).
 
 ## Rejected
 
