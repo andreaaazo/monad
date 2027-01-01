@@ -163,7 +163,7 @@ SERVICES = {
         ),
         "active",
     ),
-    "memory-kept-in-use": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
+    "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"

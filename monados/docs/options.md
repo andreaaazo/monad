@@ -2342,23 +2342,23 @@ null
 
 
 
-## monad\.memory\.kept
+## monad\.memory\.endsThrashing
 
 
 
-For how many milliseconds what was used stays in the RAM, whatever asks for room; ` null ` for no such time\. When it no longer fits, the kernel ends at once the program that holds the most memory, and what it had not saved is lost\. Without it the kernel first throws away the files in use and reads them again from the disk, over and over, and nobody gets in meanwhile\. With 1000, on one hard disk and beside a program that takes memory without end, nobody got in for 31 and 40 seconds, in place of 68 and 103\.
+Whether the kernel ends the program that holds the most memory once all that it could throw away was used in the last second, and not only once nothing is left to throw away\. What that program had not saved is lost\. Without it a program that takes memory without end makes the kernel read the files in use again and again from the disk, and on one hard disk nobody got in for 68 and 103 seconds, where with it they waited for 31 and 40\.
 
 
 
 *Type:*
-null or (positive integer, meaning >0)
+boolean
 
 
 
 *Default:*
 
 ```nix
-null
+false
 ```
 
 *Declared by:*

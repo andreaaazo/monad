@@ -11,8 +11,8 @@ in
     systemd = {
       oomd.enable = false;
 
-      tmpfiles.settings = lib.mkIf (cfg.kept != null) {
-        memory."/sys/kernel/mm/lru_gen/min_ttl_ms".w.argument = toString cfg.kept;
+      tmpfiles.settings = lib.mkIf cfg.endsThrashing {
+        memory."/sys/kernel/mm/lru_gen/min_ttl_ms".w.argument = "1000";
       };
     };
   };

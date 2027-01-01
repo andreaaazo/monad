@@ -15,7 +15,7 @@
   journal.enable = true;
   memory = {
     compressed = 16;
-    kept = 1000;
+    endsThrashing = true;
   };
   nix = {
     folder = false;

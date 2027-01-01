@@ -103,7 +103,7 @@ in
       };
   };
 
-  testKeepsInTheRamOfAServerWhatWasUsedInTheLastSecond = {
+  testEndsTheThrashingOfAServerOnceOnlyTheLastSecondIsLeft = {
     expr = onEachRole (config: config.systemd.tmpfiles.settings.memory or null);
     expected =
       let
