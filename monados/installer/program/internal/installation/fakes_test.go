@@ -30,6 +30,8 @@ const (
 	aliceNix = "people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
 
+	writtenText = "{ written = true; }\n"
+
 	machineFolder = "/persist/monad/"
 
 	theCode = "path:/code?dir=monados&rev=1234"
@@ -138,16 +140,20 @@ type programs struct {
 	slots    slots
 	key      string
 	table    string
+	encoded  string
+	rereads  string
 	failing  string
 	hashed   string
 	refusing string
 	inMemory string
 	unknown  string
 	ran      []string
+	uncut    []string
 	configs  []string
 	keyless  bool
 	loses    bool
 	isOut    bool
+	wears    bool
 }
 
 func (fake *programs) Read(
@@ -167,7 +173,7 @@ func (fake *programs) Read(
 		return nil, failure
 	}
 
-	fake.keep(name, input)
+	fake.keep(ctx, name, run, input)
 
 	switch {
 	case strings.HasPrefix(run, writeKeyRun):
@@ -175,14 +181,16 @@ func (fake *programs) Read(
 	case run == "ssh-keygen -l -f -":
 		return []byte(regexp.MustCompile(`(?m)^(?:restrict )?ssh-ed25519 (\S+)$`).
 			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
-	case name == "nixfmt":
-		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):
 		public := strings.ReplaceAll(input, serial, "")
 
 		return []byte(`{"public": ` + public + `, "unknown": [` + fake.unknown + `]}`), nil
 	case strings.Contains(run, "--raw"):
-		return []byte("{ written = true; }\n"), nil
+		fake.encoded = arguments[slices.Index(arguments, "host")+1]
+
+		return []byte(writtenText), nil
+	case run == readNix+writtenText+" --json --option pure-eval true":
+		return []byte(cmp.Or(fake.rereads, fake.encoded)), nil
 	}
 
 	return fake.tell(run)
@@ -227,6 +235,8 @@ func (fake *programs) copies(run, input string) ([]byte, error) {
 		return nil, errProgram
 	case reads:
 		return []byte(*held), nil
+	case fake.wears:
+		*held = strings.Repeat("x", len(input))
 	case !fake.loses:
 		*held = input
 	default:
@@ -235,7 +245,10 @@ func (fake *programs) copies(run, input string) ([]byte, error) {
 	return nil, nil
 }
 
-func (fake *programs) keep(name, input string) {
+func (fake *programs) keep(ctx context.Context, name, run, input string) {
+	if ctx.Done() == nil {
+		fake.uncut = append(fake.uncut, run)
+	}
 	switch name {
 	case "mkpasswd":
 		fake.hashed = input
@@ -368,6 +381,7 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Release:      "27.05",
 		Redact:       "report: report",
 		Revision:     "1234",
+		Volume:       "the ISO",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
 		}},
@@ -494,6 +508,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
 		"gpgv":          "", "mount": "", "nix store": "", "sysctl": "",
+		"blockdev --setrw": "", "cryptsetup close": "", "dmsetup remove": "", "gpgconf": "",
+		"integritysetup close": "", "losetup --detach": "", "mdadm --stop": "", "rm": "",
+		"umount": "",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",

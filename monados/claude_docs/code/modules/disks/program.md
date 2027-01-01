@@ -13,18 +13,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
-  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. Its
-  words: `disks/status.md`; its legs: `disks/names.md`.
+  fault until a scrub and a reset, stored by the next write (trial); over md each
+  disk in use is named. Exit 3: ADR 0074. Words: `disks/status.md`; legs: `disks/names.md`.
 - Each month `btrfs-scrub@` reads `/` and each set; `record-scrub` keeps the
   result: btrfs's is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
     btrfs: it exits 0 without one, 3 with one pulled (trial).
-  - A cut one keeps the last date; a power cut, or `btrfs` by hand, records nothing.
-- A scrub reads one copy of an md mirror: each month `monad-disks-md-check@` reads both.
+  - A cut one keeps the last date; a power cut, or one by hand, records nothing.
+- A scrub reads one copy of md: each month `monad-disks-md-check@` reads both.
   `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2).
   - A check is full when `sync_max` is `max` again, reset at the
     end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - Copies differ where md dropped a TRIM, on an HDD (`raid1-10.c:125`).
+  - Copies differ where md drops a TRIM: an HDD (`raid1-10.c:125`). Bad blocks: `disks/bad-blocks.md`.
   - 64 KiB that no copy reads whole cut every check, and no spare enters until a disk
     is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
   - `join` and `replace` refuse during one, and drop its date when they add a copy.
@@ -38,10 +38,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     is open as `sgdisk` reads the table (trial).
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, data first: with
     no room it stops there (trial).
-  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
+  - A canceled balance exits 0 (`cmds/balance.c`): `join` wants its `Done`. A mount resumes one.
   - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
     `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI).
-  - Cut, it leaves devices open, and the ESP mounted at the next start. The next one closes them, then asks
+  - Cut, it leaves devices open, the ESP mounted at the next start. The next closes them, then asks
     `umount` and `wipefs`, partitions first: an old superblock returns.
   - A member not grown is added again.
   - Last, both mount the new ESP, and say that an older version starts without it, its data
@@ -66,8 +66,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date. In one by hand the
     kernel refuses (`scrub.c:3112`), its cancel named.
-- A disk put back: `disks/return.md`. `return-disks` reads each superblock once, for 15 seconds, with
-  `dd iflag=direct`: md writes past the cache. A disk in use counts when `in_sync` before and after: md leaves that
+- A disk put back: `disks/return.md`. `return-disks` reads each superblock once, for 15 seconds, by
+  `dd iflag=direct`: md skips the cache. A disk in use counts when `in_sync` before and after: md leaves that
   of a faulty one whole (`md_update_sb`). One unread is named, and fails when no other vouches.
 
 ## Open points

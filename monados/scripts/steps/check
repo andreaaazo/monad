@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Check the types of the Python files of each test in virtual machines, and start
+no machine: those that its script pastes, with the modules that its driver is
+given, as they are today. It takes seconds. What a test writes in Python in its
+Nix file is not read here: the build of its driver reads it.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 1 when a driver is wrong.
+EOF
+}
+
+main() {
+  take_no_argument "$@"
+
+  use_pinned 'python3^out' "path:${MODULE_DIR}"
+  local -r python=${pinned}/bin/python3
+
+  use_pinned 'ty^out' "path:${MODULE_DIR}"
+  local -r ty=${pinned}/bin/ty
+
+  use_pinned path "path:${MODULE_DIR}"
+  local -r nixpkgs=${pinned}
+
+  "${python}" -I -B "${MODULE_DIR}/scripts/steps/drivers.py" \
+    "${ty}" "${nixpkgs}/nixos/lib/test-driver/src" "${MODULE_DIR}" || exit 1
+}
+
+main "$@"

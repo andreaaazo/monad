@@ -16,10 +16,22 @@
       inputs.impermanence.nixosModules.impermanence
       inputs.sops-nix.nixosModules.sops
       ../modules
-      ({ config, pkgs, ... }: {
-        _file = toString ./nixos-modules.nix;
-        monad.folder.copy = copyOn pkgs config.nix.package;
-      })
+      (
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          _file = toString ./nixos-modules.nix;
+          _module.args.lighter = import ../modules/lighter.nix { inherit lib pkgs; };
+          monad = {
+            folder.copy = copyOn pkgs config.nix.package;
+            nix.nixpkgs = { inherit (inputs.nixpkgs) narHash; };
+          };
+        }
+      )
     ];
 
     default.imports = [
@@ -28,10 +40,6 @@
       ../contracts/person
       ../core
       ../roles
-      {
-        _file = toString ./nixos-modules.nix;
-        monad.nix.nixpkgs = { inherit (inputs.nixpkgs) narHash rev; };
-      }
     ];
   };
 }

@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -70,6 +70,20 @@ let
     lib.head (
       lib.splitString "\n## " (
         lib.last (lib.splitString "\n## ${title}\n" (builtins.readFile ../README.md))
+      )
+    );
+
+  readBy =
+    struct:
+    let
+      source = builtins.readFile ../program/internal/installation/image.go;
+      after = lib.last (lib.splitString "\ntype ${struct} struct {\n" source);
+    in
+    lib.sort lib.lessThan (
+      lib.concatLists (
+        lib.filter lib.isList (
+          builtins.split "json:\"([^\",]+)" (lib.head (lib.splitString "\n}\n" after))
+        )
       )
     );
 
@@ -150,6 +164,17 @@ in
         builtins.unsafeDiscardStringContext squashfsCommand
       );
     expected = [ "zstd -Xcompression-level 6" ];
+  };
+
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
   };
 
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
@@ -338,6 +363,69 @@ in
     expected = iso.config.isoImage.volumeID;
   };
 
+  testWritesEachNameThatTheProgramReadsAndNoOther = {
+    expr = {
+      image = lib.attrNames written;
+      installed = lib.attrNames written.installed;
+      mounts = lib.unique (map lib.attrNames written.installed.mounts);
+    };
+    expected = {
+      image = readBy "Image";
+      installed = readBy "Installed";
+      mounts = [ (readBy "Mount") ];
+    };
+  };
+
+  testLetsNobodyInByTheNetwork = {
+    expr =
+      let
+        inherit (iso.config)
+          boot
+          networking
+          services
+          systemd
+          ;
+      in
+      {
+        firewall = {
+          inherit (networking.firewall)
+            allowedTCPPortRanges
+            allowedTCPPorts
+            allowedUDPPortRanges
+            allowedUDPPorts
+            enable
+            extraInputRules
+            interfaces
+            trustedInterfaces
+            ;
+        };
+        initrd = boot.initrd.network.enable;
+        sockets = lib.attrNames systemd.sockets;
+        sshd = services.openssh.enable;
+      };
+    expected = {
+      firewall = {
+        allowedTCPPortRanges = [ ];
+        allowedTCPPorts = [ ];
+        allowedUDPPortRanges = [ ];
+        allowedUDPPorts = [ ];
+        enable = true;
+        extraInputRules = "";
+        interfaces = { };
+        trustedInterfaces = [ "lo" ];
+      };
+      initrd = false;
+      sockets = [
+        "nix-daemon"
+        "systemd-journald-audit"
+        "systemd-networkd"
+        "systemd-networkd-varlink-metrics"
+        "systemd-pcrextend"
+      ];
+      sshd = false;
+    };
+  };
+
   testStartsFromAUsbStickByBiosAndByUefi = {
     expr = {
       inherit (iso.config.system.build.image)
@@ -416,6 +504,29 @@ in
     expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
   };
 
+  testOpensAServerByTheNameAndTheMountsOfAWorkstation = {
+    expr =
+      let
+        inherit (server.config) disko fileSystems;
+      in
+      {
+        inherit (disko.devices.mdadm.system.content) name;
+        mounts =
+          map
+            (path: {
+              inherit path;
+              inherit (fileSystems.${path}) device;
+              options = lib.concatStringsSep "," fileSystems.${path}.options;
+            })
+            [
+              "/nix"
+              "/persist"
+              "/persist/monad"
+            ];
+      };
+    expected = { inherit (written.installed) mounts name; };
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
@@ -447,12 +558,22 @@ in
     expr =
       let
         inherit (written.installed) keys label name;
-        root = lib.elemAt written.installed.mounts 1;
-        subvolume = lib.last (lib.splitString "," root.options);
+        inherit (reference.config.disko.devices.disk.bulk.content.partitions) bulk;
+        kept = lib.tail written.installed.mounts;
+        lacks = title: lib.filter (words: !lib.hasInfix words (sectionOf title));
       in
-      lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
-        "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
-        "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
+      lacks "A Machine with Secure Boot On Does Not Start" (
+        [
+          "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
+          "mount --mkdir --options ro,subvol=/ ${(lib.head kept).device} /mnt`"
+          "`${bulk.label}`"
+          "`${bulk.content.name}`"
+        ]
+        ++ map (
+          mount: "`/mnt/${lib.last (lib.splitString "subvol=" mount.options)}`"
+        ) kept
+      )
+      ++ lacks "Take the Keys of monadOS Out of the Firmware" [
         "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
         "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
@@ -490,6 +611,13 @@ in
         iso = filtered;
         pc = filtered;
       };
+  };
+
+  testTheFirstScreenSaysHowToTypeOnAnotherKeyboard = {
+    expr = lib.head (
+      lib.splitString "\n" (program null).services.getty.helpLine.content
+    );
+    expected = "This USB stick types as a \"us\" keyboard. For yours: loadkeys it, or de, fr, es";
   };
 
   testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {
@@ -538,7 +666,7 @@ in
     };
   };
 
-  testTheStepsBuildTheIsoAndEraseADiskOnlyToInstall = {
+  testTheStepsHoldTheCommandsOfTheIso = {
     expr =
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md))
         [
@@ -601,6 +729,13 @@ in
               "start the rescue system on the page of the provider, and log in on its console by the password";
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
+          };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
           };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
@@ -688,10 +823,17 @@ in
     };
   };
 
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

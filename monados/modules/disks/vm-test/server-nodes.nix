@@ -59,6 +59,7 @@ let
       imports = [
         (images sizes)
         slices
+        ../../../tests/without-a-role.nix
       ];
 
       environment.systemPackages = [ pkgs.gptfdisk ];
@@ -79,14 +80,7 @@ let
         persistence.enable = true;
       };
 
-      networking.resolvconf.enable = false;
-      services.userborn.enable = true;
       system.switch.enable = true;
-      time.timeZone = "UTC";
-      users = {
-        mutableUsers = false;
-        users.root.hashedPassword = lib.mkForce null;
-      };
 
       virtualisation = {
         diskImage = null;

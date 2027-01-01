@@ -44,8 +44,8 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     services=$'services: not known, for systemd did not answer. To look, run systemctl --failed\n'
     clock=$'clock: not known, for systemd did not answer. To look, run timedatectl\n'
     space=$'space: not known, for a file system did not answer. To look, run df --human-readable\n'
-    wrong="clock: NOW, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
-    export SERVICES CLOCK SPACE
+    wrong="clock: NOW CET, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
+    export SERVICES CLOCK SPACE TZ=CET-1
 
     given() {
       SERVICES=$1 CLOCK=$2 SPACE=$3
@@ -61,8 +61,8 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       before=$(date '+%F %R')
       said=$(timeout 7 ${lib.getExe greeting} btrfs,vfat 2>&1 && echo ended) || said+=" and it exits $?"
       after=$(date '+%F %R')
-      said=''${said//clock: $before,/clock: NOW,}
-      said=''${said//clock: $after,/clock: NOW,}
+      said=''${said//clock: $before /clock: NOW }
+      said=''${said//clock: $after /clock: NOW }
       if [[ $said != "$expected"ended ]]; then
         printf 'with %s it says:\n%s\nnot:\n%s\n' "$name" "$said" "$expected" >&2
         exit 1

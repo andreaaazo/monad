@@ -10,6 +10,7 @@
   isoOf,
   lib,
   machine,
+  offline,
   serverHost,
   workstation,
   ...
@@ -82,7 +83,7 @@ let
 
   inherit
     (import ../../flake-modules/hosts.nix {
-      inherit inputs lib;
+      inherit inputs lib offline;
       config.flake = inputs.self;
       copyOf = _: null;
       inMemory = null;
@@ -124,11 +125,10 @@ let
 
   notOffered = [
     "role.cloud.disk"
-    "role.server.disks.alone"
     "role.server.disks.disks"
     "role.server.disks.fastStack"
-    "role.server.disks.partner"
-    "role.server.disks.partnerSize"
+    "role.server.disks.partner.device"
+    "role.server.disks.partner.size"
     "role.server.disks.stick"
     "role.server.disks.systemSize"
     "role.workstation.battery"

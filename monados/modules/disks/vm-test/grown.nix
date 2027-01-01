@@ -16,9 +16,7 @@ let
     }) serials;
     systemSize = 1536;
     partner = null;
-    partnerSize = null;
     fastStack = "btrfs";
-    alone = false;
   };
 
   before = servers.server sizes (shape [

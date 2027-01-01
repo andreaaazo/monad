@@ -29,6 +29,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
+- `claude_docs/code/modules/disks/bad-blocks.md`: a disk of a mirror that gives bad blocks, both copies good;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
 - `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
@@ -73,14 +74,15 @@ What the layouts share, and the one of a workstation. Its parts:
   `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
 - `root.nix` and `home.nix` find the mount points of `system.nix` in
   `config.fileSystems`, not in `disko.devices`.
-- `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
-  home in the initrd; without it systemd makes them readable by every account (trial).
+- `home.nix` sets `neededForBoot` on `@home`: nothing in the initrd reads it since ADR 0258.
 - No option of the slice has a default (the user decided). `declared` in `options.nix`
   drops `emptyValue` and wraps `substSubModules`, or a missing list or `nullOr` would be
   read as `[ ]` or `null` in silence.
+- NixOS rebuilds a submodule by `substSubModules`, which drops an `addCheck` on it in silence: `checked` keeps it (trial).
 - `type` and `battery` are settings, which the installer reads from the machine
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
+- A `type` that the name of the disk denies, as `hdd` under `nvme-…`, is refused, by the `apply` of `type` (ADR 0259).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
   (the user decided): it builds no toplevel (`cli.nix`).
 - Each kind of `holds` has a subvolume, on the bulk disk `nofail`: `ai` `@models`,
@@ -171,6 +173,8 @@ What the layouts share, and the one of a workstation. Its parts:
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
+- The NVMe is memory, slow the first time it is written: each disk is emptied before a format. Of 32 rows in CI, ten
+  had a slow first round, and none has.
 - It fails past `LIMITS`, or when a laptop writes at random less than 1.2 times the default (worst of
   44 runs, 1.37).
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
@@ -218,6 +222,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## Open points
 
+- `home.nix` and its test can go, in a change of their own: it moves a mount of every role.
 - Adiantum, the empty `/` and hibernation are tested in VMs only. systemd waits 2 minutes at
   most for the device of `HibernateLocation`; not verified: whether the LUKS prompt counts.
 - Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and

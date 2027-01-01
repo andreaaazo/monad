@@ -23,15 +23,16 @@ let
       partner = lib.lists.findFirstIndex (disk: copy disk != null) null disks;
     in
     {
-      alone = lib.length disks == 1;
       disks = lib.imap0 (index: disk: {
         device = device index;
         type = lib.elemAt disk 0;
         set = lib.elemAt disk 2;
       }) disks;
       fastStack = lib.head settings;
-      partner = if partner == null then null else device partner;
-      partnerSize = if partner == null then null else copy (lib.elemAt disks partner);
+      partner = lib.mapNullable (index: {
+        device = device index;
+        size = copy (lib.elemAt disks index);
+      }) partner;
       stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
       systemSize = lib.toInt (lib.last settings);
     };

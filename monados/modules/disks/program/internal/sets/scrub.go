@@ -35,6 +35,7 @@ type job struct {
 type result struct {
 	Full       time.Time `json:"full,omitzero"`
 	Cut        time.Time `json:"cut,omitzero"`
+	Met        []string  `json:"met,omitempty"`
 	Keys       int       `json:"keys,omitzero"`
 	Mismatches int       `json:"mismatches,omitzero"`
 	Lost       bool      `json:"lost,omitzero"`
@@ -59,12 +60,16 @@ func (host *Host) RecordScrub(ctx context.Context, layout *Layout, mount, ended 
 
 	return host.keep(ctx, set.Scrub, &result{
 		Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: ended == unhealed, Keys: 0,
+		Met: nil,
 	})
 }
 
-func (host *Host) cut(ctx context.Context, machine *server, held job, reason error) error {
+func (host *Host) cut(
+	ctx context.Context, machine *server, held job, reason error, met ...string,
+) error {
 	kept := machine.result(held)
 	kept.Cut = host.Now().UTC()
+	kept.Met = slices.Compact(slices.Sorted(slices.Values(slices.Concat(kept.Met, met))))
 
 	return errors.Join(reason, host.keep(ctx, held, kept))
 }
@@ -164,13 +169,13 @@ func (machine *server) present(members []member) bool {
 		!machine.lacks(members)
 }
 
-func (machine *server) reads(set *declared, found *Set, now time.Time) {
+func (machine *server) reads(set *declared, mount string, found *Set, now time.Time) {
 	whole := len(found.Faults) == 0
 	if machine.result(set.Scrub).Lost {
 		lost := "a full scrub met blocks that no copy repairs: restore the files that sudo " +
 			"journalctl --grep=BTRFS names"
-		if machine.complete(set) {
-			lost += ", then scrub it again with sudo systemctl start --no-block " + set.Scrub.Unit
+		if machine.mends(set, mount, now) {
+			lost += ", then, " + fmt.Sprintf(mending, set.Scrub.Unit, mount)
 		}
 		found.Faults = append(found.Faults, lost)
 	}

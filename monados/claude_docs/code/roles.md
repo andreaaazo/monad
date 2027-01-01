@@ -25,15 +25,12 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 ## Exactly one role
 
 - `monad.host.role` is a `lib.types.attrTag`: exactly one key, and a declared role. Zero
-  roles, two, an unknown one and an unknown setting are refused (the user decided). It
-  matters because the layout of the disks depends on the role. Rejected:
+  roles, two, an unknown one and an unknown setting are refused (the user decided). Rejected:
   `role = "workstation"`, since `types.coercedTo` cannot merge with the other
-  declarations and a conversion in `mkHost` would be logic in the composition root;
-  `role.<name>.enable`, which allows two roles at once.
-- The contract declares `role` as `attrTag { }`. Each role declares `options.monad.host`
-  again with its own variant: declarations merge, and so do the variants of `attrTag`.
+  declarations; `role.<name>.enable`, which allows two roles at once.
+- The contract declares `role` as `attrTag { }`, and each role its variant: they merge.
 - No setting of the workstation has a default (the user decided): every one is stated,
-  even when it is `null`, `false` or `[ ]`.
+  even when `null`, `false` or `[ ]`.
 
 ## What every role has
 
@@ -44,22 +41,18 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 ## A role passes its settings to the slices
 
-- A role maps its settings to `monad.<slice>.*`, and a module never reads a role. The
-  settings are plain data: a bool, an enum, a string, a submodule of them.
-- Each setting of the workstation goes to one option of one slice, so the role
-  takes the type and the description of that option, `inherit (options.monad.disks.main)
-  type description;`: the type is written once, in the slice that uses it, as nixpkgs does
-  in `openntpd.nix`. Rejected: the disks slice reading the role.
+- A role maps its settings, plain data, to `monad.<slice>.*`; a module never reads a role.
+- Each setting of the workstation goes to one option of one slice, whose type and description the
+  role takes, `inherit (options.monad.disks.main) type description;`: written once, in the slice.
 - The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, desktop, firmware, folder,
   graphics, home, keyboard and power, passes `battery` to the disks, the graphics and the
   power, `git` and `keyboards` of the person to the home.
-- Each role says in `nix.part.fields` what it reads of the person
-  (`claude_docs/code/modules/nix/part.md`).
-- A group in the role is of options, not a submodule: a missing disk then fails with its
-  full path (tested for `battery`).
+- Each role says in `nix` its `folder`, its `leftovers` and what it reads of the person
+  (`claude_docs/code/modules/nix.md`).
+- A group in the role is of options, not a submodule: a missing disk fails with its full path (test).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
-  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard` and `wifi`).
+  says which ones.
 - The server is whole with `disks` alone, the same on one to twelve disks and on four
   reports (tests; `claude_docs/code/modules/headless.md`). `base.nix` adds what every server
   needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second menu, the
@@ -77,11 +70,21 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   processor, the PCI devices and their links follow the charger instead
   (`claude_docs/code/modules/power.md`).
 - No option says "has Wi-Fi" or "has Bluetooth": without the hardware the services stay idle.
-  With no `wifi` set, none.
+  A PC with a cable alone states `wifi` too.
 - Rejected: taking `wifi` and `bluetooth` from `battery`, a fact of the machine where
   these are a choice of the person (the user decided); a third value, since each setting
   of a mode is on or off; a daemon that switches them while the machine runs (the user
   decided); a low-latency profile of the audio, since each program asks for its own.
+
+## What starts and what stays
+
+- `tests.nix` names, by role, each timer, socket, path and wanted service, the person's too, and each
+  kept path; of each `StateDirectory` only TLP's is not kept: the radios while it sleeps
+  (`30-tlp-func-rf-sw`). Each role has all it may turn on: the folder's devices, a laptop, its second
+  disk, hibernation.
+- The last ten updates of `flake.lock` leave it green; #92 was red: a daemon.
+- What systemd ships is not in evaluation: `test:host` names it, in the built system. Not seen: what
+  D-Bus, udev or a service starts.
 
 ## Open points
 

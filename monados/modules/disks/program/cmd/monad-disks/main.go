@@ -112,7 +112,8 @@ warning, what became of the files and what to do. For the system it then says wh
 start took, why, and when each was last written. It needs no privilege. What a disk missed while
 its btrfs was mounted without it shows only once a read or a scrub meets it. Whether a start
 partition holds the last version, it does not say: systemctl --failed names the
-monad-boot-align-<n> that could not write it.
+monad-boot-align-<n> that could not write it. A scrub that it asks for takes hours on a large
+disk, and what follows it in the same command is lost with the session: type the command again.
 
 Disks of a set that ran one without the other may each hold files that the others lack. The
 server goes on with those that status calls in use, and writes nothing on one set aside. look
@@ -125,7 +126,10 @@ degraded, on one disk and then on the other: once they are together, files of bo
 
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was
-written again from the good one. Two good copies stay as they are, as in free space.
+written again from the good one. Two good copies stay as they are, as in free space. A disk that
+gave a program a block that did not read, or either of them one that was not as it was written, is
+named beside the set, whole all the same, until a full check meets no more. One that the check
+alone could not read at all is only counted there.
 
 keep takes a disk in use, and erases for good what is set aside of the sets where it works, the
 system or the fast data: md copies the disks in use over it. What else is on that disk stays. To
@@ -227,7 +231,7 @@ look. return-disks adds again each disk that the start left out, once a disk in 
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why. One that is not open waits for a start of the server:
 it says what to do first. resume-replace goes on with a replace that was cut. It never formats nor
-asks, and while something refuses the replace it waits, and tries again each minute.
+asks, and while something refuses the replace it waits, and tries again by itself.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast
@@ -541,7 +545,7 @@ func status(
 
 	lines := make([]string, 0, len(found))
 	for _, set := range found {
-		verdict := set.Name + ": whole"
+		verdict := set.Name + ": whole" + set.Remark
 		if len(set.Faults) > 0 {
 			code, verdict = exitNotWhole, set.Name+": not whole"
 		} else if code == exitWhole && !set.Fresh {

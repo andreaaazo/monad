@@ -32,6 +32,7 @@ from steps import (
     greets,
     healthy,
     install,
+    mends,
     mismatches,
     never,
     partition,
@@ -66,11 +67,34 @@ def count_repairs(machine: QemuMachine) -> None:
     if met == before:
         message = "no check read the corrupted block of the partner"
         raise AssertionError(message)
-    answers(machine, 0, f"by {unit}, which met ")
+    gave = (
+        "fast: whole, but /dev/disk/by-id/virtio-b gave blocks that did not"
+        " read, and md wrote them again from the other copy: run sudo "
+    )
+    answers(machine, 0, gave, f"by {unit}, which met ")
+    greets(machine, f"\n{gave}")
     machine.succeed(start(unit))
+    answers(machine, 0, "fast: whole\n")
     if mismatches(machine, leg) != met:
         message = "the check did not write the corrupted block again"
         raise AssertionError(message)
+
+
+def loses_a_file(machine: QemuMachine) -> None:
+    path, array = f"{FAST}/r4", "/dev/md/fast"
+    (at,) = changes(machine, ((array, SMALL, 64),), ((path, 128),))
+    corrupt(machine, array, at)
+    machine.fail(f"cat {path} > /dev/null")
+    both = " and ".join(f"/dev/disk/by-id/virtio-{each}" for each in "ab")
+    unhealthy(
+        machine,
+        f"fast: not whole\n  {both}: fast had errors: as root, run ",
+    )
+    machine.fail(mends(machine, FAST))
+    unhealthy(machine, f"{both}: fast had errors\n  a full scrub met blocks")
+    step = mends(machine, FAST)
+    machine.succeed(f"rm {path}", "sync", step, f"touch {FAST}/mended", "sync")
+    answers(machine, 0, "fast: whole\n  last full scrub 20")
 
 
 def cut_checks(machine: QemuMachine) -> None:
@@ -198,6 +222,7 @@ def scrubbed(
         f"systemd-analyze security --threshold=50 {CHECKS['system']} {TRY}"
     )
     count_repairs(machine)
+    loses_a_file(machine)
     cut_checks(machine)
     cut_short(machine)
     miss_a_disk(machine)

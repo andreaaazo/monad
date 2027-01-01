@@ -788,6 +788,28 @@ func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
 	})
 }
 
+// TestAReturnedDiskHasNoErrorsOfAnother is a leg that comes in with the count of the one that
+// mdadm copies the superblock from.
+func TestAReturnedDiskHasNoErrorsOfAnother(t *testing.T) {
+	t.Parallel()
+
+	const zero = "0 | tee /" + system + "dev-dm-2/errors"
+	for count, wanted := range map[string]bool{"128": true, "0": false} {
+		test := away()
+		test.effects[enterRest][system+"dev-dm-2/errors"] = count
+		if _, _, seen := attempt(t, test); slices.Contains(seen, zero) != wanted ||
+			!slices.Contains(seen, enterRest) {
+			t.Errorf("with %s errors copied, run() does %q", count, seen)
+		}
+	}
+	stays := mirror(map[string]string{newSystem + "errors": "8"})
+	stays.fails = addSystem
+	if _, text, seen := attempt(t, stays); !strings.Contains(text, "a step failed\n") ||
+		slices.Contains(seen, "0 | tee /"+newSystem+"errors") {
+		t.Errorf("run() says %q after %q, want the step that failed", text, seen)
+	}
+}
+
 func apart(test *trial, ran string) {
 	wasIn(test)
 	test.changed[ranFile] = wroteA + "integrity-system-1 /disk/b " + ran

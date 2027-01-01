@@ -85,7 +85,7 @@ RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
-SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
+SLOW = "tc qdisc add dev eth1 root tbf rate 320kbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 
@@ -455,14 +455,16 @@ def name_what_lacks(said: str) -> None:
         raise AssertionError(message)
 
 
-def check_version(pc: QemuMachine, address: str, version: str) -> None:
+def check_version(
+    pc: QemuMachine, address: str, version: str, asks: str
+) -> None:
     def run(command: str) -> str:
         return pc.succeed(ssh(address, "installed", command, person="alice"))
 
     differ(run("readlink /run/current-system").strip(), version)
     run("readlink /etc/localtime | grep --quiet Europe/Paris")
     differ(
-        run("nixos-version --configuration-revision"),
+        run(asks),
         pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
     )
     differ(
@@ -505,7 +507,8 @@ def update(
     said = typed(pc, HIDDEN, enters)
     says_next(said)
     tells(said, "\nlogout\n")
-    check_version(pc, address, version)
+    [asks] = written(readme, "Update a Server", words, r"`(nixos-v[^`]*)`")
+    check_version(pc, address, version, asks)
 
 
 def boot(
@@ -1035,13 +1038,15 @@ def cut_the_copy(
     pc.succeed(SLOW)
     reply(pc, "repair")
     copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
-    pc.wait_until_succeeds(
-        ssh(address, "memory", f"test $({copied}) = 2"), BUILD
-    )
+    halfway = f"until test $({copied}) = 2; do sleep 0.1; done"
+    pc.wait_until_succeeds(ssh(address, "memory", halfway), BUILD)
     pc.block()
     stops(pc, "The repair of web may have begun", command)
     pc.unblock()
     pc.succeed("tc qdisc delete dev eth1 root")
+    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
+    systems = "ls --directory /mnt/nix/store/*-nixos-system-web-* | wc --lines"
+    differ(pc.succeed(ssh(address, "memory", systems)).strip(), "1")
 
 
 def cut_the_last_step(
