@@ -22,7 +22,10 @@ ASKED_SECONDS = 120
 TYPED_SECONDS = 5
 SAVED_SECONDS = 6
 
-COLUMNS = {"nixos": "NixOS default", "monados": "monados"}
+COLUMNS = {
+    "nixos": "Plymouth as NixOS turns it on",
+    "monados": "monados, a workstation",
+}
 ASKED = "Passphrase asked after, median"
 
 INTRODUCTION = """\
@@ -30,8 +33,13 @@ INTRODUCTION = """\
 
 Written by `task bench:boot`. A virtual machine with UEFI, whose graphics card
 has its driver outside the initrd, as on a real machine. The time goes from the
-power on to the passphrase of the disk on the screen. GRUB is not started: its
-menu waits for the 2 seconds set in `modules/boot/loader.nix`.
+power on to the question for a passphrase on the screen. No disk is opened: a
+real one is asked for once it is found. GRUB is not started: its menu waits for
+the 2 seconds set in `modules/boot/loader.nix`.
+
+NixOS leaves Plymouth off. Without it the passphrase is asked in text, with no
+wait for a screen: that is not measured here. A server, at home or in the cloud,
+has no splash, and its start is not measured either.
 
 """
 
