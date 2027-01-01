@@ -13,10 +13,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Summary
 
 - Nothing known enters a server from the Internet or the house: one TCP port, by key alone.
-- The new folder does not hold yet: a PC evaluates unasked what another device wrote, and nobody says who changed a reader.
+- The folder does not hold yet: a PC evaluates unasked what others wrote, and nobody says who changed a reader.
 - On a workstation a program of the person becomes `root`, in `stable` too.
 - No real machine runs it; 64 commits since 31 December.
-- Worth the most: 1, 2, 3.
+- Worth the most: 1 to 3.
 
 ## Surface
 
@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - House, to a server: the same, by cable. Each machine: UDP 546 from its link.
 - Workstation, with another device: UDP 51820 from its link, SSH in that tunnel, UDP 51821 at `let-in`.
 - As `root`, over the person's home: `nh clean`; impermanence's script and tmpfiles, at a start and a switch.
-- As the person, each minute: Nix on what another device wrote, the network open.
+- As the person, each minute: Nix on what other devices wrote.
 - At rest: LUKS2; the folder in clear on each PC and its Nix store, sealed elsewhere.
 - Trusted: `cache.nixos.org`, `stable`, each device of the folder.
 
@@ -90,7 +90,7 @@ Scores, 0 to 2: risk removed (weight 4), design characteristics (2), essential (
 
 ### 3. Say who changed a reader, and whose copy comes back
 
-- `opens` changed alone in the file of the stick: each later copy opens for the thief, not for the owner, and is called whole. `restore` takes what a stolen PC left on a server as the newest (reproduced).
+- `opens` changed alone in the file of the stick: each later copy opens for the thief alone, and is called whole. `restore` takes what a stolen PC left on a server as the newest (reproduced).
 - `came.go` names each change of a key or an address, and by whom; the stick carries its public half, and asks the passphrase when it differs. `restore` asks whether someone else may have had a device that signed since: on a yes, or no answer, it takes the stick's copy, and says what stays on the servers.
 - Runner-up, each PC remembers the half it proved: a new one does not. Both yield to a program of the person.
 - One-way, the stick's format, before the first stick. Loses, on a yes, the changes since the last plug. Tests: Python, Go. M.
@@ -99,14 +99,14 @@ Scores, 0 to 2: risk removed (weight 4), design characteristics (2), essential (
 
 - The guide takes `flake.lock`, `hosts/` and `people/` from a server. A lock whose `locked` is false brings its code to every machine, Nix silent (reproduced).
 - The lock from the signed history, a release's tag or a commit of one's own fork. Of the rest `hosts/<host>/` alone, after the server restarts. ADR 0225 changes.
-- Runner-up, compare the address by eye: a fork may show our name.
+- Runner-up, compare the address by eye: it proves nothing.
 - Test: `update-cut`, `test_lost_pc.py`. S, before the first server.
 
 ### 5. Let a mend know the keys of the folder's devices
 
 - Each mend calls every PC's key lost, says falsely that it enters no more, and deletes each older version (a red test).
 - The plan gives `monad.folder.signers`, and the screen names them; one put out leaves.
-- Runner-up, leave that account out: the screen never names it.
+- Runner-up, leave that account out: unnamed.
 - Test: Go; a device in the machine tests. S, before the first server.
 
 ## Next
@@ -114,13 +114,13 @@ Scores, 0 to 2: risk removed (weight 4), design characteristics (2), essential (
 Before the next release, with 1 to 5:
 
 - A private key from a bad device stops a put-out on its way: `take.go`, `fits`.
-- put-out types a server's password where the lost key wrote `~/.bashrc`.
+- put-out types a server's password where the lost key wrote `~/.bashrc`, and asks to judge a changed `flake.lock`: GitHub serves any pull request's commit under our name.
 
 Before the first workstation: a passphrase of one letter passes; BlueZ 5.88. Before the first cloud server: OpenSSH 10.7.
 
 - The notice before `nh os switch` names no device and no file.
 - The guide: a lost PC keeps the provider's page; a lost stick has no step.
-- A laptop calls its servers from any network: `carry.go`.
+- A laptop calls servers from any network: `carry.go`.
 - The stick of the ISO holds the servers' addresses: `data.nix:24`.
 - `wtmp` has no limit; `lastlog2-import` may hide sshd's last login.
 - No step changes a password that somebody saw; `docs/options.md` names the person alone.
