@@ -62,15 +62,16 @@ Options:
                      right. ${MONAD_NOTES} says what the status of the disks tells of
                      this start.
   --retire           Let only the last version written start from now on: each one
-                     before it leaves the partitions here, once all of them hold the
-                     last one whole, and those of a disk that is out as --align
-                     brings it back. Their turn becomes the highest. Each disk is named:
-                     those that start the last version alone, and one left out or that
+                     before it leaves the partitions that hold the last one whole, and
+                     any other as --align brings it in line. Their turn becomes the
+                     highest. Each disk is named: those that start the last version
+                     alone, and one left out, for it is not mounted, its copy of the
+                     store is not whole, it does not hold that version whole, or it
                      failed. Any other disk of this server may still start an older one.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
-or each disk not left out starts the last version alone, 64 for a wrong argument, 70 when none does,
-PARTITION stays out of line or a program it runs fails.
+or each disk that holds the last version starts it alone, 64 for a wrong argument, 70 when none
+does, PARTITION stays out of line or a program it runs fails.
 EOF
 }
 
@@ -505,11 +506,13 @@ retire() {
     fi
     state=$(compare "${n}" "${record}")
     if [[ ${state} != "in line" ]] || ! "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${record%% *}" whole; then
-      die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, whole. Type sudo systemctl restart monad-boot-align-${n}, which mends it, or fails and sudo systemctl status monad-boot-align-${n} says why: then type this again"
+      out[n]="it does not hold ${record#* } whole"
+      later[n]="At the next start"
+      continue
     fi
     here+=("${n}")
   done
-  ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written: nothing was retired"
+  ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written, whole: nothing was retired. Switch to a new version, then type this again"
   turn=$(highest_turn whole)
   others=$(highest_turn '')
   if ((turn < others)); then turn=${others}; fi
@@ -525,8 +528,8 @@ retire() {
       list+="${list:+ and }disk ${n}"
     else
       status=${EX_SOFTWARE}
-      printf '%s: error: disk %d is not done, and the error above says why: type this again. The next start does it too, or systemctl --failed names monad-boot-align-%d.\n' \
-        "${PROGRAM_NAME}" "${n}" "${n}" >&2
+      out[n]="it failed, and the error above says why"
+      later[n]="At the next start"
     fi
   done
   for n in "${!out[@]}"; do

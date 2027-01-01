@@ -659,6 +659,23 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			},
 			said: []string{started, left(second, before), again, left(third, before), again},
 		},
+		"one left by hand, then in a switch that hangs, then written with no check": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{runs(before), 5 * time.Minute},
+				{switches, 20 * time.Minute},
+				{runs(second), 21 * time.Minute},
+				{writes(second + "\n"), 40 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 30 * time.Minute}, {to: before, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, hung + back + before + stops, again, left(third, before), again,
+			},
+		},
 		"one left, then run again and written, and a third one tested": {
 			events: []event{
 				{runs(before), 0},

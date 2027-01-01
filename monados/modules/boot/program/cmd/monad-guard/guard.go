@@ -114,7 +114,7 @@ func (server *machine) goBack(seen *running.Record, why, stays string, lock *os.
 		}
 	}
 
-	seen.Forget(stays)
+	seen.Forget(stays, server.running())
 	server.say(fmt.Sprintf("%s: the server goes back to %s, and does not restart.", why, stays))
 
 	err = errors.Join(err, server.endSwitch(), running.Return(root, stays))

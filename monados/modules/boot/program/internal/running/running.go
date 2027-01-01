@@ -62,17 +62,13 @@ func Hold(root string) (*Record, error) {
 	return &Record{file: file}, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
 }
 
-// Forget drops the version seen last, which the guard left for the one that stays.
-func (record *Record) Forget(stays string) {
-	if record.last == stays {
-		return
-	}
-
-	left := record.last
-	record.last = ""
+// Forget drops the version seen last and the one that runs, which the guard leaves for the one
+// that stays.
+func (record *Record) Forget(stays, runs string) {
 	record.seen = slices.DeleteFunc(record.seen, func(version string) bool {
-		return version == left
+		return version != stays && (version == record.last || version == runs)
 	})
+	record.last = ""
 }
 
 // Saw says whether version ran since Hold, as See was told, and the guard did not leave it since.
