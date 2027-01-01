@@ -222,6 +222,8 @@ and not on the BIOS Bootloader.
 - Develop and maintain custom version of impermanence module from nix-community (2 years unmaintained). So we can fix the erorr in the PRs.
 - Custom airdrop like LocalSend but native implementation for Apple devices.
 - Custom Codec to get maximum possibile audio quality (integrated also with custom Dolby Atmos) for AirPods (expandable to all apple products).
+- Game streaming like Steam: the server runs the videogame, and another machine
+  sees the stream and plays it. Or run it directly on the machine (by choice).
 
 ##### Obsidian
 
