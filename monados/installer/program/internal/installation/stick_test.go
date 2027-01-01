@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -15,6 +16,56 @@ import (
 const leftKeyOnStick = `
 The key was being written on the USB stick: what the stick held may be lost.
 The disks of the server are whole. Once the cause is gone, run again: installer install trial`
+
+func TestInstallNeverOffersADiskOfTheServerUnderAnotherName(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t, func(tried *attempt) {
+		tried.replace("lsblk", `"name": "nvme0n1", "type": "disk", "tran": "nvme"`,
+			`"name": "nvme0n1", "type": "disk", "tran": "usb"`)
+	})
+	if tried.failure != nil || tried.says("Fast, 1.0 TB, on USB") {
+		t.Errorf("Install() = %v, and offers a disk to erase: %q", tried.failure, tried.human.said)
+	}
+}
+
+func TestInstallNeverOffersTheStickOfTheISOByItsLabel(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t, func(tried *attempt) {
+		tried.replace("lsblk", `"model": "Plain"`, `"model": "Plain", "label": "the ISO"`)
+	})
+	if tried.failure != nil || tried.says("Plain") {
+		t.Errorf("Install() = %v, and offers the stick of the ISO: %q", tried.failure, tried.human.said)
+	}
+}
+
+func TestInstallSaysWhichSticksItCannotOffer(t *testing.T) {
+	t.Parallel()
+
+	asked := ""
+	tried := serve(t, func(tried *attempt) {
+		for _, name := range []string{"sdb", "sdd"} {
+			tried.fake.answers[udevadm+"/dev/"+name] = "DEVLINKS=/dev/disk/by-id/usb-Twin-0:0\n"
+		}
+		tried.fake.answers[udevadm+"/dev/sdc"] = "DEVLINKS=\n"
+		tried.human.chooses = func(question string, options []string) int {
+			asked = question + strings.Join(options, "\n")
+			tried.human.stop = &fault{turn: 1}
+
+			return 0
+		}
+	})
+	if !errors.Is(tried.failure, errProgram) || !strings.HasSuffix(asked, `the stick of this ISO.
+Left out, as no name in /dev/disk/by-id is theirs alone:
+  SanDisk Ultra, 32 GB, on USB, /dev/sdb
+  Plain, 16 GB, on USB, /dev/sdd
+Two equal sticks share one. Unplug the other or, if it is the stick of this ISO, use one of
+another brand or model.
+none of these: I have plugged in another one now`) {
+		t.Errorf("Install() = %v, and asks %q", tried.failure, asked)
+	}
+}
 
 func TestInstallErasesNoDiskWithoutOneKeyThatCanBeRead(t *testing.T) {
 	t.Parallel()

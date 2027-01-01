@@ -94,7 +94,9 @@ func (runner *Runner) AtMost(most int) *Runner {
 	return &limited
 }
 
-// Echo turns on and off what the terminal of the person shows while they type.
+// Echo turns on and off what the terminal of the person shows while they type. With a context that
+// nothing cancels, it runs again when Ctrl+C kills it: it cannot leave the reach of the terminal
+// that it sets.
 //
 //nolint:revive // The terminal asks for the one and for the other.
 func (runner *Runner) Echo(ctx context.Context, visible bool) error {
@@ -103,7 +105,12 @@ func (runner *Runner) Echo(ctx context.Context, visible bool) error {
 		mode = "echo"
 	}
 
-	return runner.Talk(ctx, "stty", mode)
+	echoErr := runner.Talk(ctx, "stty", mode)
+	if ctx.Done() == nil && isInterrupted(echoErr) {
+		return runner.Echo(ctx, visible)
+	}
+
+	return echoErr
 }
 
 // Read runs a program with the given input and returns what it prints. The
