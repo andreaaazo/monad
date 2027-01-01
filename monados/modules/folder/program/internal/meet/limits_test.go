@@ -77,6 +77,12 @@ func TestGivesLittleRoom(t *testing.T) {
 		}) {
 		t.Errorf("it gives %d bytes, and %+v", one.Largest, one.Room)
 	}
+	if left, err := one.Free(t.TempDir()); err != nil || left < mebi {
+		t.Errorf("the disk of this test has %d bytes left: %v", left, err)
+	}
+	if _, err := one.Free("/nowhere"); err == nil {
+		t.Error("a folder that is not there has a disk")
+	}
 }
 
 // TestSaysWhichServerTakesNothing is one that lets this device in, and takes no file, as with a
