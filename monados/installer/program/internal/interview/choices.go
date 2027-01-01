@@ -21,6 +21,7 @@ const (
 	choicesFormat = "\nother machines of %v\nThis one can have at once what another one has." +
 		" Each can change later with no reinstall.\n"
 	likelyFormat = "Enter alone: %s, as on another machine of the same person.\n"
+	othersFormat = "Others of theirs have: %s.\n"
 )
 
 // Choice is what a machine of a person has, by the path of the question that asks it.
@@ -40,7 +41,7 @@ func (interview *Interview) offer(
 		return nil
 	}
 	if len(sets[0]) == 1 {
-		interview.likely = sets[0]
+		interview.likely, interview.rest = sets[0], sets[1:]
 
 		return nil
 	}
@@ -115,6 +116,21 @@ func (interview *Interview) knows(field *schema.Field, path, value string) bool 
 
 	return field.Kind == schema.Text && patternErr == nil &&
 		interview.refuse(asked, pattern, value) == nil
+}
+
+// unlike says what the machines of the person have that Enter alone does not take.
+func (interview *Interview) unlike(path string) string {
+	var values []string
+	for _, set := range interview.rest {
+		if value, isKnown := set[path]; isKnown {
+			values = append(values, value)
+		}
+	}
+	if len(values) == 0 {
+		return ""
+	}
+
+	return fmt.Sprintf(othersFormat, strings.Join(values, ", "))
 }
 
 func unanswered(field *schema.Field, answers map[string]any, path string) *schema.Field {

@@ -5,7 +5,6 @@
 {
   buildGoModule,
   command ? "installer",
-  gitMinimal,
   lib,
   stdenvNoCC,
 }:
@@ -22,7 +21,6 @@ buildGoModule.override { stdenv = stdenvNoCC; } {
   };
   vendorHash = null;
   doCheck = false;
-  nativeCheckInputs = [ gitMinimal ];
   env.CGO_ENABLED = 0;
   ldflags = [
     "-s"
