@@ -135,31 +135,24 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	tells := func(name, address string) string {
 		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
 	}
-	want := "\nvader" + shuts + "\nheld" + shuts + "chown: no\n\nfails" + shuts + "\ntried" + shuts +
-		"\nback" + shuts + "\nsix" + shuts + "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
+	want := "\n" + strings.Join(
+		[]string{"vader", "held", "fails", "tried", "back", "six", ""}, shuts+"\n",
+	)
+	want = strings.Replace(want, "\n\nfails", "\nchown: no\n\nfails", 1)
+	want += "r2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
 		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
 		restart + console + confirm + wait + "\nvader does not answer yet, or not as " +
-		"itself.\n" + wait +
-		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + tells(
-		"tried",
-		"192.0.2.8",
-	) +
-		"\n" + tells(
-		"back",
-		"192.0.2.6",
-	) + "\n" + tells(
-		"six",
-		"2001:db8::1",
-	) +
-		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody"},
-		": "+byHand+"\n  ",
-	) + ": " + byHand +
-		"\n  strange: strange does not evaluate: error: none\n  held: it still takes files from who " +
-		"went out, as it says above\n  fails: nh os test did not end well, as it says above: " +
-		"\"When Something Goes Wrong\" of README.md says what to do\n  tried: it does not say whether the version stays: enter it, " +
-		"and do what its greeting says\n  back: it went back to the version before, which lets " +
-		"in who went out\n  six" + notYet + "monad-folder: some servers are not updated\n"
+		"itself.\n" + wait + "monad-boot: type it\n" + wait + "\nvader" + good + "\n" +
+		tells("tried", "192.0.2.8") + "\n" + tells("back", "192.0.2.6") + "\n" +
+		tells("six", "2001:db8::1")
+	hand := strings.Join([]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ")
+	want += "\nNot updated:\n  off: ssh says: no route\n  " + hand + ": " + byHand +
+		"\n  strange: strange does not evaluate: error: none\n  held: it still takes files " +
+		"from who went out, as it says above\n  fails: nh os test did not end well, as it " +
+		"says above: \"When Something Goes Wrong\" of README.md says what to do\n  tried: it " +
+		"does not say whether the version stays: enter it, and do what its greeting says\n  " +
+		"back: it went back to the version before, which lets in who went out\n  six" + notYet +
+		"monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
 		t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
 	}
@@ -203,54 +196,21 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 		isSince bool
 		ends    int
 	}{
-		"since a day": {
-			left: "before", isSince: true, pkill: "exit 1",
-		},
-		"never": {
-			left: "before since", pkill: "exit 0",
-		},
+		"since a day": {isSince: true, left: "before", pkill: "exit 1"},
+		"never":       {left: "before since", pkill: "exit 0"},
 		"with who is in it still there": {
-			ends: 1, left: "before since", isSince: true, pkill: "exit 3",
+			ends: 1, isSince: true, left: "before since", pkill: "exit 3",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			home := t.TempDir()
-			log := home + "/log"
-			trial.Fill(t, home, map[string]string{
-				"sealed/before": "", "bin/chown": "#!/bin/sh\necho \"chown $*\" >>" + log + "\n",
-				"bin/pkill": "#!/bin/sh\necho \"pkill $*\" >>" + log + "\n" + tried.pkill + "\n",
-			})
-			for _, tool := range []string{"chown", "pkill"} {
-				if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
-					t.Fatal(err)
-				}
-			}
-			time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
-			words := []string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}
-			if tried.isSince {
-				words = append(words, "@"+strconv.FormatInt(time.Now().Unix(), 10))
-			}
-			trial.Fill(t, home, map[string]string{"sealed/since": ""})
-			account := "../.." + home
-			runs := exec.CommandContext(t.Context(), "sh", words...)
-			runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
-			said, err := runs.CombinedOutput()
-			if runs.ProcessState.ExitCode() != tried.ends {
-				t.Fatalf("it ends with %v: %s", err, said)
-			}
-			left, err := filepath.Glob(home + "/sealed/*")
-			for at, file := range left {
-				left[at] = filepath.Base(file)
-			}
-			if err != nil || strings.Join(left, " ") != tried.left {
-				t.Errorf("it leaves %v: %v", left, err)
-			}
-			done, err := os.ReadFile(log)
-			want := "chown root: /var/lib/" + account + "/sealed\npkill -KILL -u " + account + "\n"
-			if err != nil || string(done) != want {
-				t.Errorf("it does %s: %v", done, err)
+			left, done, ends := shutsThere(t, home, tried.pkill, tried.isSince)
+			place := "../.." + home
+			want := "chown root: /var/lib/" + place + "/sealed\npkill -KILL -u " + place + "\n"
+			if left != tried.left || done != want || ends != tried.ends {
+				t.Errorf("it ends with %d, leaves %s and does %s", ends, left, done)
 			}
 		})
 	}
@@ -272,7 +232,7 @@ func TestTheDayIsTold(t *testing.T) {
 	t.Parallel()
 
 	one := fleets(t)
-	day := time.Date(2026, time.December, 31, 0, 0, 0, 0, time.Local)
+	day := time.Date(2026, time.December, 31, 0, 0, 0, 0, time.Now().Location())
 	printed, err := one.goes("", &server{
 		Address: "192.0.2.7", Identity: vaderKey, Name: "fails", Since: "2026-12-31", User: "alice",
 	})
@@ -458,6 +418,46 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	}
 
 	return string(printed), err
+}
+
+// shutsThere runs the step on a folder with a file of before this second and one of after: what it
+// leaves, what it does as root, and how it ends.
+func shutsThere(t *testing.T, home, pkill string, isSince bool) (left, done string, ends int) {
+	t.Helper()
+
+	log := home + "/log"
+	trial.Fill(t, home, map[string]string{"sealed/before": ""})
+	for tool, ending := range map[string]string{"chown": "exit 0", "pkill": pkill} {
+		story := "#!/bin/sh\necho \"" + tool + " $*\" >>" + log + "\n" + ending + "\n"
+		trial.Fill(t, home, map[string]string{"bin/" + tool: story})
+		if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
+	words := []string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}
+	if isSince {
+		words = append(words, "@"+strconv.FormatInt(time.Now().Unix(), 10))
+	}
+	trial.Fill(t, home, map[string]string{"sealed/since": ""})
+	runs := exec.CommandContext(t.Context(), "sh", words...)
+	runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
+	if said, err := runs.CombinedOutput(); runs.ProcessState == nil || len(said) > 0 {
+		t.Fatalf("it says %s: %v", said, err)
+	}
+	files, err := filepath.Glob(home + "/sealed/*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for at, file := range files {
+		files[at] = filepath.Base(file)
+	}
+	told, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return strings.Join(files, " "), string(told), runs.ProcessState.ExitCode()
 }
 
 // told is each line that a program was called with.

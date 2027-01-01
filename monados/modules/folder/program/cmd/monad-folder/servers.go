@@ -363,7 +363,7 @@ func (round *round) shuts(ctx context.Context, turn *turn) error {
 		"sh", "-c", "'" + fmt.Sprintf(shut, round.given.Carry.Account) + "'", "sh",
 	}
 	if since := turn.server.Since; since != "" {
-		day, err := time.ParseInLocation(time.DateOnly, since, time.Local)
+		day, err := time.ParseInLocation(time.DateOnly, since, time.Now().Location())
 		if err != nil {
 			return err
 		}
