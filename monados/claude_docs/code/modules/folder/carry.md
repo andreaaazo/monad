@@ -30,7 +30,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 - `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it replaces a device, or
   holds one thing more, which Nix might read.
 - `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
-  `tar` on the PC names what it takes, and keeps what it replaces.
+  `tar` on the PC keeps what it replaces.
 
 ## A round
 
@@ -52,7 +52,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 2. The hash in the name, or it was cut.
 3. age opens it.
 4. Git reads the bundle in a history apart, with 512 MiB and two minutes of processor: a file of 300 KiB asks for 300 MiB. In one
-   thread: with 32 it did not start (trial).
+   thread: with 32 it did not start.
 5. The note must be signed by the device that the name says. Whoever was in the folder can seal.
 6. No object past 256 MiB: each look reads it.
 7. Only then `refs/devices/<name>`, unless it holds that change.
@@ -66,8 +66,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 ## The PC is lost
 
-The key of the stick opens what the servers hold: `Gather` takes each file as above, and gives the last change of each device to `restore`
-(`restore.md`).
+The key of the stick opens what the servers hold: `Gather` takes each file as above (`restore.md`).
 
 ## Rejected
 
@@ -79,4 +78,5 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 ## Open points
 
 - A device that went out fills the disk of a server, or deletes, until its update.
-- A program killed for memory uses a try: a day at most.
+- A program killed for memory uses a try, for a day.
+- A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.
