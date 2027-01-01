@@ -18,7 +18,10 @@
       ../modules
       ({ config, pkgs, ... }: {
         _file = toString ./nixos-modules.nix;
-        monad.folder.copy = copyOn pkgs config.nix.package;
+        monad = {
+          folder.copy = copyOn pkgs config.nix.package;
+          nix.nixpkgs = { inherit (inputs.nixpkgs) narHash; };
+        };
       })
     ];
 
@@ -28,10 +31,6 @@
       ../contracts/person
       ../core
       ../roles
-      {
-        _file = toString ./nixos-modules.nix;
-        monad.nix.nixpkgs = { inherit (inputs.nixpkgs) narHash rev; };
-      }
     ];
   };
 }

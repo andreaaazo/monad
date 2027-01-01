@@ -53,8 +53,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 - The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, desktop, firmware, folder,
   graphics, home, keyboard and power, passes `battery` to the disks, the graphics and the
   power, `git` and `keyboards` of the person to the home.
-- Each role says in `nix.part.fields` what it reads of the person
-  (`claude_docs/code/modules/nix/part.md`).
+- Each role says in `nix` its `folder`, its `leftovers` and what it reads of the person
+  (`claude_docs/code/modules/nix.md`).
 - A group in the role is of options, not a submodule: a missing disk then fails with its
   full path (tested for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko

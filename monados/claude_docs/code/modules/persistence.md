@@ -40,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
 - impermanence cannot bind it: its `touch` fails on a read-only `/etc`.
-- `directories` and `files` refuse a path in `/etc`, where the mount unit fails at boot and
+- `directories` refuses a path in `/etc`, where the mount unit fails at boot and
   the switch exits 4 (trial), in `/nix` or under the root, which already survive.
 - A read-only `/etc` needs `systemd-resolved`, a fixed `time.timeZone` and
   `users.mutableUsers = false` (pinned source, `etc-overlay-immutable.nix`). The slice

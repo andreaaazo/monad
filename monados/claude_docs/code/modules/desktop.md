@@ -49,7 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Verified in a VM: no failed unit, none of the programs above. It draws without 3D, which
   its wiki wants.
 - The unit tests read the portals and what `extras.nix` turns off. The VM test of a host
-  checks Hyprland with a monitor, no gnome-desktop, one GRUB (`claude_docs/code/tests/vm.md`).
+  checks Hyprland with a monitor, no gnome-desktop or man-db, one GRUB (`claude_docs/code/tests/vm.md`).
 
 ## When the desktop no longer starts
 

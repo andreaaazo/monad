@@ -12,8 +12,8 @@ let
   cfg = config.monad.nix;
 in
 {
-  config = lib.mkIf (cfg.enable && !cfg.tools) {
-    environment.systemPackages = [ pkgs.dix ];
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages = lib.optional (!cfg.folder) pkgs.dix;
 
     system.tools = {
       nixos-build-vms.enable = false;

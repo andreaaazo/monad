@@ -23,9 +23,9 @@ let
   inherit (machine (home ".local/share/nvim")) config;
 in
 {
-  testRefusesAFileInEtc = {
-    expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
-    expectedError.msg = "monad.persistence cannot bind /etc/adjtime";
+  testRefusesADirectoryInEtc = {
+    expr = directory "/etc/iwd";
+    expectedError.msg = "monad.persistence cannot bind /etc/iwd";
   };
 
   testRefusesTheNixStore = {
@@ -184,10 +184,9 @@ in
         (machine {
           settings = {
             monad.persistence = {
-              directories = lib.mkForce [ "/var/lib/a trial" ];
-              files = [
+              directories = lib.mkForce [
+                "/var/lib/a trial"
                 "/kept"
-                "/srv/seed/kept"
               ];
               users = {
                 alice = {
@@ -218,7 +217,7 @@ in
           "monad-persistence"
         ];
         steps = [
-          "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed"
+          "env --chdir=/persist mkdir --parents './var/lib/a trial' ./kept"
           "if ! getent passwd alice >/dev/null; then"
           "  env --chdir=/persist mkdir --parents --mode=0700 ./srv/alice"
           "  env --chdir=/persist mkdir --parents ./srv/alice/.local/share/nvim ./srv/alice/.keys"

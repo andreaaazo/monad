@@ -30,8 +30,7 @@ in
     system.activationScripts = {
       createPersistentStorageDirs.deps = [ "monad-persistence" ];
       monad-persistence = lib.concatLines (
-        [ (create "" (cfg.directories ++ map dirOf cfg.files)) ]
-        ++ lib.mapAttrsToList createHome cfg.users
+        [ (create "" cfg.directories) ] ++ lib.mapAttrsToList createHome cfg.users
       );
     };
   };

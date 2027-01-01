@@ -109,7 +109,10 @@ LIGHT = {
 }
 LEAN = {
     "desktop-left-out": (
-        f"{PATHS} {{ grep -- '-gnome-desktop-[0-9]' || echo none; }}",
+        (
+            f"{PATHS} {{ grep --extended-regexp"
+            " -- '-(gnome-desktop|man-db)-[0-9]' || echo none; }"
+        ),
         "none",
     ),
     "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),

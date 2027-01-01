@@ -21,7 +21,11 @@ number: more: { pkgs, ... }: {
       clients = "anywhere";
       wifi = "saving";
     };
-    nix.enable = true;
+    nix = {
+      enable = true;
+      folder = true;
+      leftovers = true;
+    };
     persistence.enable = true;
     users = {
       enable = true;
