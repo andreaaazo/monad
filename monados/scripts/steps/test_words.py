@@ -44,9 +44,27 @@ class Taken(unittest.TestCase):
         before = step | {GO: 'name + " came into your folder, let"'}
         now = step | {GO: 'name + " is in your folder, let"'}
         self.assertEqual(
-            words.taken(before, now), [(f"{STEP}:1", "came into your folder")]
+            words.taken(before, now),
+            [(f"{STEP}:1", "came into your folder")],
         )
         self.assertEqual(words.taken(before, before), [])
+
+    def test_a_sign_or_a_number_cuts_a_sentence(self) -> None:
+        for said, lost in (
+            (
+                "leave it in, then plug in the other one",
+                "then plug in the other one",
+            ),
+            ("waiting up to 90 seconds for it", ""),
+            ("services, clock, space: no fault", ""),
+        ):
+            with self.subTest(said):
+                step = {STEP: f'hear(machine, "{said}")\n'}
+                before = {GO: f'say("{said}")\n'} | step
+                self.assertEqual(
+                    words.taken(before, {GO: ""} | step),
+                    [(f"{STEP}:1", lost)] if lost else [],
+                )
 
     def test_what_is_still_said_or_no_more_waited_for_is_no_fault(self) -> None:
         after = WAITS.replace("on its disks", "of its version")
@@ -150,6 +168,24 @@ class Since(unittest.TestCase):
     def test_what_is_not_committed_counts(self) -> None:
         (self.module / GO).write_text(NEW, encoding="utf-8")
         self.assertEqual(self.says("HEAD")[0], 1)
+
+    def test_a_sentence_moved_to_a_new_file_is_still_said(self) -> None:
+        for name, text in ((GO, NEW), ("modules/boot/mirror.nix", SAID)):
+            (self.module / name).parent.mkdir(exist_ok=True, parents=True)
+            (self.module / name).write_text(text, encoding="utf-8")
+        self.assertEqual(self.says("HEAD"), (0, ""))
+
+    def test_no_sentence_waited_for_is_no_green(self) -> None:
+        (self.module / STEP).unlink()
+        status, said = self.says("HEAD")
+        self.assertEqual(status, 1)
+        self.assertIn("no test in a machine waits for a sentence", said)
+
+    def test_the_steps_of_today_are_read(self) -> None:
+        git = str(shutil.which("git"))
+        today = words.of_today(git, str(HERE.parents[1]))
+        steps = {place.split(":")[0] for place, _ in words.phrases(today)}
+        self.assertIn("modules/disks/vm-test/server.py", steps)
 
     def test_a_commit_that_is_not_here_is_no_green(self) -> None:
         self.assertEqual(

@@ -48,10 +48,11 @@ def of_commit(git: str, module: str, commit: str) -> Files:
 
 
 def of_today(git: str, module: str) -> Files:
-    names = run(git, "-C", module, "ls-files", "-z").decode().split("\0")
+    every = ("--cached", "--others", "--exclude-standard")
+    names = run(git, "-C", module, "ls-files", "-z", *every).decode()
     return {
         name: Path(module, name).read_text("utf-8", "replace")
-        for name in names
+        for name in names.split("\0")
         if SAYS.search(name) and Path(module, name).is_file()
     }
 
@@ -117,10 +118,14 @@ def taken(before: Files, now: Files) -> list[tuple[str, str]]:
 
 if __name__ == "__main__":
     git, module, base = sys.argv[1:]
-    lost = taken(of_commit(git, module, base), of_today(git, module))
+    today = of_today(git, module)
+    if not any(phrases(today)):
+        sys.exit("words: error: no test in a machine waits for a sentence here")
+    lost = taken(of_commit(git, module, base), today)
     for place, part in lost:
         sys.stderr.write(
             f"words: error: nothing says {part!r} any more, and {place} waits"
-            " for it: write there what is said now\n"
+            " for it: write there what is said now, or a piece of it that a"
+            " file says whole\n"
         )
     sys.exit(bool(lost))

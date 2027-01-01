@@ -8,25 +8,39 @@ import re
 import shutil
 import subprocess  # ruff: ignore[S404] # ty is a program.
 import sys
+from itertools import starmap
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 GIVEN = re.compile(r"/python\.nix \{ \} \[\s*(\.[^]]*)\]")
 NEAR = re.compile(r"(?<![\w/.])(\.{1,2}/[\w./-]+\.nix)\b")
+TAKEN = re.compile(
+    r"^  extraPythonPackages = (.*?);$", re.DOTALL | re.MULTILINE
+)
+MODULES = re.compile(r"^  imports = \[([^]]*)\]", re.MULTILINE)
 PASTED = re.compile(r"\breadFile (\S+\.py)\b")
 
 
-def given(test: Path, seen: set[Path]) -> set[Path]:
-    if test in seen or not test.is_file():
-        return set()
-    seen.add(test)
-    text = test.read_text(encoding="utf-8")
-    near = [(test.parent / name).resolve() for name in NEAR.findall(text)]
+def listed(file: Path, text: str) -> set[Path]:
     return {
-        (test.parent / name).resolve()
+        (file.parent / name).resolve()
         for files in GIVEN.findall(text)
         for name in files.split()
-    }.union(*(given(file, seen) for file in near))
+    }
+
+
+def given(test: Path) -> set[Path]:
+    text = test.read_text(encoding="utf-8")
+    found = set()
+    for value in TAKEN.findall(text):
+        found |= listed(test, value)
+        for near in NEAR.findall(text) if ".steps" in value else ():
+            file = (test.parent / near).resolve()
+            found |= listed(file, file.read_text(encoding="utf-8"))
+    for modules in MODULES.findall(text):
+        for name in NEAR.findall(modules):
+            found |= given((test.parent / name).resolve())
+    return found
 
 
 def given_to_all(module: Path, test: Path) -> set[Path]:
@@ -36,12 +50,7 @@ def given_to_all(module: Path, test: Path) -> set[Path]:
         for maker in module.glob("flake-modules/*.nix")
         if name in (text := maker.read_text(encoding="utf-8"))
     ]
-    return {
-        (maker.parent / file).resolve()
-        for maker, text in makers
-        for files in GIVEN.findall(text)
-        for file in files.split()
-    }
+    return set().union(*starmap(listed, makers))
 
 
 def wrong(ty: str, driver: str, scripts: list[Path], files: set[Path]) -> str:
@@ -51,11 +60,13 @@ def wrong(ty: str, driver: str, scripts: list[Path], files: set[Path]) -> str:
             shutil.copyfile(file, Path(folder, file.name))
         for script in scripts:
             shutil.copyfile(script, Path(folder, f"script-{script.name}"))
+        Path(folder, "ty.toml").touch()
         done = subprocess.run(  # ruff: ignore[S603] # The script beside gives ty.
             (ty, "check", "--extra-search-path", driver, "."),
             capture_output=True,
             check=False,
             cwd=folder,
+            env={"HOME": folder, "XDG_CONFIG_HOME": folder},
             text=True,
         )
     return f"{done.stdout}{done.stderr}" if done.returncode else ""
@@ -76,7 +87,7 @@ def drivers(module: Path) -> dict[Path, list[Path]]:
 def check(ty: str, driver: str, module: Path) -> dict[str, str]:
     told = {
         str(test.relative_to(module)): wrong(
-            ty, driver, scripts, given(test, set()) | given_to_all(module, test)
+            ty, driver, scripts, given(test) | given_to_all(module, test)
         )
         for test, scripts in drivers(module).items()
     }

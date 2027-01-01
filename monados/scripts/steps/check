@@ -11,9 +11,10 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Check the Python of each test in virtual machines, with its types, and start no
-machine: each driver has the modules that its files and its script import, and
-calls them as they are today. It takes seconds.
+Check the types of the Python files of each test in virtual machines, and start
+no machine: those that its script pastes, with the modules that its driver is
+given, as they are today. It takes seconds. What a test writes in Python in its
+Nix file is not read here: the build of its driver reads it.
 
 Options:
   -h, --help  Show this help and exit.

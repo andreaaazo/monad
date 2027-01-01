@@ -13,8 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- In the night of 2027-01-01 nine merges broke a test, and the red came from 4 minutes to hours later. Three were two
-  files that no longer agreed: a sentence of monadOS that a step waits for (#537, #538), a module that the driver of the ISO
+- In the night of 2027-01-01 nine merges broke a test. Three were two files that no longer agreed: a sentence of monadOS that a step waits for (#537, #538), a module that the driver of the ISO
   was not given (#551), which no pull request builds.
 - #587 left a unit test of the modules, which reads a list beside the test alone: without `./steps.py` in
   `server-nodes.nix` twelve drivers break, and it was green (trial).
@@ -30,18 +29,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | 1, of the nine | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
-| Status quo | 0 of the three | none | 0 | yes |
-| **A. What a work took away, against the merge base** | 2 | 1 in 547 commits | 2 s | yes |
+| Status quo, with the test of #587 | 1, since it | none | 0 | yes |
+| **A. What a work took away since the merge base** | 2 | 1 in 822 commits | 2 s | yes |
 | A list of the words of others | 2 | 8 in 64 commits | 5 s | no |
-| **B. `ty` on each driver, with no machine** | 1 | 0 in 64 commits | 6 s | yes |
+| **B. `ty` on each driver, with no machine** | 1, and twelve that it misses | 0 in 64 commits | 6 s | yes |
 | Each machine test whose text changed | 2, others | none | 7 to 14 min | yes |
 | One run on the sum of the works | 9 | none | 38 to 60 min | yes |
 
 ## Decision
 
-- Chosen: A, `steps:words`, in `verify` and Commits; B, `steps:check`, first in `check`. B takes the place of the test of
+- A, `steps:words`, in `verify` and Commits; B, `steps:check`, first in `check`. B takes the place of the test of
   #587: each of its lists is of a driver that B reads.
-- They win on 1 for the three, at no cost on 3. The other six had a check that nobody waited for, or need a machine.
+- They win on 1 for the three. The other six had a check that nobody waited for, or need a machine.
 - Details: `claude_docs/code/tests/vm.md`.
 
 ## Rejected
@@ -57,7 +56,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A driver that B does not find | each test with a `testScript` is in its list | `test_drivers.py` |
-| A wait wrong from its first day, or of three words | none | the machine alone |
+| A wait wrong from its first day, or with no four words in a row | none | the machine alone |
+| The Python inside a Nix file | the build of the driver, by `ty` too | `VM (slices)`; the ISO after the merge |
 
 ## Confirmation
 
@@ -65,7 +65,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING
+- One critic, normal level: 7 findings, all accepted. The strongest: B took a driver that is given nothing for one that is
+  given all. Fixed.
 
 ## Revisit when
 

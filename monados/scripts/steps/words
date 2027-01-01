@@ -12,9 +12,10 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--since REF]
 
 Check that no test in virtual machines waits for a sentence that this work took
-away from monadOS since it left REF: one of four words or more, that the files of
-monadOS said then and no longer say. It starts no machine, and takes a second.
-A sentence wrong from its first day, or a shorter one, is not seen.
+away from monadOS since it left REF: four words or more in a row, with no sign
+and no number between them, that the files of monadOS said then and no longer
+say. It starts no machine, and takes a second. A shorter piece, or a sentence
+wrong from its first day, is not seen.
 
 Options:
   --since REF  The branch or the commit to compare with [default: origin/main].

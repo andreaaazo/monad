@@ -24,11 +24,12 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 
 ## Before a machine
 
-- `steps:check`, first in `check`: `ty` on the Python of each driver and on the script it pastes, in 6 s; those of
-  the ISO and the benchmarks too, which no pull request builds (ADR 0260).
-- `steps:words`, in `verify` and in Commits: a work takes from monadOS no sentence of four words or more that a
-  step waits for. It misses a shorter one, and one wrong from its first day. A text that only names a case of a
-  step is a false alarm, one in 547 commits: write it otherwise.
+- `steps:check`, first in `check`: `ty` on the Python files that each driver pastes or is given, in 6 s; of the ISO
+  and the benchmarks too, which no pull request builds (ADR 0260). Python inside a Nix file: the build of its driver.
+- `steps:words`, in `verify` and in Commits: a work takes from monadOS no four words in a row that a step waits for.
+  A sign or a number ends the row: the source often makes them, and joining them gave false alarms (trial). It
+  misses a shorter row, and one wrong from its first day. One false alarm in 822 commits, the name of a case: write
+  it otherwise.
 
 ## The driver and the machines
 
