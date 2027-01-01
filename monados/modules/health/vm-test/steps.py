@@ -75,6 +75,7 @@ def loses_services(server: QemuMachine) -> None:
         timeout=FILLED,
     )
     tells(server, "services: 2 failed.", "port 80 is taken", "status=7")
+    server.succeed(f"{ENTER} | grep --fixed-strings '  web.service: The web'")
     server.succeed(r"systemctl stop 'far\x2daway'", "systemctl reset-failed")
     greets(server, WELL)
 
