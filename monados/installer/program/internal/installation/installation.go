@@ -175,6 +175,7 @@ type job struct {
 	known      []string
 	entering   []string
 	leaving    []string
+	rooted     []string
 	locked     []*held
 	unlocked   []string
 	shown      []string

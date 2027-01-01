@@ -82,11 +82,16 @@ func TestChooseSomeAsksForAtLeastOne(t *testing.T) {
 func TestConfirmTakesOnlyYesOrNo(t *testing.T) {
 	t.Parallel()
 
-	person := New(strings.NewReader("maybe\nY\n"), io.Discard, silent)
-
-	confirmed, askErr := person.Confirm(t.Context(), "Sure")
-	if askErr != nil || !confirmed {
-		t.Fatalf("Confirm() = %t, %v; want true", confirmed, askErr)
+	var screen strings.Builder
+	person := New(strings.NewReader("maybe\n\nn\nY\n"), &screen, silent)
+	for _, want := range []bool{false, true} {
+		confirmed, askErr := person.Confirm(t.Context(), "Sure")
+		if askErr != nil || confirmed != want {
+			t.Fatalf("Confirm() = %t, %v; want %t", confirmed, askErr, want)
+		}
+	}
+	if refused := strings.Count(screen.String(), errNotYesOrNo.Error()); refused != 2 {
+		t.Errorf("Confirm() refused %d answers, want 2", refused)
 	}
 }
 
@@ -162,6 +167,33 @@ func TestSecretIsTypedTwiceAndHidden(t *testing.T) {
 		if visible != (position%2 == 1) {
 			t.Fatalf("the terminal was shown and hidden as %v", modes)
 		}
+	}
+}
+
+func TestCtrlCWhileASecretIsTypedGivesTheEchoBack(t *testing.T) {
+	t.Parallel()
+
+	never, writer := io.Pipe()
+	t.Cleanup(func() {
+		if closeErr := writer.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	isShown := true
+	echo := func(ctx context.Context, visible bool) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		isShown = visible
+		cancel()
+
+		return nil
+	}
+	_, askErr := New(never, io.Discard, echo).Secret(ctx, "Password")
+	if !errors.Is(askErr, context.Canceled) || !isShown {
+		t.Errorf("Secret() = %v, and the terminal shows what is typed: %t", askErr, isShown)
 	}
 }
 
