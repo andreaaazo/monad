@@ -66,7 +66,7 @@ func (machine programs) Read(
 		return []byte(machine.volumes), nil
 	}
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
+		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
 		"FSTYPE,LABEL,UUID" {
 		return []byte(machine.listing), nil
 	}

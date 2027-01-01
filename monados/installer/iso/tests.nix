@@ -672,6 +672,21 @@ in
       ];
   };
 
+  testHoldsTheProgramsThatAskASetForItsParts = {
+    expr = {
+      btrfs =
+        lib.elem iso.pkgs.btrfs-progs
+          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages;
+      lvm = iso.config.services.lvm.enable;
+      raid = iso.config.boot.swraid.enable;
+    };
+    expected = {
+      btrfs = true;
+      lvm = true;
+      raid = true;
+    };
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
     expr = map (package: package.pname) (
       lib.subtractLists (program null).environment.systemPackages [
