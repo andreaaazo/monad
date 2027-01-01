@@ -134,8 +134,6 @@ SHIPPED = {
         "systemd-tmpfiles-setup-dev-early.service",
         "systemd-tmpfiles-setup-dev.service",
         "systemd-tmpfiles-setup.service",
-        "systemd-tpm2-setup-early.service",
-        "systemd-tpm2-setup.service",
         "systemd-udev-trigger.service",
         "systemd-udevd-kernel.socket",
         "systemd-udevd-varlink.socket",

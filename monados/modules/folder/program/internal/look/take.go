@@ -567,7 +567,7 @@ func (look *Look) brought(ctx context.Context, taking *taking, gift *gift) error
 		}
 		taking.apart = nil
 	}
-	look.forgets(taking.says)
+	look.shut.Forgets(taking.says)
 
 	return nil
 }
