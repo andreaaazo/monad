@@ -378,6 +378,25 @@ def expect_only_these_privileges(server: QemuMachine) -> None:
     expect("the programs with a privilege", modes.splitlines(), expected)
 
 
+def expect_no_virtual_machines(server: QemuMachine, person: str) -> None:
+    load = "modprobe --use-blacklist --show-depends"
+    for module in ("kvm_amd", "kvm_intel", "vhost_net", "vhost_vsock"):
+        loaded = server.succeed(f"{load} {module}")
+        expect(f"what loads for {module}", loaded, "")
+    for device in ("/dev/vhost-net", "/dev/vhost-vsock"):
+        opened = server.fail(
+            f"runuser -u {person} -- bash -c ': <{device}' 2>&1"
+        )
+        said = opened.strip().rpartition(": ")[2]
+        expect(f"to open {device}", said, "No such device")
+    expect("vhost loaded", "vhost" in server.succeed("lsmod"), expected=False)
+
+
+def expect_nothing_unused(server: QemuMachine, person: str) -> None:
+    expect_only_these_privileges(server)
+    expect_no_virtual_machines(server, person)
+
+
 def expect_only_the_person(clients: Clients, server: str) -> None:
     other, person, owner = clients.machine, clients.person, clients.near[0]
     account = f"{person}@{server}"
@@ -575,7 +594,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
-    expect_only_these_privileges(server)
+    expect_nothing_unused(server, clients.person)
     expect_only_the_person(clients, here[0])
     for address in here:
         expect_one_door(server, other, address)

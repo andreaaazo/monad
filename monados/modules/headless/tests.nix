@@ -60,8 +60,13 @@
     ];
   };
 
-  testLoadsKvmOnAWorkstationAlone = {
+  testRunsVirtualMachinesOnAWorkstationAlone = {
     expr =
+      let
+        ofVirtualMachines = lib.filter (
+          name: lib.hasPrefix "kvm" name || lib.hasPrefix "vhost" name
+        );
+      in
       lib.mapAttrs
         (
           _: host:
@@ -79,8 +84,8 @@
                   ;
               in
               {
-                asked = lib.filter (lib.hasPrefix "kvm") boot.kernelModules;
-                refused = boot.blacklistedKernelModules;
+                asked = ofVirtualMachines boot.kernelModules;
+                refused = ofVirtualMachines boot.blacklistedKernelModules;
               }
             )
             [
@@ -105,14 +110,16 @@
             inherit refused;
           }
         ];
-        both = onEachProcessor [
+        never = onEachProcessor [
           "kvm-amd"
           "kvm-intel"
+          "vhost_net"
+          "vhost_vsock"
         ];
       in
       {
-        cloud = both;
-        server = both;
+        cloud = never;
+        server = never;
         workstation = onEachProcessor [ ];
       };
   };

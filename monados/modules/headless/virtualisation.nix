@@ -7,6 +7,8 @@
     boot.blacklistedKernelModules = [
       "kvm-amd"
       "kvm-intel"
+      "vhost_net"
+      "vhost_vsock"
     ];
     security.wrappers = {
       newgidmap.enable = false;
