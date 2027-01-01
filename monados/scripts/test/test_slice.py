@@ -15,6 +15,8 @@ SLICE = Path(__file__).resolve().parent / "slice"
 MODULE = Path(__file__).resolve().parents[2]
 CALL = re.compile(r"\b(\w+)\(")
 HEARS = re.compile(r"\.(last_lines|wait_for_console_text)\b")
+PASTED = re.compile(r"\breadFile (\./[\w./-]+\.py)\b")
+TAKEN = re.compile(r"(?<![\w/.])\.\./[\w./-]+\.py\b")
 RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
 READS_THE_DRIVER = re.compile(
     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
@@ -115,12 +117,29 @@ def reached(given: dict[str, set[str]], names: set[str]) -> set[str]:
     return set(given) - left
 
 
-def unrun(file: Path) -> set[str]:
+def called_by_another_slice(file: Path, module: Path) -> set[str]:
+    called = set()
+    for test in module.glob("**/vm-test/*.nix"):
+        text = test.read_text(encoding="utf-8")
+        taken = {(test.parent / it).resolve() for it in TAKEN.findall(text)}
+        if file not in taken:
+            continue
+        for script in (
+            test,
+            *(test.parent / it for it in PASTED.findall(text)),
+        ):
+            calls = CALL.findall(script.read_text(encoding="utf-8"))
+            called |= asked(script, file.stem) & set(calls)
+    return called
+
+
+def unrun(file: Path, module: Path = MODULE) -> set[str]:
     called = {
         name
         for test in file.parent.glob("*.nix")
         for name in CALL.findall(test.read_text(encoding="utf-8"))
     }.union(
+        called_by_another_slice(file, module),
         *lent(file),
         *(
             named(it)
@@ -208,6 +227,39 @@ class EachStepRuns(unittest.TestCase):
         for file in FILES:
             with self.subTest(file=str(file.relative_to(MODULE))):
                 self.assertEqual(unrun(file), set())
+
+    def test_a_step_that_another_slice_takes_in_is_called_there(self) -> None:
+        machine = """
+          [ ../../one/vm-test/one.py ]
+          ${builtins.readFile ./steps.py}
+          main(server)
+        """
+        main = "def main(server):\n    "
+        for name, script, left in (
+            ("called", f"from one import press\n{main}press(server)", set()),
+            ("only named", f"from one import press\n{main}pass", {"press"}),
+            (
+                "another of its name",
+                f"def press(it):\n    pass\n{main}press(server)",
+                {"press"},
+            ),
+        ):
+            with self.subTest(name), TemporaryDirectory() as folder:
+                module = Path(folder).resolve()
+                one = module / "one/vm-test/one.py"
+                other = module / "other/vm-test"
+                one.parent.mkdir(parents=True)
+                other.mkdir(parents=True)
+                one.write_text(
+                    "def press(it):\n    hold(it)\n"
+                    "def hold(it):\n    pass\n"
+                    "def nobody(it):\n    pass\n",
+                    encoding="utf-8",
+                )
+                (other / "machines.nix").write_text(machine, encoding="utf-8")
+                (other / "steps.py").write_text(script, encoding="utf-8")
+                held = {"hold"} if left else set()
+                self.assertEqual(unrun(one, module), {"nobody", *left, *held})
 
     def test_a_step_of_one_test_is_in_the_file_of_that_test(self) -> None:
         for file in FILES:

@@ -6,15 +6,17 @@ import datetime as dt
 import re
 import shlex
 import shutil
-import subprocess  # ruff: ignore[S404]  # grep is a program.
+import subprocess  # ruff: ignore[S404]  # qemu-img is a program.
 import time
 from typing import TYPE_CHECKING
 
 from steps import (
     BOOT,
     BUILD,
+    DATUM,
     DEVICE,
     QUESTION,
+    READS_KEYS,
     USER_TITLE,
     answer,
     differ,
@@ -22,18 +24,20 @@ from steps import (
     hear,
     interview,
     keep_passphrase,
+    keys_in,
     launch,
     read_console,
     read_run,
     reply,
     running,
+    search,
     stops,
+    tells,
 )
 from typed import HELD, holds_its_part, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from steps import Answers
     from test_driver.machine import QemuMachine
@@ -52,7 +56,6 @@ ON_VIRTIO = tuple(
 COMES_UP = dt.timedelta(minutes=3)
 CONFIG = r"\n +((?:Host|IdentityFile) [^\n]*)"
 COPIED = 100
-DATUM = "a-datum-of-the-owner"
 DOOR = 2222
 ENDS = {
     "last-lba: 83886046": "last-lba: 94371806",
@@ -67,14 +70,6 @@ FALSE_LEASES = (
 FALSE_LOG = "/run/false.log"
 FALSE_PID = "/run/false.pid"
 INSTALLED = dt.timedelta(minutes=30)
-KEYS = (
-    "/KEK.key:",
-    "/PK.key:",
-    "/age.txt:",
-    "/db.key:",
-    "/private-keys-v1.d/",
-    "/ssh_host_ed25519_key:",
-)
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 MAKES = 2
@@ -129,12 +124,6 @@ def cloud(address: str, paths: dict[str, str], action: str, said: str) -> str:
         f"cd {FOLDER} && printf '{said}\\n'"
         f" | XDG_RUNTIME_DIR=/run {paths['cloud']} {action} {address} 2>&1"
     )
-
-
-def tells(said: str, *facts: str) -> None:
-    for fact in facts:
-        if fact not in said:
-            raise AssertionError(said)
 
 
 def meet_impostor(provider: QemuMachine, pc: QemuMachine, reach: str) -> None:
@@ -413,32 +402,9 @@ def holds_none(grep: str, secrets: tuple[str, ...], *places: str) -> str:
     )
 
 
-def search(images: list[Path], secrets: tuple[str, ...]) -> None:
-    for image in images:
-        found = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
-            [
-                *("grep", "--text", "--quiet", "--fixed-strings"),
-                *(word for secret in secrets for word in ("-e", secret)),
-                str(image),
-            ],
-            check=False,
-        )
-        differ((image.name, found.returncode), (image.name, 1))
-
-
 def keep_sealed(pc: QemuMachine, address: str) -> tuple[str, ...]:
     as_root(pc, address, f'sh -c "echo {DATUM} >/persist/fast/datum && sync"')
-    held = as_root(
-        pc,
-        address,
-        "grep --recursive --text --only-matching --extended-regexp"
-        ' --include="*.key" --include=age.txt --include=ssh_host_ed25519_key'
-        ' "[[:alnum:]+/=-]{60,}" /persist/keys',
-    )
-    tells(held, *KEYS)
-    lines = (line.partition(":") for line in held.splitlines())
-    last = {file: word for file, _, word in lines}
-    return DATUM, *last.values()
+    return DATUM, *keys_in(as_root(pc, address, f"{READS_KEYS} /persist/keys"))
 
 
 def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
