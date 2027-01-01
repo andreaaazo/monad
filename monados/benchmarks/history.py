@@ -7,10 +7,10 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import statistics
 import sys
 from dataclasses import asdict, dataclass, field, replace
-from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -22,6 +22,8 @@ TWO_DECIMALS_BELOW = 10
 
 ALWAYS_IN_THE_RULER = frozenset({"machines", "measures"})
 WRITTEN = " written"
+RED = "out of a limit"
+SEPARATOR = "; "
 OLD_RULERS = {
     "disks": {
         "383c6d5039c2": {
@@ -52,6 +54,7 @@ OLD_RULERS = {
     },
 }
 RULER_CHANGED = "The ruler changed: nothing here is called better or worse."
+SEE_THE_LOG = "the log of its run says which"
 
 INTRODUCTION = """\
 ## History
@@ -63,6 +66,11 @@ NixOS beside monados, and the programs it writes: when it changes, no result is
 called better or worse.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+A run out of a limit gets an entry too, when the one before is within them or
+when it differs, and no run is ever compared with it: each stands against the
+last one within the limits. A loss of speed within them is told to nobody:
+monadOS Compare measures one that is suspected.
 """
 
 
@@ -219,6 +227,22 @@ def settings_changes(before: Run, after: Run) -> list[str]:
     ]
 
 
+def is_red(run: Run) -> bool:
+    return RED in run.versions
+
+
+def limits_passed(run: Run) -> list[str]:
+    return run.versions[RED].split(SEPARATOR) if is_red(run) else []
+
+
+def other_limits(before: Run, after: Run) -> bool:
+    named, now = (
+        {re.sub(r"[\d.]+", "", limit) for limit in limits_passed(run)}
+        for run in (before, after)
+    )
+    return named != now
+
+
 def in_the_ruler(tool: str) -> bool:
     return tool in ALWAYS_IN_THE_RULER or tool.endswith(WRITTEN)
 
@@ -229,7 +253,8 @@ def versions_changes(
     return [
         f"{tool} {change(before.versions.get(tool), after.versions.get(tool))}"
         for tool in before.versions | after.versions
-        if before.versions.get(tool) != after.versions.get(tool)
+        if tool != RED
+        and before.versions.get(tool) != after.versions.get(tool)
         and in_the_ruler(tool) == of_the_ruler
     ]
 
@@ -265,9 +290,7 @@ def bullets(title: str, items: Sequence[str]) -> list[str]:
     return [f"{title}:", "", *(f"- {item}" for item in items), ""] * bool(items)
 
 
-def results_changes(before: Run, after: Run) -> list[str]:
-    if ruler_changes(before, after):
-        return [RULER_CHANGED, ""]
+def results_table(before: Run, after: Run, *, judged: bool) -> list[str]:
     rows = []
     for title, label, column in moves(before, after):
         old, new = judged_alike(before, after, title, label)
@@ -277,7 +300,7 @@ def results_changes(before: Run, after: Run) -> list[str]:
         verdict = "better" if more == (new.better == "more") else "worse"
         rows.append(
             f"| {title}: {label} | {column} | {old.cell(column)}"
-            f" | {new.cell(column)} | {verdict} |"
+            f" | {new.cell(column)} | {verdict if judged else ''} |"
         )
     if not rows:
         return ["No result moved clearly.", ""]
@@ -289,15 +312,24 @@ def results_changes(before: Run, after: Run) -> list[str]:
     ]
 
 
-def entry(before: Run, after: Run) -> list[str]:
+def results_changes(before: Run, after: Run) -> list[str]:
+    if not ruler_changes(before, after):
+        return results_table(before, after, judged=True)
+    unjudged = results_table(before, after, judged=False)
+    return [RULER_CHANGED, "", *unjudged * is_red(after)]
+
+
+def entry(before: Run, after: Run, *, again: bool = False) -> list[str]:
     versions = versions_changes(before, after, of_the_ruler=False)
     elsewhere = (
         f"Measured on {code(after.processor)} and not on "
         f"{code(before.processor)}: the speeds are not compared."
     )
     return [
-        f"### {after.date}, `{after.commit}`",
+        f"### {after.date}, `{after.commit}`{f', {RED}' * is_red(after)}",
         "",
+        *bullets("Limits passed", limits_passed(after)),
+        *["Within the limits again.", ""] * again,
         *[elsewhere, ""] * (after.processor != before.processor),
         *bullets("Ruler", ruler_changes(before, after)),
         *bullets("Settings", settings_changes(before, after)),
@@ -308,12 +340,20 @@ def entry(before: Run, after: Run) -> list[str]:
     ]
 
 
+def within(entries: Sequence[Run]) -> list[Run]:
+    return [entry for entry in entries if not is_red(entry)]
+
+
 def history(entries: Sequence[Run]) -> str:
     first = entries[0]
     later = [
         line
-        for before, after in reversed(list(pairwise(entries)))
-        for line in entry(before, after)
+        for place in reversed(range(1, len(entries)))
+        for line in entry(
+            within(entries[:place])[-1],
+            entries[place],
+            again=is_red(entries[place - 1]) and not is_red(entries[place]),
+        )
     ]
     return "\n".join(
         [
@@ -372,10 +412,10 @@ def add(kept: Path, shown_on: Path, page: str, run: Run) -> list[str]:
     lines = kept.read_text(encoding="utf-8").splitlines()
     *entries, run = with_old_rulers(kept.stem, [*map(read, lines), run])
     worse = []
-    if not entries or opens(entries[-1], run):
+    if not entries or other_limits(entries[-1], run) or opens(entries[-1], run):
         worse = [
             row
-            for before in entries[-1:]
+            for before in within(entries)[-1:]
             for row in results_changes(before, run)
             if row.endswith("| worse |")
         ]
@@ -394,13 +434,19 @@ def headed(page: str, run: Run) -> str:
     )
 
 
-def record(directory: Path, name: str, page: str, run: Run) -> None:
+def record(
+    directory: Path, name: str, page: str, run: Run, past: Sequence[str] = ()
+) -> None:
     if missing := ALWAYS_IN_THE_RULER - run.versions.keys():
         message = f"the versions of {name} miss {' and '.join(sorted(missing))}"
         raise KeyError(message)
+    if past:
+        run = replace(run, versions=run.versions | {RED: SEPARATOR.join(past)})
     page = headed(page, run)
     (directory / f"{name}.run.json").write_text(written(run), encoding="utf-8")
     add(directory / f"{name}.jsonl", directory / f"{name}.md", page, run)
+    if past:
+        raise AssertionError(SEPARATOR.join(past))
 
 
 def main() -> None:
@@ -408,11 +454,16 @@ def main() -> None:
     for name in ("kept", "shown_on", "run", "page"):
         parser.add_argument(name, type=Path)
     given = parser.parse_args()
-    page = given.page.read_text(encoding="utf-8")
+    run = read(given.run.read_text(encoding="utf-8"))
+    if given.run.suffix == ".red" and not is_red(run):
+        run = replace(run, versions=run.versions | {RED: SEE_THE_LOG})
+    if is_red(run) and not given.kept.read_text(encoding="utf-8"):
+        parser.error(f"no entry within the limits before it: {given.kept}")
+    shown = given.shown_on if is_red(run) else given.page
+    page = shown.read_text(encoding="utf-8")
     tables, found, _ = page.partition("\n## History\n")
     if not found:
-        parser.error(f"no history in the page: {given.page}")
-    run = read(given.run.read_text(encoding="utf-8"))
+        parser.error(f"no history in the page: {shown}")
     if worse := add(given.kept, given.shown_on, tables, run):
         rows = "%0A".join(row.replace("%", "%25") for row in worse)
         sys.stdout.write(
