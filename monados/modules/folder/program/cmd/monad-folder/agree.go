@@ -124,7 +124,18 @@ func (one *exit) shown(ctx context.Context, word *asking) error {
 		return err
 	}
 
-	return errors.Join(one.prints(one.same()...), one.broken())
+	return one.sees()
+}
+
+// sees says that there is nothing to look at, and is a stop when nobody read it, unless nothing can
+// be made of the tree: that is why it ends.
+func (one *exit) sees() error {
+	err := errors.Join(one.prints(one.same()...), one.broken())
+	if err == nil && len(one.lost) > 0 {
+		return context.Canceled
+	}
+
+	return err
 }
 
 // offers is the tree for what the owner said so far.

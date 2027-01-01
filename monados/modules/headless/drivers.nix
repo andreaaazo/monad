@@ -13,10 +13,16 @@ let
   inherit (kernelPackages) kernel;
 
   leftOut = [
+    "drivers/gpu/drm/panel"
+    "drivers/iio"
     "drivers/media"
     "drivers/net/wireless"
     "drivers/staging/media"
     "drivers/staging/rtl8723bs"
+    "drivers/usb/gadget"
+    "fs/gfs2"
+    "fs/ocfs2"
+    "kernel"
     "net/mac80211"
     "sound/soc"
   ];

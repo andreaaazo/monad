@@ -94,7 +94,7 @@
             scrub = config.systemd.services."btrfs-scrub@";
           in
           {
-            inherit (config.services.btrfs.autoScrub) enable fileSystems;
+            inherit (config.services.btrfs.autoScrub) enable fileSystems limit;
             inherit (scrub) restartIfChanged;
             waits = { inherit (scrub) after wants; };
             begins = map script scrub.serviceConfig.ExecStartPre;
@@ -147,7 +147,8 @@
             "/var/lib/monad-disks"
           ];
           result = "/var/lib/monad-disks/fast.json";
-          reads = [ ''"btrfs" "scrub" "start" "-B" %f'' ];
+          limit = "200M";
+          reads = [ ''"btrfs" "scrub" "start" "-B" "--limit" "200M" %f'' ];
           timer = {
             AccuracySec = "1d";
             OnCalendar = "monthly";
@@ -260,6 +261,7 @@
       "Description=Have %i asked for again at the next start, unless it begins before"
       "CapabilityBoundingSet="
       "ExecStart=touch --date=@1 /var/lib/systemd/timers/stamp-%i.timer"
+      "InaccessiblePaths=-/sys/kernel/tracing"
     ];
   };
 
@@ -298,6 +300,8 @@
           DeviceAllow=/dev/disk/by-partuuid/${stick} r
           DevicePolicy=closed
           ExecStart=monad-disks try-stick
+          InaccessiblePaths=-/sys/kernel/debug
+          InaccessiblePaths=-/sys/kernel/tracing
           KillMode=mixed
           LockPersonality=true
           MemoryDenyWriteExecute=true
@@ -362,6 +366,8 @@
         ExecStart=monad-disks check-array %i
         ExecStartPre=touch /var/lib/systemd/timers/stamp-%N.timer
         ExecStartPre=sync /var/lib/systemd/timers/stamp-%N.timer
+        ExecStopPost=monad-disks end-check %i
+        InaccessiblePaths=-/sys/kernel/debug
         KillMode=mixed
         LockPersonality=true
         MemoryDenyWriteExecute=true
@@ -376,6 +382,8 @@
         ProtectKernelLogs=true
         ProtectKernelModules=true
         ProtectSystem=strict
+        ReadOnlyPaths=-/sys/kernel/tracing
+        ReadWritePaths=-/sys/kernel/tracing/instances
         ReadWritePaths=/var/lib/systemd/timers
         RestrictAddressFamilies=none
         RestrictNamespaces=true
@@ -436,6 +444,8 @@
       DeviceAllow=block-md rw
       DevicePolicy=closed
       ExecStart=monad-disks return-disks
+      InaccessiblePaths=-/sys/kernel/debug
+      InaccessiblePaths=-/sys/kernel/tracing
       KillMode=process
       LockPersonality=true
       MemoryDenyWriteExecute=true
@@ -557,6 +567,8 @@
             ) partitions}
             DevicePolicy=closed
             ExecStart=monad-disks resume-replace
+            InaccessiblePaths=-/sys/kernel/debug
+            InaccessiblePaths=-/sys/kernel/tracing
             KillMode=process
             LockPersonality=true
             MemoryDenyWriteExecute=true
