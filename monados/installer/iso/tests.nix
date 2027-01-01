@@ -356,6 +356,24 @@ in
     };
   };
 
+  testCarriesWhatBuildsTheCheckThatKeepsPerlOutOfAServer = {
+    expr =
+      let
+        inherit (server) pkgs;
+        tools = map toString (
+          import ./closure.nix {
+            inherit lib pkgs;
+            sources = [ ];
+          } [ ]
+        );
+        inherit (server.config.system.systemBuilderArgs.closureInfo) nativeBuildInputs;
+      in
+      map (tool: lib.elem "${lib.getDev tool}" tools) (
+        lib.filter (tool: lib.getName tool == "jq") nativeBuildInputs
+      );
+    expected = [ true ];
+  };
+
   testHoldsNoProgramOfGrubWhichNixpkgsStillBrings = {
     expr =
       map
