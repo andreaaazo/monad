@@ -369,6 +369,23 @@ func TestALowDiskHidesNoServer(t *testing.T) {
 	}
 }
 
+// TestAServerThatGoesIsNoFullDisk is one that lists its files, then is off: as it was there a
+// moment ago, nothing is told yet.
+func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	pcs[lap].rounds()
+	one.leaves(0)
+	server.closes()
+	server.once = true
+	server.opens(one.device.Key)
+	one.rounds()
+	one.saysOnly("of a file that is cut")
+}
+
 // TestADiskWithNoRoomForAFolderIsSaid is one so full that no server is even asked.
 func TestADiskWithNoRoomForAFolderIsSaid(t *testing.T) {
 	pcs, _ := served(t, desk, lap)
