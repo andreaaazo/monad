@@ -106,7 +106,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 65 "$restart" 1 "$shut"
     asks "the restart above is enough"
     given 70 "monad-boot: an error" 1 "$shut"
-    asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
+    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
 
     for state in "0|" "0|Usage: monad-disks status" "0|$faults" "1|" "1|$whole" "1|$gave" "2|$whole" "2|$gave" \
       "3|$faults" "70|monad-disks: read the kernel" "70|$whole" "78|monad-disks: read the layout" "127|" \
@@ -124,7 +124,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 0 "" stuck "$whole"
     says "disks that cannot be stopped" "$unknown"
     given stuck "$type" 1 "$shut"
-    asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
+    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
 
     cd ${./program/internal/sets}
     if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go stick.go |
