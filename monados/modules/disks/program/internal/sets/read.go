@@ -122,7 +122,7 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- 
 		stayed = errStayed
 	}
 
-	return errors.Join(stayed, run.machine.failure, host.starts(ctx, layout, moves))
+	return errors.Join(stayed, run.machine.failure, host.starts(ctx, layout, read, moves))
 }
 
 func (host *Host) stopReading(ctx context.Context, layout *Layout, parts []*part) error {

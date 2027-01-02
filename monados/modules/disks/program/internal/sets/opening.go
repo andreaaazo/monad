@@ -92,31 +92,43 @@ func Hide(folder string, size int) (file string, letGo func() error, failure err
 }
 
 // starts waits until each place of the closed data has a disk, as md gives one only after its
-// other work, and starts what waited for those data.
-func (host *Host) starts(ctx context.Context, layout *Layout, moves chan<- string) error {
+// other work, and starts what waited for those data. It says why it leaves data as they are: what
+// stays closed in silence waits for an owner who does not know.
+func (host *Host) starts(
+	ctx context.Context, layout *Layout, read map[string][]string, moves chan<- string,
+) error {
 	machine := look(host.Files, host.Namer)
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set := layout.Sets[name]
-		if !machine.withheld(&set, layout.Mounts[name]) {
+		if set.Read.Key == "" {
 			continue
 		}
-		places := machine.count(machine.value(path.Join(arrays, set.Array, "md"), raidDisks))
-		if machine.many(&set, machine.sound) < places {
-			continue
-		}
-		moves <- set.Array + noPlace
-		waitErr := machine.awaits(ctx, set.Array, func() bool {
-			return machine.many(&set, machine.placed) >= places
-		})
-		if waitErr != nil {
-			return waitErr
-		}
-		if wakeErr := host.wakes(ctx, layout.Mounts[name]); wakeErr != nil {
-			return wakeErr
+		why := machine.keeps(&set, layout.Mounts[name])
+		if why == "" {
+			startErr := host.start(ctx, machine, &set, layout.Mounts[name], moves)
+			if startErr != nil {
+				return startErr
+			}
+		} else if read[set.Array] != nil {
+			host.Say("the data of ", set.Array, " stay as they are: ", why)
 		}
 	}
 
 	return machine.failure
+}
+
+func (host *Host) start(
+	ctx context.Context, machine *server, set *declared, mount string, moves chan<- string,
+) error {
+	moves <- set.Array + noPlace
+	waitErr := machine.awaits(ctx, set.Array, func() bool {
+		return machine.many(set, machine.placed) >= machine.places(set)
+	})
+	if waitErr != nil {
+		return waitErr
+	}
+
+	return host.wakes(ctx, mount)
 }
 
 // wakes mounts the closed data and starts what waited for them, once nothing that a killed read
@@ -265,6 +277,27 @@ func (machine *server) closedBy(held *part, name, place string) *volume {
 	return closed
 }
 
+// keeps says why the data of an array are not opened now, or nothing.
+func (machine *server) keeps(set *declared, mount string) string {
+	if !machine.runs(set.Array) {
+		return "it does not run"
+	}
+	if machine.mounted(mount) != nil {
+		return "they are open in " + mount
+	}
+	if machine.many(set, machine.sound) >= machine.places(set) {
+		return ""
+	}
+	out := make([]string, 0, len(set.Members))
+	for _, each := range set.Members {
+		if fault := broken(machine.value(machine.entry(set.Array, each.Name), role)); fault != "" {
+			out = append(out, each.Name+fault)
+		}
+	}
+
+	return strings.Join(out, ", ")
+}
+
 func (machine *server) lasting() []string {
 	return slices.DeleteFunc([]string{
 		opening + replayed, opening, opening + fresh,
@@ -282,6 +315,10 @@ func (machine *server) many(set *declared, judged func(entry string) bool) int {
 	}
 
 	return found
+}
+
+func (machine *server) places(set *declared) int {
+	return machine.count(machine.value(path.Join(arrays, set.Array, "md"), raidDisks))
 }
 
 func (machine *server) sound(entry string) bool {

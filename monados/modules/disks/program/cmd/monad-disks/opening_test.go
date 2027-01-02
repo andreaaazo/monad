@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -394,6 +395,36 @@ func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
 				if code != 0 || text != "" || !slices.Equal(seen, test.want) || took != test.took {
 					t.Errorf("run() = %d, %q, %q in %v, want %q in %v", code, text, seen, took,
 						test.want, test.took)
+				}
+			})
+		})
+	}
+}
+
+// TestTheClosedDataSayWhyADiskThatCameBackOpensNone is a read that ended, and added the disk.
+func TestTheClosedDataSayWhyADiskThatCameBackOpensNone(t *testing.T) {
+	t.Parallel()
+
+	for why, after := range map[string]map[string]string{
+		"":                                     nil,
+		"integrity-fast-1 is faulty":           {fast + "dev-dm-5/state": "faulty,blocked"},
+		"integrity-fast-1 is not in its array": {fast + "dev-dm-5/state": ""},
+		"they are open in /persist/fast": {
+			"proc/self/mountinfo": mounted("/", "/persist/fast"),
+		},
+		"it does not run": {fast + "degraded": ""},
+	} {
+		t.Run(why, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				back := toOpen()
+				maps.Copy(back.effects[addOld], after)
+				_, _, seen := attempt(t, back)
+				said := "the data of md_fast stay as they are: " + why
+				opens, says := slices.Contains(seen, opensAll), slices.Contains(seen, said)
+				if opens != (why == "") || says == opens {
+					t.Errorf("run() does %q, want it to open the data, or say %q", seen, why)
 				}
 			})
 		})
