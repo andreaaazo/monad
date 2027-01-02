@@ -60,7 +60,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
-- CI: three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
+- CI: four jobs, `test:unit:{longest,builds,nix,python}` (ADR 0288).
 - A program's Go tests run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,

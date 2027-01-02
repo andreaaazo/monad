@@ -135,7 +135,7 @@ trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [builds | nix | python]
+Usage: ${PROGRAM_NAME} [-h | --help] [builds | longest | nix | python]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark gets
@@ -179,8 +179,9 @@ those of the parts that failed come last, then their names, the first to fail at
 the very end. A part that fails stops no other. Stopping this script stops every
 part, and shows the logs of those that had failed or still ran.
 
-CI runs it in three, each on a machine of its own: builds, nix, the tests in Nix,
-and python. With none of them it runs all three, as a PC does. It ends with the
+CI runs it in four, each on a machine of its own: longest, the first build of the
+list, which fills the processors of one by itself, builds, all the others, nix, the
+tests in Nix, and python. With none of them it runs all four, as a PC does. It ends with the
 three longest parts, stopped too; in GitHub Actions, past ${BUDGET} s, a warning on the page
 of the run names them.
 
@@ -220,7 +221,7 @@ parse_arguments() {
         usage_error "unknown option: ${1}"
         ;;
 
-      builds | nix | python)
+      builds | longest | nix | python)
         [[ -z ${only} ]] \
           || usage_error "unexpected argument: ${1}"
         only=${1}
@@ -365,7 +366,7 @@ main() {
   fi
   readonly listed size
 
-  if [[ -z ${only} || ${only} == builds ]]; then
+  if [[ -z ${only} || ${only} == builds || ${only} == longest ]]; then
     local listed_builds build is_whole=true
     listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || {
       is_whole=false
@@ -378,6 +379,17 @@ main() {
     if [[ ${is_whole} != true ]] || ((${#builds[@]} == 0)); then
       start 'lib.builds: the list of the builds is empty, or one of its faults does not evaluate: nix says above which' false
     fi
+    case ${only} in
+      builds)
+        builds=("${builds[@]:1}")
+        ;;
+
+      longest)
+        builds=("${builds[@]:0:1}")
+        ;;
+
+      *) ;;
+    esac
     for build in "${builds[@]}"; do
       start "${build}" \
         "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \

@@ -134,7 +134,13 @@ tasks:
   test:unit:builds:
     cmds:
       - task: monados:test:unit:builds
-    desc: Run the part of test:unit with the builds that test, as CI does
+    desc: >-
+      Run the part of test:unit with the builds that test but the longest, as CI
+      does
+  test:unit:longest:
+    cmds:
+      - task: monados:test:unit:longest
+    desc: Run the part of test:unit with the longest build that tests, as CI does
   test:unit:nix:
     cmds:
       - task: armorer:test:unit

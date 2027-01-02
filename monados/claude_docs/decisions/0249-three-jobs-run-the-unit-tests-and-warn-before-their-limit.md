@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0249. Three jobs run the unit tests, and warn before their limit
 
-- Status: Accepted
+- Status: Superseded by 0288
 - Supersedes: 0175
 - Date: 2027-01-01
 - Area: `ci`, `scripts/test`

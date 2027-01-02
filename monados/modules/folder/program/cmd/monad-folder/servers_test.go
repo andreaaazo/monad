@@ -310,6 +310,10 @@ func TestAFolderThatDoesNotEvaluateUpdatesNoServer(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestReadsWhereEachServerIs(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	for file, content := range map[string]string{
 		"devices/vader.json": `{"address":"192.0.2.1","identity":"` + vaderKey + `","version":1}`,
