@@ -853,16 +853,19 @@ def main(
     if host.key:
         always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
-        always |= ENTRY
-        always |= DISKS | {
-            "start-partitions-not-mounted": (
-                (
-                    f"for each in {host.starts};"
-                    " do mountpoint --quiet $each || echo $each; done"
+        always |= (
+            ENTRY
+            | DISKS
+            | {
+                "start-partitions-not-mounted": (
+                    (
+                        f"for each in {host.starts};"
+                        " do mountpoint --quiet $each || echo $each; done"
+                    ),
+                    "",
                 ),
-                "",
-            ),
-        }
+            }
+        )
 
     machine = create_machine(f"{host.command} {OPTIONS}")
     try:
