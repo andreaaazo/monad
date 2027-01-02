@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from collections import UserList
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from itertools import count
 from pathlib import Path
@@ -18,10 +18,11 @@ from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tests"))
 
+import rest
 import steps
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
 
 USB = "[    3.362922] usb usb4: New USB device strings: Mfr=3"
 ATA = "[    3.938075] ata5: SATA link down (SStatus 0 SControl 300)"
@@ -132,6 +133,75 @@ class OnTheConsole(unittest.TestCase):
         self.assertEqual(
             console.typed, ["once the keyboard is there", "disko\n"] * 2
         )
+
+
+class OverSsh(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        state = Path(folder.name, "monados/vm/vm")
+        state.mkdir(parents=True)
+        (state / "ssh_host_key.pub").write_text("the key of the host", "utf-8")
+        key = Path(folder.name, "key")
+        key.write_text("the key of the trial", "utf-8")
+        self.log = []
+        self.run = mock.Mock(side_effect=self.answer)
+        for patch in (
+            mock.patch.dict(steps.os.environ, XDG_CACHE_HOME=folder.name),
+            mock.patch.object(steps.subprocess, "run", self.run),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        machine = SimpleNamespace(nested=self.nested)
+        self.read = steps.over_ssh(machine, "2200", started(key=str(key)))
+
+    def answer(self, command: tuple[str, ...], **_: object) -> SimpleNamespace:
+        self.log.append(command[-1])
+        if command[-1] == "stand still":
+            raise steps.subprocess.TimeoutExpired(command, 1)
+        return SimpleNamespace(
+            returncode=255 if command[-1] == "die" else 0, stdout=" lando\n"
+        )
+
+    @contextmanager
+    def nested(self, message: str) -> Generator[None]:
+        self.log.append(message)
+        try:
+            yield
+        finally:
+            self.log.append(f"{message}, ended")
+
+    def test_each_command_is_named_as_it_begins_and_as_it_ends(self) -> None:
+        for command, found in {
+            "hostname": "lando",
+            "die": steps.SILENT,
+            "stand still": steps.SILENT,
+        }.items():
+            with self.subTest(command=command):
+                self.log.clear()
+                self.assertEqual(self.read("host-name", command), found)
+                self.assertEqual(
+                    self.log,
+                    [
+                        "reading host-name over SSH",
+                        command,
+                        "reading host-name over SSH, ended",
+                    ],
+                )
+
+    def seconds_of(self, option: str) -> int:
+        self.read("host-name", "hostname")
+        command = " ".join(self.run.call_args.args[0])
+        [seconds] = re.findall(rf"-o {option}=([1-9]\d*) ", command)
+        return int(seconds)
+
+    def test_a_machine_that_dies_ends_a_read_before_its_limit(self) -> None:
+        silence = self.seconds_of("ServerAliveInterval")
+        self.assertLess(silence * 4, steps.ANSWER.seconds / 2)
+
+    def test_nobody_is_left_in_when_the_memory_at_rest_is_read(self) -> None:
+        idle = self.seconds_of("ControlPersist")
+        self.assertLess(idle, rest.SETTLES / 10)
 
 
 class Comparing(unittest.TestCase):
