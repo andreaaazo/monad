@@ -39,6 +39,11 @@ no server is touched, before.
 `servers.md`: each is shut, updated and followed until it keeps a version without the key. The `sh` of the first runs there, by ssh:
 `test-programs` knows that the PATH of `monad-folder` has none. An unread output: `unread.md`.
 
+## Its tests
+
+- A Go test of `cmd/monad-folder` whose stand-ins are found by PATH begins with `apart`, once: it runs again in a process of its own,
+  beside the others, and is red unless that one says that it passed. A subtest of it does not begin so too: that is red.
+
 ## Open points
 
 - `folder-put-out` builds on its server a stand-in around a real activation, and closes no secret.

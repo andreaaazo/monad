@@ -67,6 +67,8 @@ Hold yourself to this:
   back before it is told as done.
 - A step added after a program that rewrites files: know what that program removes or
   replaces before the step runs, and what starts when the step stops halfway.
+- A unit, a slice or a mount that the change adds is also seen to go: in a machine, a
+  switch with no restart to the version before, and back, with a session open.
 - A file written for a program to read is tried in that program, as the code writes it, to
   the end of the path it serves: a menu until its entry starts.
 - You do not approve your own work: critics that did not write it attack your diff before

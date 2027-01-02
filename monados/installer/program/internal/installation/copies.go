@@ -17,6 +17,8 @@ import (
 )
 
 const (
+	inSync    = "in_sync"
+	spareOne  = "spare"
 	copyState = "sync_action"
 	degraded  = "degraded"
 	copyPause = 5 * time.Second
@@ -180,7 +182,7 @@ func (todo *job) spares(ctx context.Context, array string) []string {
 	}
 
 	return slices.DeleteFunc(members, func(member string) bool {
-		return !strings.Contains(todo.readNow(ctx, member), "spare")
+		return !strings.Contains(todo.readNow(ctx, member), spareOne)
 	})
 }
 

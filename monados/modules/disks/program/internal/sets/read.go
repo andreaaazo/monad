@@ -122,7 +122,13 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- 
 		stayed = errStayed
 	}
 
-	return errors.Join(stayed, run.machine.failure, host.starts(ctx, layout, moves))
+	shut, startErr := host.starts(ctx, layout, moves)
+	failure := errors.Join(stayed, run.machine.failure, startErr)
+	if failure == nil && len(shut) > 0 {
+		host.Say("the data stay closed of ", strings.Join(shut, ", and of "))
+	}
+
+	return failure
 }
 
 func (host *Host) stopReading(ctx context.Context, layout *Layout, parts []*part) error {

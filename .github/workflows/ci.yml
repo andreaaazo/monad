@@ -63,7 +63,7 @@ jobs:
           persist-credentials: false
       - name: Set up the pinned tools and nix
         uses: ./.github/actions/setup
-      - name: Run the builds that test
+      - name: Run the builds that test, but the longest
         run: task test:unit:builds
     timeout-minutes: 15
   check:
@@ -117,6 +117,7 @@ jobs:
       - hosts
       - list
       - lock
+      - longest
       - nix
       - python
       - slices
@@ -208,6 +209,19 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         name: Check every lock of the repository
         run: task lock:check
+    timeout-minutes: 15
+  longest:
+    name: Test (longest build)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+      - name: Run the build that tests for the longest time
+        run: task test:unit:longest
     timeout-minutes: 15
   nix:
     name: Test (Nix)
