@@ -1,0 +1,1122 @@
+diff --git a/monados/benchmarks/results/load-cloud-a.jsonl b/monados/benchmarks/results/load-cloud-a.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/benchmarks/results/load-cloud.jsonl b/monados/benchmarks/results/load-cloud.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/benchmarks/results/load-hdd-a.jsonl b/monados/benchmarks/results/load-hdd-a.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/benchmarks/results/load-hdd-b.jsonl b/monados/benchmarks/results/load-hdd-b.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/benchmarks/results/load-hdd.jsonl b/monados/benchmarks/results/load-hdd.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/benchmarks/results/load-pair.jsonl b/monados/benchmarks/results/load-pair.jsonl
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/monados/flake-modules/benchmarks.nix b/monados/flake-modules/benchmarks.nix
+index 4f6967f19..6386096bd 100644
+--- a/monados/flake-modules/benchmarks.nix
++++ b/monados/flake-modules/benchmarks.nix
+@@ -31,6 +31,12 @@
+         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
+         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
+         benchmark-disks-server = benchmark ../modules/disks/benchmark/server.nix;
++        benchmark-load-cloud = benchmark (import ../roles/benchmark/load/machines.nix "cloud");
++        benchmark-load-cloud-a = benchmark (import ../roles/benchmark/load/machines.nix "cloud-a");
++        benchmark-load-hdd = benchmark (import ../roles/benchmark/load/machines.nix "hdd");
++        benchmark-load-hdd-a = benchmark (import ../roles/benchmark/load/machines.nix "hdd-a");
++        benchmark-load-hdd-b = benchmark (import ../roles/benchmark/load/machines.nix "hdd-b");
++        benchmark-load-pair = benchmark (import ../roles/benchmark/load/machines.nix "pair");
+         benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
+         benchmark-network = benchmark ../modules/network/benchmark/machines.nix;
+         benchmark-server = benchmark ../roles/benchmark/machines.nix;
+diff --git a/monados/roles/benchmark/load/hog.py b/monados/roles/benchmark/load/hog.py
+new file mode 100644
+index 000000000..d7d1e81d8
+--- /dev/null
++++ b/monados/roles/benchmark/load/hog.py
+@@ -0,0 +1,51 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import mmap
++import os
++import signal
++import sys
++import time
++
++STEP = 1048576
++PAGE = 4096
++RANDOM = STEP if sys.argv[4:] == ["random"] else STEP // 3
++
++
++def block() -> mmap.mmap:
++    made = mmap.mmap(-1, STEP, flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS)
++    made[:RANDOM] = os.urandom(RANDOM)
++    made[RANDOM:] = b"a" * (STEP - RANDOM)
++    return made
++
++
++def touch(held: list[mmap.mmap], rests: float = 0.0005) -> None:
++    for each in held:
++        for page in range(0, STEP, PAGE):
++            each[page] = (each[page] + 1) % 256
++        if rests:
++            time.sleep(rests)
++
++
++def main() -> None:
++    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
++    size, hot, grows = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
++    held: list[mmap.mmap] = []
++    while size:
++        held = [block() for _ in range(size)]
++        print("full", flush=True)
++        if not hot:
++            signal.sigwait({signal.SIGUSR1})
++            began = time.monotonic()
++            touch(held, rests=0)
++            print(f"answers in {time.monotonic() - began:.2f}", flush=True)
++            return
++        while True:
++            touch(held[: size * hot // 100])
++    while True:
++        held.append(block())
++        time.sleep(1 / grows)
++
++
++main()
+diff --git a/monados/roles/benchmark/load/load.py b/monados/roles/benchmark/load/load.py
+new file mode 100644
+index 000000000..74469e936
+--- /dev/null
++++ b/monados/roles/benchmark/load/load.py
+@@ -0,0 +1,647 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import json
++import os
++import re
++import statistics
++import subprocess
++import threading
++import time
++from contextlib import suppress
++from pathlib import Path
++from queue import Empty
++
++import history
++from history import Measure, Run
++
++LENGTH = 250
++PERIOD = 12.5
++PATIENCE = 20
++AFTER = 75
++OVER = 256
++HOT = 60
++UNLOCKS = "bdfghijk" * 8
++SAYS = {"in": "login", "read": "state", "done 0": "act"}
++REFUSED = ("kex_exchange_identification", "Connection closed by", "Connection reset by")
++HELD = {"cloud": (125, 3000, 2048), "hdd": (200, 120, 4096), "pair": (200, 5000, 4096)}
++GUARD = "journalctl --boot --output=cat --no-hostname --quiet --identifier=monad-guard"
++DEATHS = (
++    "journalctl --boot --output=short-unix --no-hostname --quiet"
++    " --grep='oom-kill:|systemd-oomd killed' _TRANSPORT=kernel + _PID=1 | tail -n 40; true"
++)
++
++
++class Wrong(AssertionError):
++    pass
++
++
++def quoted(text):
++    return "'" + text.replace("'", "'\\''") + "'"
++
++
++def plain(said):
++    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", said).replace("\r", "")
++
++
++def runner():
++    said = {}
++    for name in ("cpu", "io", "memory"):
++        line = Path(f"/proc/pressure/{name}").read_text(encoding="utf-8").splitlines()[0]
++        said[name] = int(line.rsplit("=", 1)[1]) / 1e6
++    return said
++
++
++class Server:
++    def __init__(self, create_machine, paths, folder, port):
++        self.kind, self.paths, self.port = paths["kind"], paths, str(port)
++        self.make, self.folder, self.rows, self.turn = create_machine, folder, [], 0
++        self.state = "systemctl is-system-running; monad-boot status" + (
++            "" if self.kind == "cloud" else "; monad-disks status"
++        )
++        self.key = folder / "trial_key"
++        self.key.unlink(missing_ok=True)
++        self.key.write_bytes(Path(paths["key"]).read_bytes())
++        self.key.chmod(0o600)
++
++    def start(self):
++        self.turn += 1
++        mebibytes, operations, memory = HELD[self.kind]
++        drives = []
++        for image in sorted(self.folder.glob("*.qcow2")):
++            if image.name.startswith("overlay-"):
++                continue
++            overlay = self.folder / f"overlay-{self.turn}-{image.name}"
++            subprocess.run(
++                [self.paths["images"], "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(image), str(overlay)],
++                check=True,
++            )
++            name = image.stem
++            drive = f"-drive if=none,id={name},format=qcow2,file={overlay},cache=none,aio=io_uring"
++            if name != "stick":
++                drive += f",throttling.bps-total={mebibytes * 1048576},throttling.iops-total={operations}"
++            drives.append(
++                f"{drive} -device virtio-scsi-pci,addr=5 -device scsi-hd,drive={name}"
++                if self.kind == "cloud"
++                else f"{drive} -device virtio-blk-pci,drive={name},serial={name}"
++            )
++        variables = self.folder / f"overlay-{self.turn}.fd"
++        variables.write_bytes((self.folder / "efivars.fd").read_bytes())
++        self.machine = self.make(
++            f"{self.paths['qemu']} -machine q35,accel=kvm -cpu max -smp 2 -m {memory}"
++            f" -drive if=pflash,format=raw,unit=0,readonly=on,file={self.paths['firmware']}"
++            f" -drive if=pflash,format=raw,unit=1,file={variables}"
++            f" {' '.join(drives)}"
++            f" -netdev user,id=net,restrict=on,hostfwd=tcp:127.0.0.1:{self.port}-:22"
++            " -device virtio-net-pci,netdev=net -display none -vga std",
++            name=f"{self.kind}{self.turn}",
++        )
++        self.machine.start(allow_reboot=True)
++        if self.kind == "cloud":
++            said, end = "", time.monotonic() + 300
++            while "Starting password query on /dev/ttyS0" not in said:
++                if time.monotonic() > end:
++                    raise Wrong(f"no question for the passphrase: {said[-600:]}")
++                with suppress(Empty):
++                    said = (said + self.machine.last_lines.get(timeout=1) + "\n")[-9000:]
++            self.machine.send_console(f"{UNLOCKS}\n")
++        powered = time.monotonic()
++        end = powered + 900
++        while self.ssh("true", 15)[0]:
++            time.sleep(1)
++            if time.monotonic() > end:
++                raise Wrong("nobody gets in")
++        print("LOAD started", self.kind, self.turn, round(time.monotonic() - powered), flush=True)
++        self.ssh("systemctl is-system-running --wait", 200)
++        clock = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
++        self.root(f"echo tsc >{clock}; grep --quiet --line-regexp tsc {clock} && test $(nproc) = 2")
++        self.root("mkdir --parents /persist/fast/load; systemctl is-active sampler")
++        print("LOAD set", self.root("paste --delimiters=' ' --serial /sys/kernel/mm/lru_gen/enabled /sys/kernel/mm/lru_gen/min_ttl_ms /proc/sys/vm/swappiness; for each in critical.slice entry.slice user.slice init.scope system.slice system.slice/sshd.service system.slice/systemd-journald.service system.slice/systemd-logind.service system.slice/dbus-broker.service; do echo $each $(cat /sys/fs/cgroup/$each/memory.min /sys/fs/cgroup/$each/memory.current 2>/dev/null); done; systemctl show --property=Id,Slice sshd systemd-journald systemd-logind dbus-broker nscd | paste --serial; oomctl", fine=False), flush=True)
++        self.fio("laid", 2)
++        self.fio_said("laid")
++
++    def stop(self):
++        self.machine.crash()
++        for image in self.folder.glob(f"overlay-{self.turn}*"):
++            image.unlink()
++
++    def words(self, command):
++        return [
++            self.paths["ssh"], "-n", "-F", "none", "-i", str(self.key), "-p", self.port, "-l", "alice",
++            "-o", "BatchMode=yes", "-o", f"ConnectTimeout={PATIENCE}", "-o", "IdentitiesOnly=yes",
++            "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR",
++            "127.0.0.1", command,
++        ]
++
++    def ssh(self, command, limit=60):
++        try:
++            done = subprocess.run(self.words(command), capture_output=True, text=True, check=False, timeout=limit)
++        except subprocess.TimeoutExpired:
++            return 124, ""
++        return done.returncode, done.stdout + done.stderr
++
++    def root(self, command, limit=300, fine=True):
++        code, said = self.ssh(f"echo disko | sudo --stdin --prompt= bash -c {quoted(command)}", limit)
++        if code and fine:
++            raise Wrong(f"{command[:200]}: {code}: {said[-400:]}")
++        return said
++
++    def reached(self, command, limit=600):
++        end = time.monotonic() + limit
++        while time.monotonic() < end:
++            code, said = self.ssh(f"echo disko | sudo --stdin --prompt= bash -c {quoted(command)}", 60)
++            if not code:
++                return said
++            time.sleep(2)
++        raise Wrong(f"never: {command[:200]}")
++
++    def probe(self, number, began, found):
++        command = (
++            f"echo in; {self.state}; echo read; echo disko | sudo --stdin --prompt= systemctl start probe@{number}.service;"
++            " echo done $?"
++        )
++        start = time.monotonic()
++        child = subprocess.Popen(self.words(command), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
++        timer = threading.Timer(PATIENCE, child.kill)
++        timer.start()
++        one, rest = {"at": round(start - began, 1)}, []
++        for line in child.stdout:
++            line = line.strip()
++            if line in SAYS:
++                one[SAYS[line]] = round(time.monotonic() - start, 2)
++            elif line:
++                rest.append(line)
++        one["exit"] = child.wait()
++        timer.cancel()
++        if "act" not in one:
++            one["why"] = (
++                "refused" if any(word in line for line in rest for word in REFUSED) or (one["exit"] == 255 and not rest)
++                else "late" if one["exit"] < 0 else "failed"
++            )
++            one["said"] = rest[-2:]
++        found.append(one)
++
++    def phase(self, name, begins, ended=None, seconds=LENGTH, period=PERIOD, after=0, check=None):
++        """Begins the loads, which end by themselves after `seconds`, and probes until `after` more."""
++        held = self.machine.send_monitor_command("info block")
++        if f"iops={HELD[self.kind][1]}" not in held:
++            raise Wrong(f"the disks are not held: {plain(held)[-400:]}")
++        clock = self.root("date +%s.%N")
++        found, threads = [], []
++        before, began = runner(), time.monotonic()
++        begins()
++        loaded = time.monotonic() - began
++        due = began + loaded
++        while due < began + loaded + seconds + after:
++            time.sleep(max(0, due - time.monotonic()))
++            one = threading.Thread(target=self.probe, args=(f"{self.turn}-{len(self.rows)}-{len(threads)}", began, found))
++            one.start()
++            threads.append(one)
++            due += period if due + period < began + loaded + seconds else 5
++        for one in threads:
++            one.join()
++        since = {key: value - before[key] for key, value in runner().items()}
++        took = time.monotonic() - began
++        said = ended() if ended else None
++        row = self.told(name, float(clock), loaded, seconds, sorted(found, key=lambda one: one["at"]), said)
++        row["runner"] = {key: round(100 * value / took) for key, value in since.items()}
++        if after:
++            row["back after"] = self.back(found, loaded + seconds)
++        print("LOAD", json.dumps(row), flush=True)
++        if check and (fault := check(row)):
++            raise Wrong(f"{name}: {fault}")
++        self.rows.append(row)
++        return row
++
++    def back(self, found, end):
++        usual = next((row["median"] for row in self.rows if row["phase"] == "rest"), 1)
++        good = []
++        for one in sorted(found, key=lambda one: one["at"]):
++            if one["at"] < end:
++                continue
++            good = [*good, one["at"]] if one.get("act", PATIENCE) <= 2 * usual else []
++            if len(good) == 3:
++                return round(good[0] - end, 1)
++        return None
++
++    def told(self, name, clock, loaded, seconds, found, said):
++        text = self.reached("cat /run/samples")
++        samples = [json.loads(line) for line in text.splitlines() if line.startswith("{") and line.endswith("}")]
++        samples = [each for each in samples if clock + loaded <= each["at"] <= clock + loaded + seconds]
++        if len(samples) < seconds / 4:
++            raise Wrong(f"{name}: the sampler gave {len(samples)} samples in {seconds} s")
++        first, last = samples[0], samples[-1]
++        lasted = last["at"] - first["at"]
++        probes = [each for each in found if loaded <= each["at"] < loaded + seconds]
++        waits = [each.get("act", PATIENCE) for each in probes]
++        entered = sorted(each["at"] + each["login"] for each in found if "login" in each)
++        edges = [loaded, *(moment for moment in entered if loaded < moment < loaded + seconds)]
++        edges.append(next((moment for moment in entered if moment >= loaded + seconds), loaded + seconds))
++        pairs = list(zip(samples, samples[1:]))
++        stuck = {}
++        for each in samples:
++            for program, (state, where) in each["waits"].items():
++                if state == "D":
++                    stuck[f"{program} in {where}"] = stuck.get(f"{program} in {where}", 0) + 1
++        acts = [
++            float(line.split()[1]) - float(line.split()[0])
++            for line in self.reached("cat /run/acts; true").splitlines()
++            if len(line.split()) == 2 and clock + loaded <= float(line.split()[0]) <= clock + loaded + seconds
++        ]
++        deaths = [
++            [round(float(line.split()[0]) - clock - loaded), line.split(maxsplit=1)[1][:300]]
++            for line in self.reached(DEATHS).splitlines()
++            if line[:1].isdigit() and clock <= float(line.split()[0]) <= clock + loaded + seconds
++        ]
++        return {
++            "kind": self.kind, "phase": name, "probes": len(probes),
++            "refused": sum(each.get("why") == "refused" for each in probes),
++            "failed": sum("act" not in each and each.get("why") != "refused" for each in probes),
++            "past 10 s": sum(wait > 10 for wait in waits),
++            "median": round(statistics.median(waits), 2) if waits else None,
++            "worst": round(max(waits), 2) if waits else None,
++            "under load": [round(wait, 2) for wait in waits],
++            "pressed": round(100 * sum(
++                b["memory"]["some"] - a["memory"]["some"] >= 0.1 * (b["at"] - a["at"]) for a, b in zip(samples, samples[1:])
++            ) / (len(samples) - 1)),
++            "waits": [[each["at"], each.get("login"), each.get("state"), each.get("act"), each.get("why")] for each in found],
++            "what failed": [each["said"] for each in found if "said" in each][:3],
++            "synced": [round(statistics.median(acts), 2), round(max(acts), 2)] if acts else None,
++            "deaths": deaths,
++            "nobody let in": round(max(b - a for a, b in zip(edges, edges[1:])), 1),
++            "stuck": dict(sorted(stuck.items(), key=lambda one: -one[1])[:8]),
++            **{
++                f"most {name} a second": round(max((b[name] - a[name]) / (b["at"] - a["at"]) for a, b in pairs))
++                for name in ("faults", "refaults", "refaults of programs")
++            },
++            "each 10 s": [
++                [
++                    round(a["at"] - clock - loaded), a["available"], a["swapped"],
++                    *(round((b[name] - a[name]) / (b["at"] - a["at"])) for name in ("compressed", "refaults")),
++                ]
++                for a, b in zip(samples[::10], samples[10::10])
++            ],
++            "out of time": [[round(a["at"] - clock - loaded), round(b["at"] - a["at"], 1)] for a, b in pairs if b["at"] - a["at"] > 3],
++            "least available": min(each["available"] for each in samples),
++            "most swapped": max(each["swapped"] for each in samples),
++            "most zram": max(each["zram"] for each in samples),
++            "most dirty": max(each["dirty"] for each in samples),
++            "stolen": round(100 * (last["stolen"] - first["stolen"]) / lasted / 2, 1),
++            "gap": round(max(b["at"] - a["at"] for a, b in zip(samples, samples[1:])), 1),
++            **{
++                f"{of} {part}": round(100 * (last[of][part] - first[of][part]) / lasted)
++                for of in ("cpu", "memory", "io") for part in ("some", "full")
++            },
++            "disks": {
++                disk: {
++                    "operations": round(sum(now[key] - then[key] for key in ("reads", "writes")) / lasted),
++                    "MiB read": now["read"] - then["read"],
++                    "flushes": round((now["flushes"] - then["flushes"]) / lasted, 1),
++                    "busy": round((now["busy"] - then["busy"]) / lasted / 10),
++                    "most waiting": max(each["disks"][disk]["waiting"] for each in samples),
++                }
++                for disk, now in last["disks"].items() for then in [first["disks"][disk]]
++                if now["reads"] + now["writes"] > then["reads"] + then["writes"]
++            },
++            "said": said,
++        }
++
++    def fio(self, name, seconds, rate=""):
++        self.root(
++            f"systemd-run --quiet --unit=fio-{name} --property=RuntimeMaxSec={seconds + 30}"
++            " fio --name=service --directory=/persist/fast/load --rw=randrw --rwmixread=70"
++            " --bs=16k --ioengine=io_uring --iodepth=8 --size=512M --fsync=16 --fallocate=none"
++            f" --time_based --runtime={seconds} --output=/run/fio-{name}.json --output-format=json {rate}"
++        )
++
++    def ends(self, seconds, *units):
++        self.root(
++            f"systemd-run --quiet --on-active={seconds} --timer-property=AccuracySec=100ms"
++            f" systemctl stop {' '.join(units)}"
++        )
++
++    def fio_said(self, name):
++        self.reached(f"! systemctl is-active --quiet fio-{name}")
++        said = self.root(f"cat /run/fio-{name}.json", fine=False)
++        try:
++            job = json.loads(said[said.index("{"): said.rindex("}") + 1])["jobs"][0]
++        except (ValueError, KeyError, IndexError):
++            result = self.reached(f"systemctl show --property=Result --value fio-{name}").strip()
++            if result not in {"oom-kill", "signal"}:
++                raise Wrong(f"fio-{name} left nothing, and nobody killed it: {result}: {said[-200:]}") from None
++            return {"killed": result, "operations": 0}
++        return {
++            "operations": round(job["read"]["iops"] + job["write"]["iops"]),
++            "read p99 ms": round(job["read"]["clat_ns"]["percentile"]["99.000000"] / 1e6, 1),
++            "sync p99 ms": round(job["sync"]["lat_ns"]["percentile"]["99.000000"] / 1e6, 1),
++            "sync worst ms": round(job["sync"]["lat_ns"]["max"] / 1e6, 1),
++            "error": job["error"],
++        }
++
++    def builds(self, name, seconds):
++        """Builds again and again until the time is over, as alice and out of her session, which would stay open."""
++        loop = (
++            f"end=$((SECONDS + {seconds})); n=0; while ((SECONDS < end)); do began=$SECONDS;"
++            " timeout $((end - SECONDS + 1)) nix --extra-experimental-features nix-command build --impure --no-link"
++            f" --option substitute false --file {self.paths['recipe']} --argstr salt {name}-$n; code=$?;"
++            " echo $code $((SECONDS - began)); n=$((n + 1)); sleep 1; done"
++        )
++        self.root(
++            f"systemd-run --quiet --expand-environment=no --unit=builds-{name} --slice=user.slice --setenv=PATH --property=User=alice"
++            f" --property=StandardOutput=append:/run/builds-{name} --property=StandardError=append:/run/builds-{name}.log"
++            f" bash -c {quoted(loop)}"
++        )
++
++    def built(self, name):
++        self.reached(f"! systemctl is-active --quiet builds-{name}")
++        ends = [[int(word) for word in line.split()] for line in self.reached(f"cat /run/builds-{name}; true").splitlines()]
++        if not ends:
++            raise Wrong(f"no build ran: {self.reached(f'tail -n 5 /run/builds-{name}.log; true')}")
++        return {
++            "done": sum(end[0] == 0 for end in ends), "seconds": [end[1] for end in ends if end[0] == 0],
++            "broken": [end for end in ends if end[0] not in {0, 124}],
++            "log": self.reached(f"tail -n 3 /run/builds-{name}.log; true")[-400:],
++        }
++
++    def hog(self, name):
++        available = int(self.root("awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo"))
++        self.root(
++            f"systemd-run --quiet --unit=hog-{name} --property=User=nobody --property=Restart=always --property=RestartSec=5"
++            f" --property=StartLimitIntervalSec=0 /etc/python -u /etc/hog.py {available + OVER} {HOT} 0"
++        )
++        self.reached(f"journalctl --unit=hog-{name} --output=cat | grep --quiet --line-regexp full")
++
++    def state_of(self, *units):
++        return {
++            unit: self.reached(f"systemctl show --property=ActiveState,Result,NRestarts --value {unit} | paste --serial --delimiters=' '").strip()
++            for unit in units
++        }
++
++
++def resting(server):
++    server.phase("rest", lambda: None)
++    _, operations, _ = HELD[server.kind]
++    share = operations // 2
++
++    def busy(row):
++        disks = row["disks"].values()
++        if row["said"].get("error") != 0 or max((disk["busy"] for disk in disks), default=0) < 70:
++            return f"the disk was not full: {row['said']}, {row['disks']}"
++
++    server.phase(
++        "disk at half", lambda: server.fio("half", LENGTH, f"--rate_iops={share * 7 // 10},{share * 3 // 10}"),
++        lambda: server.fio_said("half"),
++        check=lambda row: "fio did nothing" if row["said"].get("error") != 0 or row["said"]["operations"] < 0.8 * share else "",
++    )
++    server.phase("disk at its most", lambda: server.fio("most", LENGTH), lambda: server.fio_said("most"), after=AFTER, check=busy)
++
++
++def building(server):
++    server.phase(
++        "build", lambda: server.builds("alone", LENGTH), lambda: {"build": server.built("alone")},
++        check=lambda row: "no build ended" if not row["said"]["build"]["done"] or row["said"]["build"]["broken"] else "",
++    )
++
++    def all_at_once():
++        server.hog("all")
++        server.fio("all", LENGTH)
++        server.builds("all", LENGTH)
++        server.ends(LENGTH, "hog-all")
++
++    server.phase(
++        "all at once", all_at_once,
++        lambda: {"build": server.built("all"), "fio": server.fio_said("all"), "units": server.state_of("hog-all", "nix-daemon", "sshd")},
++        after=AFTER, check=lambda row: "the memory was not scarce" if row["most swapped"] < 50 else "",
++    )
++
++
++def leaking(server, busy=True, data=""):
++    def leak():
++        if busy:
++            server.fio("leak", LENGTH)
++        server.root(
++            "systemd-run --quiet --unit=leak --property=User=nobody --property=Restart=always --property=RestartSec=15"
++            " --property=StartLimitIntervalSec=0 /etc/python -u /etc/hog.py 0 0 50"
++            + data
++        )
++        server.ends(LENGTH, "leak")
++
++    server.phase(
++        "a service that leaks" + ("" if busy else ", the disk free") + (", data that do not shrink" if data else ""), leak,
++        lambda: ({"fio": server.fio_said("leak")} if busy else {}) | {"units": server.state_of("leak", "nix-daemon", "sshd", "systemd-journald")},
++        period=7, after=AFTER,
++        check=lambda row: "nothing leaked" if not row["deaths"] and row["most swapped"] < 50 else "",
++    )
++
++
++def reading(server):
++    """Reads the whole disk from end to end beside a service that sleeps, then wakes the service."""
++    memory = HELD[server.kind][2]
++    disk = server.root("lsblk --nodeps --noheadings --bytes --paths --output=NAME,SIZE --sort=SIZE | grep '^/dev/[sv]d' | tail --lines=1").split()[0]
++
++    def enough(row):
++        read = max(each["MiB read"] for each in row["disks"].values())
++        return f"{read} MiB read, less than twice the memory" if read < 2 * memory else ""
++
++    def begins():
++        server.root("systemd-run --quiet --unit=asleep --property=User=nobody /etc/python -u /etc/hog.py 1024 0 0")
++        server.reached("journalctl --unit=asleep --output=cat | grep --quiet --line-regexp full")
++        server.root(
++            "systemd-run --quiet --expand-environment=no --unit=reads --setenv=PATH bash -c"
++            f" 'while true; do dd if={disk} of=/dev/null bs=1M status=none; done'"
++        )
++        server.ends(LENGTH, "reads")
++
++    def ended():
++        swapped = server.reached("grep VmSwap /proc/$(systemctl show --property=MainPID --value asleep)/status")
++        server.root("systemctl kill --signal=USR1 asleep")
++        said = server.reached("journalctl --unit=asleep --output=cat | grep 'answers in'")
++        return {"answers in": float(said.split()[-1]), "compressed": swapped.split()[1]}
++
++    server.phase("a large file read beside a service asleep", begins, ended, check=enough)
++
++
++def crowding(server):
++    """Fills the RAM and the swap with a program that does not grow, beside a service on the disk: no leak at all."""
++    def crowd():
++        available, swap = (
++            int(word) for word in server.root("awk '/MemAvailable|SwapFree/{print int($2/1024)}' /proc/meminfo").split()
++        )
++        server.root(
++            "systemd-run --quiet --unit=crowd --property=User=nobody /etc/python -u /etc/hog.py"
++            f" {available + swap * 6 // 10} 20 0"
++        )
++        server.reached("journalctl --unit=crowd --output=cat | grep --quiet --line-regexp full || ! systemctl is-active --quiet crowd")
++        server.fio("crowd", LENGTH)
++        server.ends(LENGTH, "crowd")
++
++    server.phase(
++        "full with no leak", crowd,
++        lambda: {"fio": server.fio_said("crowd"), "units": server.state_of("crowd", "nix-daemon", "sshd", "systemd-journald")},
++        after=AFTER,
++    )
++    most = int(server.root("awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo"))
++    if server.rows[-1]["most swapped"] < 0.85 * most and not server.rows[-1]["deaths"]:
++        raise Wrong(f"the swap was never full: {server.rows[-1]['most swapped']} of {most} MiB")
++
++
++def returning(server, loaded=False, name="way back"):
++    first = server.root("readlink /run/current-system").strip()
++    other = server.root("readlink --canonicalize /run/booted-system/specialisation/other").strip()
++    at = []
++
++    def begins():
++        if loaded:
++            server.hog("back")
++            server.fio("back", LENGTH)
++            server.ends(LENGTH, "hog-back")
++        at.append(float(server.root("date +%s.%N")))
++        server.root(f"systemd-run --quiet --unit=switch {other}/bin/switch-to-configuration test")
++
++    def ended():
++        lines = server.reached(
++            "journalctl --boot --output=short-unix --no-hostname --quiet --identifier=monad-guard"
++            f" --since=@{at[0]:.0f}; true"
++        ).splitlines()
++        back = [round(float(line.split()[0]) - at[0]) for line in lines if line.endswith("runs again.")]
++        said = {
++            "way back": back[0] if back else None,
++            "switched": server.reached("journalctl --unit=switch --output=cat --quiet | tail -n 3; true"),
++            "runs the first": server.reached("readlink /run/current-system").strip() == first,
++            "guard": [line[:220] for line in lines[-4:]],
++        }
++        return said | ({"fio": server.fio_said("back")} if loaded else {})
++
++    server.phase(name, begins, ended, check=lambda row: "the guard saw no other version" if not row["said"]["guard"] else "")
++
++
++def filling(server):
++    server.root(
++        "rm --recursive --force /persist/fast/load; sync;"
++        " for size in 1G 100M 10M 1M; do n=0; while fallocate --length $size /persist/fast/fill-$size-$n 2>/dev/null;"
++        " do n=$((n + 1)); done; done; n=0; while head --bytes=3000 /dev/urandom >/persist/fast/small-$n 2>/dev/null &&"
++        " ((n < 100000)); do n=$((n + 1)); done; sync; true", 900,
++    )
++    left = int(server.root("findmnt --bytes --noheadings --output=AVAIL --target=/").strip())
++    print("LOAD room", left, server.root("btrfs filesystem usage / | head -n 24", fine=False), flush=True)
++    if left > 64 * 1048576:
++        raise Wrong(f"the disk is not full: {left} bytes left")
++    server.phase("full", lambda: server.builds("full", LENGTH), lambda: {"build": server.built("full")})
++    returning(server, name="way back, full")
++    began = time.monotonic()
++    said = server.root("rm --force /persist/fast/fill-* /persist/fast/small-* 2>&1; sync; df --human-readable / | tail -n 1", fine=False)
++    print("LOAD room again", round(time.monotonic() - began), said, flush=True)
++
++
++def repairing(server):
++    def beside(name, work):
++        def begins():
++            server.fio(name, LENGTH)
++            server.root(
++                f"systemd-run --quiet --expand-environment=no --unit=upkeep-{name} --setenv=PATH"
++                f" bash -c {quoted(f'while true; do {work} && echo done >>/run/upkeep-{name}; sleep 1; done')}"
++            )
++            server.ends(LENGTH, f"upkeep-{name}")
++        return begins
++
++    def ended(name):
++        return lambda: {
++            "fio": server.fio_said(name), "rounds": int(server.reached(f"cat /run/upkeep-{name} 2>/dev/null | wc --lines")),
++            "arrays": server.reached("cat /proc/mdstat")[-300:],
++        }
++
++    def worked(row):
++        return "" if row["said"]["rounds"] else "no round of the upkeep ended"
++
++    server.phase("disks at their most", lambda: server.fio("pair", LENGTH), lambda: {"fio": server.fio_said("pair")})
++    server.phase("scrub and check", beside(
++        "scrub", "systemctl start monad-disks-md-check@md_system && btrfs scrub start -B /persist/fast"
++    ), ended("scrub"), check=worked)
++    name = server.root("cat /sys/block/$(basename $(readlink --canonicalize /sys/block/md_system/md/rd1/block))/dm/name").strip()
++    out = f"mdadm /dev/md/system --fail /dev/mapper/{name}; sleep 1; mdadm /dev/md/system --remove /dev/mapper/{name}"
++    server.root(out)
++    server.phase("system mirror degraded", lambda: server.fio("degraded", LENGTH), lambda: {"fio": server.fio_said("degraded")})
++    server.phase("system mirror rebuilt", beside(
++        "rebuild", f"mdadm /dev/md/system --add-spare /dev/mapper/{name} && sleep 1; mdadm --wait /dev/md/system; {out}"
++    ), ended("rebuild"), check=worked)
++
++
++def parts(kind):
++    yield "resting", resting
++    yield "building", building
++    yield "leaking", leaking
++    yield "leaking alone", lambda server: leaking(server, busy=False)
++    yield "leaking random", lambda server: leaking(server, data=" random")
++    yield "reading", reading
++    yield "crowding", crowding
++    if kind == "cloud":
++        yield "way back", returning
++        yield "filling", filling
++        yield "way back loaded", lambda server: returning(server, loaded=True, name="way back, loaded")
++    if kind == "pair":
++        yield "repairing", repairing
++
++
++def main(driver, create_machine, paths):
++    os.environ["XDG_CACHE_HOME"] = str(Path(driver.out_dir, "cache"))
++    subprocess.run([*paths["make"].split(), "-version"], check=True)
++    folder = Path(os.environ["XDG_CACHE_HOME"], "monados/vm", paths["name"])
++    mounts = [line.split()[1:3] for line in Path("/proc/mounts").read_text(encoding="utf-8").splitlines()]
++    under = max((mount for mount in mounts if folder.is_relative_to(mount[0])), key=lambda mount: len(mount[0]))
++    if under[1] in {"tmpfs", "ramfs"}:
++        raise Wrong(f"the disks are in the memory of the runner: {under}")
++    server, broken, usual = Server(create_machine, paths, folder, 20022), [], None
++    for name, part in parts(paths["kind"]):
++        if name not in paths["parts"]:
++            continue
++        try:
++            server.start()
++            part(server)
++        except Exception as error:
++            broken.append(f"{name}: {type(error).__name__}: {error}")
++            print("LOAD broken", broken[-1][:1500], flush=True)
++        finally:
++            with suppress(Exception):
++                print("LOAD failed units", server.root("systemctl --failed --no-legend --plain", 60, fine=False), flush=True)
++            with suppress(Exception):
++                server.stop()
++        write(driver, paths, server.rows)
++    if broken:
++        raise Wrong("; ".join(broken))
++
++
++def write(driver, paths, rows):
++    (driver.out_dir / "rows.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
++    if not rows:
++        return
++    results = {}
++    for row in rows:
++        said = row["said"] or {}
++        one = {
++            "Who enters, reads and acts": ("s", "less", row["under load"]),
++            "Longest time with nobody let in": ("s", "less", [row["nobody let in"]]),
++            "Entries that failed": ("%", "less", [100 * (row["failed"] + row["refused"]) / row["probes"]]),
++            "Programs killed": ("", "less", [len(row["deaths"])]),
++            "Seconds short of memory": ("%", "less", [row["pressed"]]),
++        }
++        if "build" in said:
++            one["Builds done"] = ("", "more", [said["build"]["done"]])
++        if "operations" in said.get("fio", said):
++            one["Operations of the service"] = ("per second", "more", [said.get("fio", said)["operations"]])
++        if "answers in" in said:
++            one["A service asleep answers"] = ("s", "less", [said["answers in"]])
++        if "back after" in row:
++            one["Back after the load"] = ("s", "less", [AFTER if row["back after"] is None else row["back after"]])
++        if "way back" in said:
++            one["Way back"] = ("s", "less", [LENGTH if said["way back"] is None else said["way back"]])
++        results[row["phase"]] = {
++            label: Measure(unit=unit, better=better, fixed=label != "Who enters, reads and acts", samples={"monados": samples})
++            for label, (unit, better, samples) in one.items()
++        }
++    name = f"load-{paths['named']}"
++    Path(driver.out_dir, f"{name}.jsonl").write_text("", encoding="utf-8")
++    history.record(
++        driver.out_dir, name, "# Load\n\n" + json.dumps(rows, indent=1) + "\n",
++        Run(versions=paths["versions"], settings={"Load": {"tried": paths["tried"]}}, results=results),
++    )
+diff --git a/monados/roles/benchmark/load/machines.nix b/monados/roles/benchmark/load/machines.nix
+new file mode 100644
+index 000000000..1198d7b23
+--- /dev/null
++++ b/monados/roles/benchmark/load/machines.nix
+@@ -0,0 +1,219 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++named:
++{
++  hostPkgs,
++  lib,
++  module,
++  ruler,
++  ...
++}:
++let
++  kind = lib.head (lib.splitString "-" named);
++
++  keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
++  python = lib.getExe hostPkgs.python3Minimal;
++  stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
++
++  recipe = hostPkgs.writeText "recipe.nix" ''
++    { salt }:
++    derivation {
++      name = "compiled-''${salt}";
++      system = "x86_64-linux";
++      builder = "''${builtins.storePath "${hostPkgs.bash}"}/bin/bash";
++      PATH = "''${builtins.storePath "${hostPkgs.go}"}/bin:''${builtins.storePath "${hostPkgs.coreutils}"}/bin";
++      CGO_ENABLED = "0";
++      args = [
++        "-euc"
++        "export HOME=$TMPDIR GOCACHE=$TMPDIR/cache; cd $TMPDIR; go build std; echo ''${salt} >$out"
++      ];
++    }
++  '';
++
++  loaded = {
++    environment.etc."hog.py".source = ./hog.py;
++    environment.etc."python".source = python;
++    environment.systemPackages = [ hostPkgs.fio ];
++    boot.kernelParams = [
++      "console=tty0"
++      "console=ttyS0,115200"
++      "rd.systemd.journald.forward_to_console=1"
++    ];
++    monad.boot.server.minutes = 1;
++    system.extraDependencies = [ recipe hostPkgs.go hostPkgs.bash hostPkgs.coreutils ];
++    systemd = {
++      slices.sampler.sliceConfig = { CPUWeight = 10000; MemoryMin = "64M"; };
++      services = {
++        sampler = {
++          wantedBy = [ "multi-user.target" ];
++          serviceConfig = {
++            ExecStart = "${python} ${./sampler.py}";
++            MemoryMin = "64M";
++            OOMScoreAdjust = -1000;
++            Slice = "sampler.slice";
++          };
++        };
++        "probe@" = {
++          serviceConfig.Type = "oneshot";
++          script = ''
++            began=$EPOCHREALTIME
++            echo act >>/persist/acts
++            sync /persist/acts
++            echo "$began $EPOCHREALTIME" >>/run/acts
++          '';
++        };
++      };
++    };
++    specialisation.other.configuration.environment.etc.other.text = "another version";
++  };
++
++  tried = lib.trim (builtins.readFile ./tried);
++
++  columns = {
++    "as it is" = { };
++    slice.systemd = {
++      slices.build.sliceConfig.CPUWeight = "idle";
++      services.nix-daemon.serviceConfig = {
++        OOMScoreAdjust = 500;
++        Slice = "build.slice";
++      };
++    };
++    oomd.systemd.slices.system.sliceConfig = {
++      ManagedOOMMemoryPressure = "kill";
++      ManagedOOMMemoryPressureLimit = "50%";
++    };
++    ttl.systemd.tmpfiles.settings.ttl."/sys/kernel/mm/lru_gen/min_ttl_ms".w.argument = "1000";
++    swap.systemd.slices."-".sliceConfig.ManagedOOMSwap = "kill";
++    "files last".boot.kernel.sysctl."vm.swappiness" = 200;
++    "entry kept".systemd = {
++      slices = {
++        critical.sliceConfig.MemoryMin = "96M";
++        user.sliceConfig.MemoryMin = "96M";
++      };
++      services =
++        lib.genAttrs
++          [
++            "dbus-broker"
++            "sshd"
++            "systemd-journald"
++            "systemd-logind"
++          ]
++          (_: {
++            serviceConfig.Slice = "critical.slice";
++          });
++      units."init.scope" = {
++        overrideStrategy = "asDropin";
++        text = ''
++          [Scope]
++          MemoryMin=32M
++        '';
++      };
++    };
++    "ttl, entry kept".imports = [
++      columns.ttl
++      columns."entry kept"
++    ];
++    shipped.imports = [
++      columns.ttl
++      ./reserve.nix
++    ];
++    "shipped, nscd".imports = [
++      columns.shipped
++      {
++        systemd = {
++          services.nscd.serviceConfig = {
++            MemoryMin = "16M";
++            Slice = "entry.slice";
++          };
++          slices.entry.sliceConfig.MemoryMin = lib.mkForce "112M";
++        };
++      }
++    ];
++    "ttl, files last".imports = [
++      columns.ttl
++      columns."files last"
++    ];
++    both.imports = [
++      columns.slice
++      columns.oomd
++      {
++        systemd.slices.build.sliceConfig = {
++          ManagedOOMMemoryPressure = "kill";
++          ManagedOOMMemoryPressureLimit = "50%";
++        };
++      }
++    ];
++  };
++
++  disk = type: name: { device = "/dev/disk/by-id/${type}-${name}"; set = "fast"; inherit type; };
++
++  settings = {
++    cloud = import ../../../tests/cloud.nix;
++    hdd = import ../../../tests/server.nix // {
++      role.server.disks = {
++        alone = true;
++        disks = [ (disk "hdd" "a") ];
++        fastStack = "md";
++        partner = null;
++        partnerSize = null;
++        inherit stick;
++        systemSize = 1536;
++      };
++    };
++    pair = import ../../../tests/server.nix;
++  };
++
++  machine =
++    kind: cure:
++    (hostPkgs.nixos {
++      imports = [ module loaded cure ] ++ lib.optional (kind == "cloud") {
++        disko.devices.disk.main.imageSize = lib.mkForce "12G";
++      };
++      monad = {
++        host = settings.${kind} // {
++          name = kind;
++          facter = if kind == "cloud" then ../../../hosts/lando/facter.json else ../../../hosts/r2d2/facter.json;
++          recipient = null;
++        };
++        people.alice = import ../../../tests/person.nix // {
++          sshKeys.trial = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
++        };
++      };
++    }).config;
++
++in
++{
++  name = "load-${named}";
++  globalTimeout = 85 * 60;
++  skipLint = true;
++  skipTypeCheck = true;
++  nodes = { };
++  testScript =
++    let
++      built = machine kind columns.${tried};
++    in
++    ''
++      ${builtins.readFile ./load.py}
++      main(driver, create_machine, json.loads(r"""${
++        builtins.toJSON {
++          inherit kind named tried;
++          parts = lib.splitString "\n" (lib.trim (builtins.readFile ./parts));
++          make = lib.getExe built.system.build.vm;
++          name = built.networking.hostName;
++          firmware = "${hostPkgs.OVMF.firmware}";
++          images = lib.getExe' hostPkgs.qemu_kvm "qemu-img";
++          key = "${keys.snakeOilEd25519PrivateKey}";
++          qemu = "${hostPkgs.qemu_kvm}/bin/qemu-system-x86_64";
++          recipe = "${recipe}";
++          ssh = lib.getExe hostPkgs.openssh;
++          versions = {
++            NixOS = lib.version;
++            Linux = built.boot.kernelPackages.kernel.version;
++          }
++          // ruler ./machines.nix;
++        }
++      }"""))
++    '';
++}
+diff --git a/monados/roles/benchmark/load/parts b/monados/roles/benchmark/load/parts
+new file mode 100644
+index 000000000..e1ed6bff1
+--- /dev/null
++++ b/monados/roles/benchmark/load/parts
+@@ -0,0 +1,4 @@
++leaking random
++leaking
++building
++crowding
+diff --git a/monados/roles/benchmark/load/reserve.nix b/monados/roles/benchmark/load/reserve.nix
+new file mode 100644
+index 000000000..5e4178c21
+--- /dev/null
++++ b/monados/roles/benchmark/load/reserve.nix
+@@ -0,0 +1,36 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ config, lib, ... }:
++let
++  cfg = config.monad.ssh;
++in
++{
++  config = lib.mkIf cfg.enable {
++    systemd = {
++      services = lib.mapAttrs (_: amount: { serviceConfig.MemoryMin = amount; }) {
++        dbus-broker = "16M";
++        sshd = "32M";
++        systemd-journald = "32M";
++        systemd-logind = "16M";
++      };
++
++      slices = {
++        system = {
++          overrideStrategy = "asDropin";
++          sliceConfig.MemoryMin = "96M";
++        };
++        user.sliceConfig.MemoryMin = "96M";
++      };
++
++      units."init.scope" = {
++        overrideStrategy = "asDropin";
++        text = ''
++          [Scope]
++          MemoryMin=32M
++        '';
++      };
++    };
++  };
++}
+diff --git a/monados/roles/benchmark/load/sampler.py b/monados/roles/benchmark/load/sampler.py
+new file mode 100644
+index 000000000..71719ba4f
+--- /dev/null
++++ b/monados/roles/benchmark/load/sampler.py
+@@ -0,0 +1,87 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import json
++import os
++import time
++
++
++def fields(path):
++    with open(path) as file:
++        return file.read()
++
++
++def stolen():
++    return int(fields("/proc/stat").split("\n", 1)[0].split()[8]) / os.sysconf("SC_CLK_TCK")
++
++
++def disks():
++    said = {}
++    for name in os.listdir("/sys/block"):
++        if name.startswith(("sd", "vd", "nvme")):
++            words = [int(word) for word in fields(f"/sys/block/{name}/stat").split()]
++            said[name] = {"reads": words[0], "writes": words[4], "read": words[2] // 2048, "waiting": words[8], "busy": words[9], "flushes": words[15]}
++    return said
++
++
++WATCHED = ("sshd", "systemd", "systemd-journal", "systemd-logind", "dbus-broker", "nsncd", "sudo", "bash")
++pids = {}
++
++
++def waits():
++    for name in WATCHED:
++        if not os.path.exists(f"/proc/{pids.get(name)}/stat"):
++            pids.pop(name, None)
++    if len(pids) < len(WATCHED):
++        for pid in sorted(filter(str.isdigit, os.listdir("/proc")), key=int):
++            try:
++                name = fields(f"/proc/{pid}/comm").strip()
++            except OSError:
++                continue
++            if name in WATCHED:
++                pids.setdefault(name, pid)
++    said = {}
++    for name, pid in pids.items():
++        try:
++            said[name] = [fields(f"/proc/{pid}/stat").rsplit(")", 1)[1].split()[0], fields(f"/proc/{pid}/wchan")]
++        except OSError:
++            continue
++    return said
++
++
++def pressure(name):
++    said = {}
++    for line in fields(f"/proc/pressure/{name}").splitlines():
++        kind, *rest = line.split()
++        said[kind] = int(rest[-1].split("=")[1]) / 1e6
++    return said
++
++
++with open("/run/samples", "w") as out:
++    while True:
++        memory = {
++            line.split(":")[0]: int(line.split()[1]) // 1024
++            for line in fields("/proc/meminfo").splitlines()
++        }
++        events = dict(line.split() for line in fields("/proc/vmstat").splitlines())
++        zram = fields("/sys/block/zram0/mm_stat").split() if os.path.exists("/sys/block/zram0/mm_stat") else [0] * 3
++        out.write(json.dumps({
++            "at": round(time.time(), 2),
++            "available": memory["MemAvailable"],
++            "free": memory["MemFree"],
++            "dirty": memory["Dirty"] + memory["Writeback"],
++            "swapped": memory["SwapTotal"] - memory["SwapFree"],
++            "zram": int(zram[2]) // 1048576,
++            "kills": int(events["oom_kill"]),
++            "faults": int(events["pgmajfault"]),
++            "compressed": int(events["pswpout"]),
++            "refaults": int(events["workingset_refault_file"]),
++            "refaults of programs": int(events["workingset_refault_anon"]),
++            "waits": waits(),
++            "load": float(fields("/proc/loadavg").split()[0]),
++            "stolen": stolen(), "disks": disks(),
++            "cpu": pressure("cpu"), "memory": pressure("memory"), "io": pressure("io"),
++        }) + "\n")
++        out.flush()
++        time.sleep(1)
+diff --git a/monados/roles/benchmark/load/tried b/monados/roles/benchmark/load/tried
+new file mode 100644
+index 000000000..709fb90cc
+--- /dev/null
++++ b/monados/roles/benchmark/load/tried
+@@ -0,0 +1 @@
++shipped

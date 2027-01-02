@@ -1,0 +1,1611 @@
+diff --git a/monados/flake-modules/benchmarks.nix b/monados/flake-modules/benchmarks.nix
+index 4f6967f19..33c0405e0 100644
+--- a/monados/flake-modules/benchmarks.nix
++++ b/monados/flake-modules/benchmarks.nix
+@@ -2,7 +2,13 @@
+ #
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-{ config, lib, ... }: {
++{
++  config,
++  inputs,
++  lib,
++  ...
++}:
++{
+   perSystem =
+     { pkgs, ... }:
+     let
+@@ -15,6 +21,7 @@
+             imports = [ test ];
+             _module.args = {
+               inherit (config.flake.nixosModules) slices;
++              inherit (inputs.nixpkgs.lib) nixosSystem;
+               module = config.flake.nixosModules.default;
+               ruler = (import ../benchmarks/ruler.nix { inherit lib; }).hashes;
+             };
+@@ -29,6 +36,14 @@
+       legacyPackages = {
+         benchmark-audio = benchmark ../modules/audio/benchmark/machines.nix;
+         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
++        benchmark-cloud = benchmark (import ../roles/benchmark/cloud.nix "cloud");
++        benchmark-cloud-disk = benchmark (import ../roles/benchmark/cloud.nix "cloud-disk");
++        benchmark-cloud-four = benchmark (import ../roles/benchmark/cloud.nix "cloud-four");
++        benchmark-cloud-host = benchmark (import ../roles/benchmark/cloud.nix "cloud-host");
++        benchmark-cloud-slow = benchmark (import ../roles/benchmark/cloud.nix "cloud-slow");
++        benchmark-cloud-start = benchmark (import ../roles/benchmark/cloud.nix "cloud-start");
++        benchmark-cloud-tune = benchmark (import ../roles/benchmark/cloud.nix "cloud-tune");
++        benchmark-cloud-weight = benchmark (import ../roles/benchmark/cloud.nix "cloud-weight");
+         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
+         benchmark-disks-server = benchmark ../modules/disks/benchmark/server.nix;
+         benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
+diff --git a/monados/roles/benchmark/another.py b/monados/roles/benchmark/another.py
+new file mode 100644
+index 000000000..fb7c8cacd
+--- /dev/null
++++ b/monados/roles/benchmark/another.py
+@@ -0,0 +1,38 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import hashlib
++import subprocess
++import sys
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++LETTERS = "0123456789abcdfghijklmnpqrsvwxyz"
++
++
++def renamed(path: str) -> str:
++    seed = hashlib.sha256(f"another {path}".encode()).digest()
++    return f"/nix/store/{''.join(LETTERS[byte % 32] for byte in seed)}-{path[44:]}"
++
++
++def packed(path: str) -> str:
++    dumped = subprocess.run(["nix-store", "--dump", path], check=True, capture_output=True).stdout
++    small = subprocess.run(["zstd", "-3", "--stdout"], check=True, capture_output=True, input=dumped).stdout
++    other = renamed(path)
++    key = other[11:43]
++    (out / "nar" / f"{key}.nar.zst").write_bytes(small)
++    (out / f"{key}.narinfo").write_text(
++        f"StorePath: {other}\nURL: nar/{key}.nar.zst\nCompression: zstd\n"
++        f"FileSize: {len(small)}\nNarHash: sha256:{hashlib.sha256(dumped).hexdigest()}\n"
++        f"NarSize: {len(dumped)}\nReferences: \n"
++    )
++    return other
++
++
++out = Path(sys.argv[2])
++(out / "nar").mkdir(parents=True)
++(out / "nix-cache-info").write_text("StoreDir: /nix/store\nWantMassQuery: 1\nPriority: 10\n")
++with ThreadPoolExecutor(4) as workers:
++    paths = list(workers.map(packed, Path(sys.argv[1]).read_text().split()))
++(out / "paths").write_text("\n".join(paths) + "\n")
+diff --git a/monados/roles/benchmark/cloud.nix b/monados/roles/benchmark/cloud.nix
+new file mode 100644
+index 000000000..afbe43b37
+--- /dev/null
++++ b/monados/roles/benchmark/cloud.nix
+@@ -0,0 +1,296 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++part:
++{
++  hostPkgs,
++  lib,
++  module,
++  nixosSystem,
++  ruler,
++  slices,
++  ...
++}:
++let
++  systemOf =
++    configuration:
++    nixosSystem {
++      modules = [
++        { nixpkgs.pkgs = lib.mkDefault hostPkgs; }
++        configuration
++      ];
++    };
++
++  keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
++
++  load = hostPkgs.runCommandCC "load" { } ''
++    mkdir --parents "$out/bin"
++    $CC -O2 -Wall -Werror -pthread ${./load.c} -o "$out/bin/load"
++  '';
++
++  go = builtins.unsafeDiscardStringContext "${hostPkgs.go}";
++
++  recipe = hostPkgs.writeText "recipe.nix" ''
++    { salt }:
++    derivation {
++      name = "compiled-''${salt}";
++      system = "x86_64-linux";
++      builder = "''${builtins.storePath "${hostPkgs.bash}"}/bin/bash";
++      PATH = "''${builtins.storePath "${go}"}/bin:''${builtins.storePath "${hostPkgs.coreutils}"}/bin";
++      CGO_ENABLED = "0";
++      args = [
++        "-euc"
++        "export HOME=$TMPDIR GOCACHE=$TMPDIR/cache; cd $TMPDIR; time go build net/http; echo ''${salt} >$out"
++      ];
++    }
++  '';
++
++  measured = {
++    boot.kernelParams = [
++      "console=tty0"
++      "console=ttyS0,115200"
++      "rd.systemd.journald.forward_to_console=1"
++    ];
++    disko.devices.disk.main.imageSize = lib.mkForce "40G";
++    services.openssh.settings.PerSourcePenaltyExemptList = "10.0.2.2";
++    system.extraDependencies = [
++      load
++      recipe
++      hostPkgs.bash
++      hostPkgs.coreutils
++      hostPkgs.fio
++    ];
++  };
++
++  role = {
++    imports = [ module ];
++    monad = {
++      host = import ../../tests/cloud.nix // {
++        name = "cloud";
++        facter = ../../hosts/lando/facter.json;
++        recipient = null;
++      };
++      people.alice = import ../../tests/person.nix // {
++        sshKeys.trial = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
++      };
++    };
++  };
++
++  shipped = systemOf role;
++
++  keyWork = [
++    "--pbkdf"
++    "argon2id"
++    "--pbkdf-force-iterations"
++    "4"
++    "--pbkdf-memory"
++    "1048576"
++    "--pbkdf-parallel"
++    "2"
++  ];
++
++  ours = systemOf {
++    imports = [
++      role
++      measured
++    ];
++    disabledModules = [ ../../core/true-keys.nix ];
++    disko.devices.disk.main.content.partitions.system.content.extraFormatArgs =
++      keyWork;
++    monad.boot.server.menu = lib.mkForce 5;
++  };
++
++  plain =
++    extra: content:
++    hostPkgs.nixos (
++      { modulesPath, ... }: {
++        imports = [
++          extra
++          slices
++          ./plain.nix
++          (modulesPath + "/profiles/qemu-guest.nix")
++        ];
++        boot.initrd.availableKernelModules = [
++          "sd_mod"
++          "virtio_scsi"
++        ];
++        disko = {
++          testMode = true;
++          memSize = 4096;
++          imageBuilder = {
++            imageFormat = "qcow2";
++            extraPostVM = ''mv efivars.fd "$out"'';
++          };
++          devices.disk.main = {
++            type = "disk";
++            device = "/dev/sda";
++            content = {
++              type = "gpt";
++              partitions = {
++                start = {
++                  size = "1G";
++                  type = "EF00";
++                  content = {
++                    type = "filesystem";
++                    format = "vfat";
++                    mountpoint = "/boot";
++                    mountOptions = [ "umask=0077" ];
++                  };
++                };
++                system = {
++                  size = "100%";
++                  inherit content;
++                };
++              };
++            };
++          };
++        };
++        services.openssh.hostKeys = [
++          {
++            path = "/etc/ssh/ssh_host_ed25519_key";
++            type = "ed25519";
++          }
++        ];
++        system.stateVersion = lib.trivial.release;
++      }
++    );
++
++  encrypted = {
++    type = "luks";
++    name = "system";
++    passwordFile = "/tmp/passphrase";
++    extraFormatArgs = keyWork;
++    content = {
++      type = "btrfs";
++      subvolumes = {
++        "@root".mountpoint = "/";
++        "@nix".mountpoint = "/nix";
++        "@persist".mountpoint = "/persist";
++      };
++    };
++  };
++
++  clear = {
++    type = "filesystem";
++    format = "ext4";
++    mountpoint = "/";
++  };
++
++  equalSystem = plain measured encrypted;
++
++  minimalSystem = plain measured clear;
++
++  another = hostPkgs.runCommand "another-version" {
++    nativeBuildInputs = [
++      hostPkgs.nix
++      hostPkgs.python3
++      hostPkgs.zstd
++    ];
++  } ''
++    export NIX_STATE_DIR=$TMPDIR/state
++    python3 -I ${./another.py} ${
++      hostPkgs.closureInfo { rootPaths = [ shipped.config.system.build.toplevel ]; }
++    }/store-paths "$out"
++  '';
++
++  cache = hostPkgs.runCommand "cache" { } ''
++    mkdir "$out"
++    cp --recursive --symbolic-link ${another}/. "$out/"
++    chmod --recursive u+w "$out"
++    cp --recursive --symbolic-link --update=none ${
++      hostPkgs.mkBinaryCache { rootPaths = [ hostPkgs.go ]; }
++    }/. "$out/"
++  '';
++
++  pathsOf =
++    system:
++    "${hostPkgs.closureInfo { rootPaths = [ system.config.system.build.toplevel ]; }}/store-paths";
++
++  sizeOf =
++    system:
++    "${hostPkgs.closureInfo { rootPaths = [ system.config.system.build.toplevel ]; }}/total-nar-size";
++
++  images = system: "${system.config.system.build.diskoImagesScript}";
++
++  systems = rec {
++    equal = {
++      title = "Equal NixOS";
++      of = "equal";
++      install = "${images equalSystem} --pre-format-files ${hostPkgs.writeText "passphrase" "disko"} /tmp/passphrase";
++      folder = ".";
++      menu = 5;
++      passphrase = "disko";
++      size = sizeOf (plain { } encrypted);
++      paths = pathsOf equalSystem;
++      data = "/persist/data";
++    };
++    again = equal // {
++      title = "Equal NixOS, again";
++    };
++    monados = {
++      title = "monados";
++      of = "monados";
++      install = "${lib.getExe ours.config.system.build.vm} -version";
++      folder = "monados/vm/cloud";
++      menu = 5;
++      passphrase = lib.strings.replicate 8 "bdfghijk";
++      size = sizeOf shipped;
++      paths = pathsOf ours;
++      data = "/persist/fast/data";
++    };
++    minimal = {
++      title = "Minimal NixOS";
++      of = "minimal";
++      install = images minimalSystem;
++      folder = ".";
++      menu = 5;
++      passphrase = "";
++      size = sizeOf (plain { } clear);
++      paths = pathsOf minimalSystem;
++      data = "/var/lib/data";
++    };
++  };
++in
++{
++  name = part;
++
++  globalTimeout = 85 * 60;
++
++  skipLint = true;
++  skipTypeCheck = true;
++
++  nodes = { };
++
++  testScript = ''
++    ${builtins.readFile ./cloud.py}
++    main(driver, create_machine, jsonlib.loads(r"""${
++      builtins.toJSON {
++        inherit systems;
++        inherit go;
++        cache = "${cache}";
++        fio = lib.getExe' hostPkgs.fio "fio";
++        firmware = "${hostPkgs.OVMF.firmware}";
++        key = "${keys.snakeOilEd25519PrivateKey}";
++        load = "${load}/bin/load";
++        images = "${hostPkgs.qemu_kvm}/bin/qemu-img";
++        findmnt = lib.getExe' hostPkgs.util-linux "findmnt";
++        nbdkit = lib.getExe' hostPkgs.nbdkit "nbdkit";
++        python = lib.getExe hostPkgs.python3;
++        qemu = "${hostPkgs.qemu_kvm}/bin/qemu-system-x86_64";
++        recipe = "${recipe}";
++        ssh = lib.getExe hostPkgs.openssh;
++        taskset = lib.getExe' hostPkgs.util-linux "taskset";
++        versions = {
++          NixOS = lib.version;
++          Linux = ours.config.boot.kernelPackages.kernel.version;
++          Nix = ours.config.nix.package.version;
++        }
++        // ruler ./cloud.nix;
++        settings = {
++          zramSwap = { inherit (ours.config.zramSwap) enable memoryMax memoryPercent; };
++        };
++      }
++    }"""), "${part}")
++  '';
++}
+diff --git a/monados/roles/benchmark/cloud.py b/monados/roles/benchmark/cloud.py
+new file mode 100644
+index 000000000..094a31cc8
+--- /dev/null
++++ b/monados/roles/benchmark/cloud.py
+@@ -0,0 +1,1046 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import asyncio
++import json as jsonlib
++import math
++import os
++import random
++import re
++import resource
++import shutil
++import socket
++import statistics
++import subprocess
++import tempfile
++import threading
++import time
++import traceback
++from pathlib import Path
++from queue import Empty
++
++import history
++from history import Measure, Run
++
++QUICK = os.environ.get("CLOUD_QUICK", "")
++ONLY = [name for name in os.environ.get("CLOUD_ONLY", "").split(",") if name]
++SETTLES = 20 if QUICK else 180
++WINDOWS, WINDOW = (2, 10) if QUICK else (4, 30)
++LOGINS, COLD = (5, 1) if QUICK else (25, 5)
++ALONE = 15 if QUICK else 30
++DISK_TURNS, DISK_SECONDS = (1, 2) if QUICK else (5, 5)
++WEIGHT_TURNS = 1 if QUICK else 3
++MIB = 1048576
++ENOUGH = 70 * 60
++SPEED = {"fixed": True, "least": 1e9}
++
++TWO = {"memory": 2048, "cores": 2, "job": 256}
++PARTS = {
++    "cloud": {"2 GiB, 2 processors": TWO | {"repeats": 3, "rest": True}},
++    "cloud-four": {"4 GiB, 2 processors": TWO | {"memory": 4096, "repeats": 2, "rest": True}},
++    "cloud-host": {
++        "2 GiB, 2 processors": TWO | {"far": True},
++        "2 GiB, 1 processor": TWO | {"cores": 1},
++        "2 GiB, 2 processors that share one of the host": TWO | {"pinned": True},
++        "2 GiB, 2 processors, a job that holds 1300 MiB": TWO | {"job": 1300},
++    },
++    "cloud-disk": {
++        "3000 operations and 125 MiB a second": TWO | {"iops": 3000, "bps": 125 * MIB},
++        "1 ms further away": TWO | {"late": 1},
++    },
++    "cloud-slow": {
++        "300 operations and 25 MiB a second": TWO | {"iops": 300, "bps": 25 * MIB},
++        "100 Mbit a second from the network": TWO | {"rate": 12_500_000},
++    },
++    "cloud-start": {"2 GiB, 2 processors": TWO | {"starts": 2 if QUICK else 5}},
++    "cloud-tune": {
++        "7500 operations and 300 MB a second": TWO | {"iops": 7500, "bps": 300_000_000, "disk": True},
++        "7500 operations and 300 MB a second, 1 processor": TWO | {"cores": 1, "iops": 7500, "bps": 300_000_000, "disk": True},
++    },
++    "cloud-weight": {
++        "2 GiB, 2 processors": TWO | {"tune": True},
++        "2 GiB, 1 processor": TWO | {"cores": 1, "tune": True},
++    },
++}
++SYSTEMS = {
++    "cloud": ("equal", "again", "monados", "minimal"),
++    "cloud-four": ("equal", "again", "monados", "minimal"),
++    "cloud-host": ("equal", "monados"),
++    "cloud-disk": ("equal", "monados"),
++    "cloud-slow": ("equal", "monados"),
++    "cloud-start": ("equal", "again", "monados", "minimal"),
++    "cloud-tune": ("monados",),
++    "cloud-weight": ("monados",),
++}
++
++
++class Server:
++    def __init__(self, paths, create_machine, name, system, port, web, profile):
++        self.paths, self.name, self.system = paths, name, system
++        self.port, self.profile, self.late, self.on = port, profile, None, False
++        self.cache = f"http://10.0.2.2:{web}"
++        disks = Path(os.environ["BENCH_DISKS"])
++        folder = disks / system["of"] / system["folder"]
++        self.made = [disks / f"{port}.fd", disks / f"{port}.qcow2", disks / f"{port}.sock"]
++        variables, overlay, socket = self.made
++        for path in self.made:
++            path.unlink(missing_ok=True)
++        variables.write_bytes((folder / "efivars.fd").read_bytes())
++        if profile.get("late"):
++            wait = f"{profile['late']}ms"
++            subprocess.run([paths["images"], "convert", "-O", "raw", str(folder / "main.qcow2"), str(overlay)], check=True)
++            self.late = subprocess.Popen(
++                [
++                    paths["nbdkit"], "--foreground", "--exit-with-parent", "--unix", str(socket), "--threads", "64",
++                    "--filter=delay", "file", str(overlay),
++                    f"rdelay={wait}", f"wdelay={wait}",
++                ],
++            )
++            time.sleep(1)
++            drive = f"if=none,id=main,format=raw,file.driver=nbd,file.server.type=unix,file.server.path={socket},cache=none"
++        else:
++            subprocess.run(
++                [paths["images"], "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(folder / "main.qcow2"), str(overlay)],
++                check=True,
++            )
++            drive = f"if=none,id=main,format=qcow2,file={overlay},cache=none,aio=io_uring"
++        if "iops" in profile:
++            drive += f",throttling.iops-total={profile['iops']},throttling.bps-total={profile['bps']}"
++        pinned = f"{paths['taskset']} --cpu-list 0 " if profile.get("pinned") else ""
++        self.machine = create_machine(
++            f"{pinned}{paths['qemu']} -machine q35,accel=kvm -cpu max"
++            f" -smp {profile['cores']} -m {profile['memory']}"
++            f" -drive if=pflash,format=raw,unit=0,readonly=on,file={paths['firmware']}"
++            f" -drive if=pflash,format=raw,unit=1,file={variables}"
++            f" -drive {drive} -object iothread,id=io"
++            " -device virtio-scsi-pci,addr=5,iothread=io -device scsi-hd,drive=main"
++            " -netdev user,id=net"
++            f",hostfwd=tcp:127.0.0.1:{port}-:22"
++            " -device virtio-net-pci,netdev=net -display none -vga std",
++            name=name,
++        )
++        self.key = disks / "key"
++        if not self.key.exists():
++            self.key.write_bytes(Path(paths["key"]).read_bytes())
++            self.key.chmod(0o600)
++
++    def ssh(self, command, limit=60, port=0):
++        try:
++            done = subprocess.run(
++                [
++                    self.paths["ssh"], "-n", "-F", "none", "-i", str(self.key),
++                    "-p", str(port or self.port), "-l", "alice",
++                    "-o", "BatchMode=yes", "-o", "ConnectTimeout=20",
++                    "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=no",
++                    "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR",
++                    "127.0.0.1", command,
++                ],
++                capture_output=True, text=True, check=False, timeout=limit,
++            )
++        except subprocess.TimeoutExpired:
++            return 124, ""
++        return done.returncode, done.stdout + done.stderr
++
++    def says(self, command, limit=60):
++        code, said = self.ssh(command, limit)
++        if code:
++            raise AssertionError(f"{self.name}: {command[:300]}: {code}: {said[-1500:]}")
++        return said
++
++    def root(self, command, limit=900):
++        return self.says(f"echo disko | sudo --stdin --prompt= sh -c {quoted(command)}", limit)
++
++    def answers(self):
++        try:
++            with socket.create_connection(("127.0.0.1", self.port), 0.4) as connection:
++                connection.settimeout(0.4)
++                return connection.recv(4) == b"SSH-"
++        except OSError:
++            return False
++
++    def start(self):
++        powered = time.monotonic()
++        self.machine.start(allow_reboot=True)
++        self.on, asked = True, powered
++        if self.system["passphrase"]:
++            wait_console(self.machine, "Starting password query on /dev/ttyS0", 240)
++            asked = time.monotonic()
++            self.machine.send_console(f"{self.system['passphrase']}\n")
++        while not self.answers():
++            time.sleep(0.1)
++            if time.monotonic() - asked > 240:
++                raise AssertionError(f"{self.name} does not start")
++        answered = time.monotonic()
++        refused = 0
++        while self.ssh("true", 20)[0]:
++            refused += 1
++            time.sleep(0.2)
++            if time.monotonic() - answered > 120:
++                raise AssertionError(f"{self.name} answers, and lets nobody in")
++        entered = time.monotonic()
++        self.ssh("systemctl is-system-running --wait", 120)
++        self.root(f"mkdir --parents $(dirname {self.system['data']})")
++        clock = self.says("cat /sys/devices/system/clocksource/clocksource0/current_clocksource").strip()
++        stamps = self.says(
++            "systemctl show --property=InitRDTimestampMonotonic,UserspaceTimestampMonotonic,FinishTimestampMonotonic;"
++            " systemctl show --property=Id,InactiveExitTimestampMonotonic,ActiveEnterTimestampMonotonic"
++            " sshd.service network-online.target local-fs.target systemd-cryptsetup@system.service"
++        )
++        keys = self.root("cryptsetup luksDump /dev/sda2 2>/dev/null | grep -E 'Time cost|Memory|Threads|sector:|cipher:' || true")
++        if self.system["passphrase"] and "Memory" not in keys:
++            raise AssertionError(f"{self.name}: LUKS does not say its key work: {keys}")
++        return {
++            "to the passphrase": asked - powered - self.system["menu"], "to SSH": answered - asked,
++            "to a command": entered - asked, "whole": entered - powered - self.system["menu"],
++            "refused at first": refused, "clock": clock, "stamps": stamps, "keys": keys, "versions": self.says("uname -r; nix --version; ssh -V 2>&1"),
++        }
++
++    def clocks(self):
++        began = time.monotonic()
++        said = float(self.says("cat /proc/uptime").split()[0])
++        return (began + time.monotonic()) / 2, said
++
++    def stop(self):
++        if self.on:
++            self.machine.crash()
++        self.on = False
++        if self.late:
++            self.late.terminate()
++        for path in self.made:
++            path.unlink(missing_ok=True)
++        subprocess.run(["sync"], check=False)
++
++
++class Relay:
++    """Carry each byte between two ports of this host, late and no faster than a rate."""
++
++    def __init__(self, target, delay, rate=0):
++        self.target, self.delay, self.rate = target, delay, rate
++        self.loop, ready = asyncio.new_event_loop(), threading.Event()
++
++        async def serve():
++            server = await asyncio.start_server(self.carry, "127.0.0.1", 0)
++            self.port = server.sockets[0].getsockname()[1]
++            ready.set()
++
++        self.free = 0.0
++        self.loop.create_task(serve())
++        threading.Thread(target=self.loop.run_forever, daemon=True).start()
++        ready.wait(10)
++
++    async def carry(self, reader, writer):
++        other = await asyncio.open_connection("127.0.0.1", self.target)
++        await asyncio.gather(self.one_way(reader, other[1]), self.one_way(other[0], writer))
++
++    async def one_way(self, reader, writer):
++        queue = asyncio.Queue(maxsize=256)
++
++        async def late():
++            while (item := await queue.get()) is not None:
++                due, data = item
++                await asyncio.sleep(max(0, due - self.loop.time()))
++                writer.write(data)
++                await writer.drain()
++            writer.close()
++
++        task = self.loop.create_task(late())
++        try:
++            while data := await reader.read(65536):
++                sent = self.loop.time()
++                if self.rate:
++                    self.free = max(self.free, sent) + len(data) / self.rate
++                    sent = self.free
++                await queue.put((sent + self.delay, data))
++        except ConnectionError:
++            pass
++        await queue.put(None)
++        await task
++
++    def end(self):
++        self.loop.call_soon_threadsafe(self.loop.stop)
++
++
++def quoted(text):
++    return "'" + text.replace("'", "'\\''") + "'"
++
++
++CUT = r"(?:\[ *\d+\.\d{6}\] .*\n)*"
++
++
++def wait_console(machine, text, limit):
++    """Hear a sentence that the kernel may cut, as journald stamps its lines in the same way."""
++    wanted, said, end = re.compile(CUT.join(map(re.escape, text))), "", time.monotonic() + limit
++    while not wanted.search(said):
++        if time.monotonic() > end:
++            raise AssertionError(f"the console never said {text}: {said[-1500:]}")
++        try:
++            said = f"{said}{machine.last_lines.get(timeout=1)}\n"[-20000:]
++        except Empty:
++            pass
++
++
++REST = (
++    "cat /proc/uptime /proc/schedstat /proc/meminfo; grep '^ *count:' /proc/zoneinfo;"
++    " grep -E '^(intr|ctxt|processes) ' /proc/stat | cut -d' ' -f1,2;"
++    " echo disk $(cat /sys/block/sda/stat); echo programs $(ls -d /proc/[0-9]* | wc -l); echo END"
++)
++
++
++def reading(said):
++    uptime, *lines = said.splitlines()
++    fields = [line.split() for line in lines]
++    kib = {f[0][:-1]: int(f[1]) for f in fields if f[0].endswith(":") and f[0] != "count:"}
++    spare = 4 * sum(int(f[1]) for f in fields if f[0] == "count:")
++    one = {f[0]: f[1:] for f in fields if f[0] in {"intr", "ctxt", "processes", "disk", "programs"}}
++    return {
++        "uptime": float(uptime.split()[0]),
++        "worked": sum(int(f[7]) for f in fields if f[0].startswith("cpu")) / 1e9,
++        "memory": (kib["MemTotal"] - kib["MemAvailable"] - spare) / 1024,
++        "total": kib["MemTotal"] / 1024,
++        "intr": int(one["intr"][0]), "ctxt": int(one["ctxt"][0]),
++        "forks": int(one["processes"][0]), "programs": int(one["programs"][0]),
++        "written": int(one["disk"][6]) * 512, "read": int(one["disk"][2]) * 512,
++        "kib": kib,
++    }
++
++
++def watched(server):
++    server.root(
++        f"systemd-run --quiet --unit=watch --property=StandardOutput=file:/run/watch"
++        f" --property=OOMScoreAdjust=-1000 {server.paths['load']}"
++    )
++
++
++def useful(server):
++    server.root(
++        f"systemd-run --quiet --unit=useful --property=StandardOutput=truncate:/run/useful"
++        f" {server.paths['load']} 2 {server.profile['job']} {server.system['data']}"
++    )
++    time.sleep(15)
++
++
++def at(rows, moment):
++    """Read every counter at one moment, between the two rows around it."""
++    for before, after in zip(rows, rows[1:]):
++        if before[0] <= moment <= after[0]:
++            part = (moment - before[0]) / (after[0] - before[0])
++            return [a + part * (b - a) for a, b in zip(before, after)]
++    raise AssertionError(f"no row around {moment}: {rows[0][0]} to {rows[-1][0]}")
++
++
++def rates(server, begin, end):
++    """What the job did between two moments, or nothing when it did not live through them."""
++    time.sleep(2)
++    rows = [
++        [float(word) for word in line.split()]
++        for line in server.says("cat /run/useful").splitlines()
++        if len(line.split()) == 29
++    ]
++    alive = server.ssh("systemctl is-active useful.service", 60)[1].strip() == "active"
++    if not alive:
++        return {"job killed": 1.0}
++    first, last = at(rows, begin), at(rows, end)
++    waits = [b - a for a, b in zip(first[2:28], last[2:28])]
++    unended = min(max(row[28] for row in rows if begin <= row[0] <= end + 1), end - begin)
++    if unended > 0.02:
++        waits[min(int(math.log2(unended * 1e6)), len(waits) - 1)] += 1
++    within = [row for row in rows if begin <= row[0] <= end]
++    return {
++        "job killed": 0.0,
++        "work": (last[1] - first[1]) / (end - begin),
++        "writes": sum(waits) / (end - begin),
++        "write p50": tail(waits, 0.5), "write p99": tail(waits, 0.99),
++        "writes over 131 ms": sum(waits[17:]),
++        "useful silent": max((b[0] - a[0] for a, b in zip(within, within[1:])), default=0.0),
++    }
++
++
++def tail(waits, part):
++    seen, goal = 0, part * sum(waits)
++    for bucket, count in enumerate(waits):
++        seen += count
++        if count and seen >= goal:
++            return 2 ** (bucket + 1) / 1000
++    return 0.0
++
++
++def pressure(server, begin, end):
++    rows = []
++    for line in server.ssh("cat /run/watch", 60)[1].splitlines():
++        at, *parts = [part.split() for part in line.split(" | ")]
++        if not begin <= float(at[0]) <= end:
++            continue
++        row = {"at": float(at[0])}
++        kinds = iter(["cpu", "memory", "io"])
++        kind = ""
++        for part in parts:
++            if part[0] in {"some", "full"}:
++                kind = next(kinds) if part[0] == "some" else kind
++                row[f"{kind}-{part[0]}"] = int(part[-1].split("=")[1]) / 1e6
++            elif part[0] == "cpu":
++                row |= {"idle": int(part[4]), "iowait": int(part[5]), "steal": int(part[8]), "all": sum(map(int, part[1:9]))}
++            elif part[0][0].isdigit():
++                row |= {"wrote": int(part[6]) * 512, "busy": int(part[9])}
++            else:
++                row[part[0].rstrip(":")] = int(part[1])
++        rows.append(row)
++    first, last = rows[0], rows[-1]
++    span = last["at"] - first["at"]
++    return {
++        "span": span,
++        "least available": min(row["MemAvailable"] for row in rows) / 1024,
++        "most swap": max(row["SwapTotal"] - row["SwapFree"] for row in rows) / 1024,
++        "killed": last["oom_kill"] - first["oom_kill"],
++        **{
++            f"{kind} {how}": 100 * (last.get(f"{kind}-{how}", 0) - first.get(f"{kind}-{how}", 0)) / span
++            for kind in ("cpu", "memory", "io") for how in ("some", "full")
++        },
++        "steal": 100 * (last["steal"] - first["steal"]) / max(last["all"] - first["all"], 1),
++        "idle": 100 * (last["idle"] - first["idle"]) / max(last["all"] - first["all"], 1),
++        "disk busy": 100 * (last["busy"] - first["busy"]) / 1000 / span,
++        "wrote": (last["wrote"] - first["wrote"]) / MIB,
++        "widest gap": max(b["at"] - a["at"] for a, b in zip(rows, rows[1:])),
++    }
++
++
++CHARGED = (
++    "cat /sys/fs/cgroup$(systemctl show --property=ControlGroup --value nix-daemon.service)/cpu.stat"
++    " 2>/dev/null | head -n 1"
++)
++
++
++def charged(server):
++    said = server.ssh(CHARGED)[1].split()
++    return int(said[1]) / 1e6 if len(said) == 2 else 0.0
++
++
++EVERY, GIVES_UP = 2, 20
++
++
++class Probe:
++    """Enter every two seconds by the clock, whatever the logins before do."""
++
++    def __init__(self, server):
++        self.server, self.each = server, []
++        self.going, self.threads = threading.Event(), []
++        self.thread = threading.Thread(target=self.run)
++        self.thread.start()
++
++    def enter(self, due):
++        code, _ = self.server.ssh("true", GIVES_UP)
++        self.each.append((code, time.monotonic() - due))
++
++    def run(self):
++        due = time.monotonic()
++        while True:
++            self.threads.append(threading.Thread(target=self.enter, args=(due,)))
++            self.threads[-1].start()
++            due += EVERY
++            if self.going.wait(max(0, due - time.monotonic())):
++                return
++
++    def end(self):
++        self.going.set()
++        self.thread.join()
++        for thread in self.threads:
++            thread.join()
++        waited = [took if code == 0 else float(GIVES_UP) for code, took in self.each if code in {0, 124}]
++        return {
++            "logins": len(self.each), "refused": sum(code not in {0, 124} for code, _ in self.each),
++            "gave up": sum(code == 124 for code, _ in self.each),
++            "slow": 100 * sum(code != 0 or took > 1 for code, took in self.each) / len(self.each),
++            "login": statistics.median(waited or [float(GIVES_UP)]), "worst login": max(waited or [float(GIVES_UP)]),
++            "each login": self.each,
++        }
++
++
++KILLS = (
++    "awk '/^oom_kill /{print $2}' /sys/fs/cgroup$(systemctl show --property=ControlGroup --value nix-daemon.service)/memory.events"
++    " 2>/dev/null || echo 0"
++)
++
++
++def during(server, command, label, probed=True):
++    """Time one work of root, both clocks read in the same login; a fault when it fails, unless the kernel killed it."""
++    killed = int(server.says(KILLS))
++    probe, cpu = Probe(server) if probed else None, charged(server)
++    clock = "cut --delimiter=' ' --fields=1 /proc/uptime"
++    wrapped = quoted(f"export NIX_REMOTE=daemon; {clock}; ( {command} ); ended=$?; {clock}; exit $ended")
++    code, said = server.ssh(f"echo disko | sudo --stdin --prompt= sh -c {wrapped}", 600)
++    if code == 124:
++        server.root("systemctl kill --kill-whom=all --signal=KILL nix-daemon.service; systemctl restart nix-daemon.service")
++    logins = probe.end() if probe else {}
++    clocks = [float(line) for line in said.splitlines() if re.fullmatch(r"\d+\.\d+", line)]
++    dead = int(server.says(KILLS)) - killed
++    if code and dead:
++        return {"work killed": 1.0, "killed": dead, **logins}
++    if code or len(clocks) != 2:
++        FAULTS.append(f"{server.name}: {label} ended {code}: {said[-1500:]}")
++        return None
++    begin, end = clocks
++    spent = charged(server) - cpu
++    if spent <= 0:
++        FAULTS.append(f"{server.name}: {label}: no processor charged to Nix")
++    return {
++        "work killed": 0.0, "begin": begin, "end": end, "took": end - begin, "cpu": spent,
++        **logins, **pressure(server, begin, end),
++    }
++
++
++FAULTS = []
++
++
++def window(server, seconds):
++    said = server.says(f"cat /proc/uptime; sleep {seconds}; cat /proc/uptime", seconds + 60).splitlines()
++    return float(said[0].split()[0]), float(said[1].split()[0])
++
++
++def downloads(server):
++    return (
++        f"nix-store --realise --option substituters '{server.cache}?trusted=1'"
++        " $(cat /run/others) >/run/realised 2>&1 || { cut --characters=-400 /run/realised | head -n 12; exit 1; };"
++        " nix-store --check-validity $(cat /run/others) || exit 1; sync"
++    )
++
++
++def forget(server):
++    server.root(
++        "nix-store --delete $(cat /run/others) >/run/deleted 2>&1 || { tail /run/deleted; exit 1; };"
++        " for path in $(head -n 3 /run/others); do test ! -e $path || exit 1; done;"
++        " sync; echo 3 >/proc/sys/vm/drop_caches"
++    )
++
++
++def compiles(paths, salt):
++    return (
++        "echo 3 >/proc/sys/vm/drop_caches;"
++        f" nix-build --no-out-link --option substitute false --argstr salt {salt} {paths['recipe']}"
++        " >/run/built 2>&1 || { tail /run/built; exit 1; }"
++    )
++
++
++def logins(server, count, every=0.0):
++    times = []
++    for _ in range(count):
++        time.sleep(every)
++        began = time.monotonic()
++        server.says("true")
++        times.append(time.monotonic() - began)
++    return times
++
++
++def under_work(server, paths, found):
++    if "disk" not in server.profile:
++        server.root(f"NIX_REMOTE=daemon nix-store --realise --option substituters '{server.cache}?trusted=1' {paths['go']}")
++    found["login"] = logins(server, LOGINS)
++    if "rest" in server.profile:
++        found["cold login"] = logins(server, COLD, 15)
++    if "iops" in server.profile or "late" in server.profile:
++        found["limits"] = files(server, paths, {"as it is": None}, 1)
++        held(server, found["limits"]["as it is"])
++    if "far" in server.profile:
++        for trip in (0.0, 0.05, 0.2):
++            relay = Relay(server.port, trip / 2)
++            far = found.setdefault("far", {})[str(trip)] = []
++            for _ in range(LOGINS // 2):
++                began = time.monotonic()
++                if server.ssh("true", 60, relay.port)[0]:
++                    raise AssertionError(f"{server.name}: a login {trip} s away fails")
++                far.append(time.monotonic() - began)
++            relay.end()
++    watched(server)
++    server.root("systemctl start nix-daemon.service")
++    if "tune" in server.profile:
++        useful(server)
++        found["useful alone"] = [rates(server, *window(server, ALONE))]
++        weighed(server, paths, found.setdefault("weighed", {}))
++        server.root("systemctl stop useful")
++    if "disk" in server.profile:
++        found["files"] = files(server, paths, {
++            "as it is": "", "as it is, again": "", "no queues": "--perf-no_read_workqueue --perf-no_write_workqueue",
++        }, DISK_TURNS)
++    if "tune" in server.profile or "disk" in server.profile:
++        return
++    send = " ".join(Path(paths["cache"], "paths").read_text().split())
++    for start in range(0, len(send), 60000):
++        server.root(f"printf %s {quoted(send[start:start + 60000])} >>/run/others")
++    server.root(f"nix --extra-experimental-features nix-command store info --store {server.cache}")
++    repeats = 1 if QUICK else server.profile.get("repeats", 1)
++
++    def once(what, how, turn, probed=True):
++        if how == "busy" and server.ssh("systemctl is-active useful.service")[1].strip() != "active":
++            found["job found dead"] = found.get("job found dead", 0) + 1
++            server.root("systemctl reset-failed useful.service || true")
++            useful(server)
++        command = downloads(server) if what == "download" else compiles(paths, f"{how}-{turn}-{probed}")
++        more = during(server, command, f"{what} {how}", probed)
++        if not more:
++            return
++        if how == "busy" and not more["work killed"]:
++            did = rates(server, more["begin"], more["end"])
++            if did["job killed"]:
++                more = {"work killed": 0.0, "killed": more["killed"]}
++                server.root("systemctl reset-failed useful.service || true")
++                useful(server)
++            more |= did
++        found.setdefault(f"{what} {how}" if probed else f"{what} {how}, nobody enters", []).append(more)
++        if server.profile.get("pinned") and how == "alone" and what == "compile" and more.get("steal", 100) < 15:
++            FAULTS.append(f"{server.name}: the host took {more['steal']:.0f}% of the processors, and it has one for two")
++
++    for turn in range(repeats):
++        once("download", "alone", turn)
++        once("compile", "alone", turn)
++        forget(server)
++    useful(server)
++    for turn in range(repeats):
++        begin, end = window(server, ALONE)
++        found.setdefault("useful alone", []).append(rates(server, begin, end) | pressure(server, begin, end))
++        once("download", "busy", turn)
++        once("compile", "busy", turn)
++        once("compile", "busy", turn, probed=False)
++        forget(server)
++    found["useful after"] = [rates(server, *window(server, 10))]
++    server.ssh("echo disko | sudo --stdin --prompt= systemctl stop useful")
++    found["oom"] = server.root("dmesg | grep -i 'oom-kill\\|Killed process' || true")
++
++
++def held(server, found):
++    profile = server.profile
++    small, large = found["small reads, 32 at a time"][0], found["large reads"][0]
++    alone = found["small reads, one at a time"][0]
++    if "iops" in profile and not 0.85 < small["iops"] / profile["iops"] < 1.1:
++        FAULTS.append(f"{server.name}: {small['iops']:.0f} operations a second, and the limit is {profile['iops']}")
++    if "bps" in profile and not 0.85 < large["mib"] * MIB / profile["bps"] < 1.1:
++        FAULTS.append(f"{server.name}: {large['mib']:.0f} MiB a second, and the limit is {profile['bps'] / MIB:.0f}")
++    if "late" in profile and alone["p50"] < 900 * profile["late"]:
++        FAULTS.append(f"{server.name}: a read takes {alone['p50']:.0f} us, and the disk is {profile['late']} ms away")
++
++
++JOBS = {
++    "small reads, one at a time": "--rw=randread --bs=4k --iodepth=1",
++    "small reads, 32 at a time": "--rw=randread --bs=4k --iodepth=32",
++    "small writes, 32 at a time": "--rw=randwrite --bs=4k --iodepth=32",
++    "large reads": "--rw=read --bs=1M --iodepth=8",
++    "large writes": "--rw=write --bs=1M --iodepth=8 --end_fsync=1",
++    "synced small writes": "--rw=randwrite --bs=4k --iodepth=1 --fdatasync=1",
++}
++
++
++def files(server, paths, modes, turns):
++    place = server.system["data"] + ".fio"
++    found = {mode: {job: [] for job in JOBS} for mode in modes}
++    fio = (
++        f"{paths['fio']} --name=b --filename={place} --size=512M --ioengine=io_uring --direct=1"
++        " --output-format=json --randrepeat=0 --refill_buffers"
++    )
++    server.root(f"{fio} --rw=write --bs=1M --end_fsync=1 >/dev/null; sync")
++    for _ in range(turns):
++        names = list(modes)
++        random.shuffle(names)
++        for mode in names:
++            if modes[mode] is not None:
++                table = server.root(
++                    f"printf %s {server.system['passphrase']} | cryptsetup refresh {modes[mode]} --key-file - system;"
++                    " dmsetup table system"
++                )
++                if ("no_read_workqueue" in table) != bool(modes[mode]):
++                    raise AssertionError(f"the queues are not as asked: {mode}: {table}")
++            for job, words in JOBS.items():
++                said = server.root(
++                    "echo 3 >/proc/sys/vm/drop_caches; head -n 1 /proc/stat;"
++                    f" {fio} {words} --runtime={DISK_SECONDS} --time_based | sed -n '/^{{/,$p'; head -n 1 /proc/stat"
++                )
++                first, rest = said.split("\n", 1)
++                text, last = rest.rstrip().rsplit("\n", 1)
++                a, b = ([int(w) for w in line.split()[1:]] for line in (first, last))
++                spent = sum(b[i] - a[i] for i in (0, 1, 2, 5, 6)) / 100
++                made = jsonlib.loads(text)["jobs"][0]
++                half = made["read"] if "read" in words else made["write"]
++                waits = made["sync"]["lat_ns"] if "fdatasync" in words else half["clat_ns"]
++                found[mode][job].append({
++                    "iops": half["iops"], "mib": half["bw_bytes"] / MIB,
++                    "cpu": spent / max(half["io_bytes"] / 2**30, 1e-9),
++                    "p50": waits["percentile"]["50.000000"] / 1000,
++                    "p99": waits["percentile"]["99.000000"] / 1000,
++                })
++    server.root(f"rm {place}; sync")
++    return found
++
++
++WEIGHTS = {
++    "as it is": None,
++    "as it is, again": None,
++    "its slice, weight 20": "20",
++}
++
++
++def weigh_daemon(server, weight):
++    drop = "/run/systemd/system/nix-daemon.service.d"
++    if weight:
++        made = (
++            f"mkdir --parents {drop}; printf '[Service]\\nSlice=nixdaemon.slice\\n' >{drop}/slice.conf;"
++            f" printf '[Slice]\\nCPUWeight={weight}\\n' >/run/systemd/system/nixdaemon.slice"
++        )
++    else:
++        made = f"rm --force {drop}/slice.conf /run/systemd/system/nixdaemon.slice"
++    server.root(
++        f"{made}; systemctl kill --kill-whom=all --signal=KILL nix-daemon.service; systemctl daemon-reload;"
++        " systemctl stop nix-daemon.service;"
++        " systemctl stop nixdaemon.slice 2>/dev/null; systemctl start nix-daemon.service"
++    )
++
++
++def weighed(server, paths, found):
++    for turn in range(WEIGHT_TURNS):
++        names = list(WEIGHTS)
++        random.shuffle(names)
++        for name in names:
++            weigh_daemon(server, WEIGHTS[name])
++            more = during(server, compiles(paths, f"{turn}-{names.index(name)}"), name)
++            if not more:
++                continue
++            held = server.root(
++                "systemctl show --property=ControlGroup,CPUWeight nix-daemon.service;"
++                " cat /sys/fs/cgroup/nixdaemon.slice/cpu.weight 2>/dev/null || true"
++            )
++            if "begin" in more:
++                more |= rates(server, more["begin"], more["end"])
++            found.setdefault(name, []).append(more | {"held": held})
++            time.sleep(3)
++    weigh_daemon(server, None)
++
++
++def entries(path):
++    return 1 + sum(len(folders) + len(files) for _, folders, files in os.walk(path))
++
++
++def install(systems, disks):
++    for name, system in systems.items():
++        if name != system["of"]:
++            continue
++        most = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
++        count = sum(entries(path) for path in Path(system["paths"]).read_text().split())
++        print(f"{name}: {count} files to install, {most} may be open", flush=True)
++        if most != resource.RLIM_INFINITY and count > 0.85 * most:
++            raise AssertionError(f"{name} holds {count} files, and virtiofsd keeps each open: {most} is the most here")
++
++    def one(name, system):
++        folder = disks / name
++        folder.mkdir(parents=True, exist_ok=True)
++        if (folder / "done").exists():
++            return
++        began = time.monotonic()
++        log = (folder / "log").open("w")
++        code = subprocess.run(
++            system["install"], shell=True, check=False, stdout=log, stderr=log, cwd=folder,
++            env=os.environ | {"XDG_CACHE_HOME": str(folder), "TMPDIR": str(disks)},
++        ).returncode
++        if code:
++            raise AssertionError(f"{name}: {(folder / 'log').read_text()[-3000:]}")
++        (folder / "done").write_text("")
++        print(f"installed {name} in {time.monotonic() - began:.0f} s", flush=True)
++
++    for name, system in systems.items():
++        if system["of"] == name:
++            one(name, system)
++
++
++SWITCHES = "grep -H -E '^(Name|voluntary_ctxt|nonvoluntary_ctxt)' /proc/[0-9]*/task/[0-9]*/status 2>/dev/null"
++
++
++def at_rest(servers):
++    took = SETTLES + (WINDOWS + 1) * WINDOW
++    script = (
++        f"sleep {SETTLES}; {SWITCHES} >/run/switches-0;"
++        f" for window in $(seq 0 {WINDOWS}); do {{ {REST}; }} >>/run/rest; sleep {WINDOW}; done; {SWITCHES} >/run/switches-1"
++    )
++    for server in servers.values():
++        server.root(f"systemd-run --quiet --unit=rest --property=Environment=PATH=$PATH sh -c {quoted(script)}")
++    time.sleep(took + 20)
++    found = {}
++    for name, server in servers.items():
++        each = server.says("cat /run/rest").split("END\n")[:-1]
++        if len(each) != WINDOWS + 1:
++            raise AssertionError(f"{name} rested {len(each)} times, not {WINDOWS + 1}")
++        found[name] = [reading(said) for said in each]
++    return found
++
++
++def switched(server):
++    """Who gave way most often while the machine rested, by thread, in all its windows."""
++    counts = []
++    for moment in (0, 1):
++        names, sums = {}, {}
++        for line in server.says(f"cat /run/switches-{moment}").splitlines():
++            place, _, rest = line.partition("/status:")
++            key, _, value = rest.partition(":")
++            if key == "Name":
++                names[place] = value.strip()
++            else:
++                sums[place] = sums.get(place, 0) + int(value)
++        counts.append({(place, names.get(place, "")): total for place, total in sums.items()})
++    before, after = counts
++    found = {}
++    for thread, total in after.items():
++        found[thread[1]] = found.get(thread[1], 0) + total - before.get(thread, 0)
++    return sorted(found.items(), key=lambda item: -item[1])[:25]
++
++
++def between(readings, field):
++    return [
++        (b[field] - a[field]) / (b["uptime"] - a["uptime"])
++        for a, b in zip(readings, readings[1:])
++    ]
++
++
++def starts(rows, order, profile, server_of):
++    for turn in range(profile["starts"]):
++        random.shuffle(order)
++        for index, name in enumerate(order):
++            server = server_of(name, 10 * turn + index)
++            try:
++                rows.setdefault(name, {}).setdefault("starts", []).append(server.start())
++            except Exception as fault:
++                traceback.print_exc()
++                FAULTS.append(f"start {turn} of {name}: {str(fault)[-900:]}")
++            server.stop()
++            print("RAW " + jsonlib.dumps({f"start {turn}": {name: rows.get(name)}}), flush=True)
++
++
++UNITS = (
++    "systemd-cgls --no-pager --all 2>/dev/null | head -n 80; ps -eo rss,pss,comm --sort=-rss 2>/dev/null | head -n 30;"
++    " cat /sys/block/zram0/mm_stat 2>/dev/null; grep -H . /sys/fs/cgroup/*/memory.current"
++    " /sys/fs/cgroup/system.slice/*/memory.current 2>/dev/null | sort -t: -k2 -rn | head -n 30;"
++    " cat /sys/block/sda/queue/scheduler; free -m; cat /proc/meminfo; slabtop --once --sort=c 2>/dev/null | head -n 20;"
++    " chronyc -n tracking 2>/dev/null; true"
++)
++
++
++def main(driver, create_machine, paths, part):
++    began = time.monotonic()
++    made = "BENCH_DISKS" not in os.environ
++    if made:
++        os.environ["BENCH_DISKS"] = tempfile.mkdtemp(prefix="bench-cloud-", dir="/var/tmp")
++    disks = Path(os.environ["BENCH_DISKS"])
++    os.environ["TMPDIR"] = str(disks)
++    kind = subprocess.run(
++        [paths["findmnt"], "--noheadings", "--output", "FSTYPE", "--target", str(disks)], check=True, capture_output=True, text=True,
++    ).stdout.strip()
++    print(f"the disks are on {kind}, in {disks}", flush=True)
++    if kind in {"tmpfs", "ramfs"}:
++        raise AssertionError(f"{disks} is on {kind}: a disk in memory measures nothing")
++    systems = {name: paths["systems"][name] for name in SYSTEMS[part] if not ONLY or name in ONLY}
++    profiles = {title: profile for title, profile in PARTS[part].items() if not QUICK or title in QUICK.split(";")}
++    web = 18080 + os.getpid() % 1000
++    port = 20000 + os.getpid() % 9000
++    raw = {"order": {}, "sizes": {
++        system["title"]: int(Path(system["size"]).read_text()) / MIB
++        for name, system in systems.items() if name == system["of"]
++    }}
++    served = subprocess.Popen(
++        [paths["python"], "-m", "http.server", "--bind", "127.0.0.1", "--directory", paths["cache"], str(web)],
++        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++    )
++    try:
++        install(systems, disks)
++        for number, (title, profile) in enumerate(profiles.items()):
++            order = list(systems)
++            random.shuffle(order)
++            rows = raw[title] = {name: {} for name in systems}
++            raw["order"][title] = order
++            relay = Relay(web, 0.01, profile["rate"]) if "rate" in profile else None
++
++            def server_of(name, index, profile=profile, number=number, relay=relay):
++                return Server(
++                    paths, create_machine, name, systems[name], port + 100 * number + index, relay.port if relay else web, profile,
++                )
++
++            if "starts" in profile:
++                starts(rows, order, profile, server_of)
++            else:
++                if "rest" in profile:
++                    guarded(title, "all", lambda: rest_together(rows, order, server_of))
++                for index, name in enumerate(order):
++                    if time.monotonic() - began > ENOUGH:
++                        FAULTS.append(f"{title}: {name}: not measured, past {ENOUGH // 60} minutes")
++                        continue
++                    server = server_of(name, 50 + index)
++                    guarded(title, name, lambda server=server, row=rows[name]: one_works(server, paths, row))
++                    server.stop()
++                    print("RAW " + jsonlib.dumps({title: {name: rows[name]}}), flush=True)
++                    keep(driver, paths, raw, part, systems, profiles)
++            clocks = {start["clock"] for row in rows.values() for start in [row.get("start"), *row.get("starts", [])] if start}
++            if len(clocks) != 1:
++                FAULTS.append(f"{title}: the machines read different clocks: {clocks}")
++            for name in systems:
++                if not ({"start", "starts"} & set(rows[name])):
++                    FAULTS.append(f"{title}: {name} left no row")
++            if relay:
++                relay.end()
++    finally:
++        served.terminate()
++        if made:
++            shutil.rmtree(disks, ignore_errors=True)
++    print("ORDER " + jsonlib.dumps(raw["order"]), flush=True)
++    results = measured(raw, systems, profiles)
++    print(page_of(results), flush=True)
++    history.record(driver.out_dir, part, page_of(results), run_of(paths, results))
++    if FAULTS:
++        raise AssertionError("\n".join(FAULTS))
++
++
++def guarded(title, name, step):
++    try:
++        step()
++    except Exception as fault:
++        traceback.print_exc()
++        FAULTS.append(f"{title}: {name}: {str(fault)[-900:]}")
++
++
++def rest_together(rows, order, server_of):
++    servers = {name: server_of(name, index) for index, name in enumerate(order)}
++    try:
++        for name, server in servers.items():
++            rows[name]["start at rest"] = server.start()
++        for name, found in at_rest(servers).items():
++            rows[name]["rest"] = found
++            rows[name]["units"] = servers[name].root(UNITS)
++            rows[name]["switches"] = switched(servers[name])
++    finally:
++        for server in servers.values():
++            server.stop()
++
++
++def one_works(server, paths, row):
++    try:
++        row["start"] = server.start()
++        before = server.clocks()
++        under_work(server, paths, row)
++        after = server.clocks()
++        row["drift"] = (after[1] - before[1]) / (after[0] - before[0]) - 1
++        if abs(row["drift"]) > 0.01:
++            FAULTS.append(f"{server.name}: its clock runs {100 * row['drift']:+.1f}% against the host's")
++        row["units at work"] = server.root(UNITS)
++        row["journal"] = server.root("journalctl --boot --priority=warning --no-pager | tail -n 40")
++    except Exception:
++        print(server.machine.get_console_log()[-2500:], flush=True)
++        raise
++
++
++def run_of(paths, results):
++    return Run(versions=paths["versions"], settings={"At rest": paths["settings"]}, results=results)
++
++
++def keep(driver, paths, raw, part, systems, profiles):
++    results = measured(raw, systems, {title: profiles[title] for title in profiles if title in raw})
++    (Path(driver.out_dir) / f"{part}.run.json").write_text(history.written(run_of(paths, results)), encoding="utf-8")
++
++
++def measured(raw, systems, profiles):
++    titles = {name: system["title"] for name, system in systems.items()}
++    results = {}
++    for title in profiles:
++        rows, table = raw[title], {}
++
++        def add(label, unit, better, read, **more):
++            samples = {}
++            for name in systems:
++                try:
++                    values = [float(value) for value in read(rows[name])]
++                except (KeyError, IndexError, ZeroDivisionError, statistics.StatisticsError):
++                    continue
++                if values:
++                    samples[titles[name]] = values
++            if samples:
++                table[label] = Measure(unit=unit, better=better, samples=samples, **more)
++
++        add("Rest: processor, of one core", "%", "less", lambda r: [100 * v for v in between(r["rest"], "worked")], least=0.2)
++        add("Rest: memory in use", "MiB", "less", lambda r: [v["memory"] for v in r["rest"]], fixed=True)
++        add("Rest: switches of task", "/s", "less", lambda r: between(r["rest"], "ctxt"), least=10)
++        for label, field in (
++            ("power to the passphrase, without the menu", "to the passphrase"), ("the passphrase to an SSH that answers", "to SSH"),
++            ("the passphrase to the end of a command", "to a command"), ("power to the end of a command, without the menu", "whole"),
++        ):
++            add(f"Start: {label}", "s", "less", lambda r, f=field: [
++                one[f] for one in r.get("starts") or [r["start"]] if f == "whole" or one["keys"].strip()
++            ])
++        add("A login", "ms", "less", lambda r: [1000 * v for v in r["login"]])
++        add("A cold login", "ms", "less", lambda r: [1000 * v for v in r["cold login"]])
++        for trip in ("0.0", "0.05", "0.2"):
++            add(f"A login, {1000 * float(trip):.0f} ms away", "ms", "less", lambda r, t=trip: [1000 * v for v in r["far"][t]])
++        for what in ("download", "compile"):
++            for how in ("alone", "busy"):
++                key = f"{what} {how}"
++                for label, field, unit, better, rule in (
++                    ("time", "took", "s", "less", {}), ("processor of Nix", "cpu", "s", "less", {}),
++                    ("memory left at the least", "least available", "MiB", "more", SPEED), ("most swap", "most swap", "MiB", "less", SPEED),
++                    ("memory short, some", "memory some", "%", "less", SPEED), ("memory short, all", "memory full", "%", "less", SPEED),
++                    ("disk awaited, some", "io some", "%", "less", SPEED),
++                    ("processor taken by the host", "steal", "%", "less", SPEED), ("processor idle", "idle", "%", "more", SPEED),
++                    ("a login", "login", "s", "less", {}), ("worst login", "worst login", "s", "less", SPEED),
++                    ("logins over 1 s or refused", "slow", "%", "less", SPEED), ("logins refused", "refused", "", "less", SPEED),
++                    ("the work is killed", "work killed", "", "less", {"fixed": True}), ("the job is killed", "job killed", "", "less", {"fixed": True}),
++                ):
++                    add(f"{key}: {label}", unit, better, lambda r, k=key, f=field: [one[f] for one in r[k] if f in one], **rule)
++            add(f"{what}: work of the job left", "%", "more", lambda r, k=f"{what} busy": [100 * one["work"] / statistics.median(a["work"] for a in r["useful alone"] if "work" in a) for one in r[k] if "work" in one], **SPEED)
++            for label, field in (("half of its synced writes within", "write p50"), ("99 in 100 within", "write p99")):
++                add(f"{what}: {label}", "ms", "less", lambda r, k=f"{what} busy", f=field: [one[f] for one in r[k] if f in one], **SPEED)
++        add("compile, nobody enters: work of the job left", "%", "more", lambda r: [
++            100 * one["work"] / statistics.median(a["work"] for a in r["useful alone"] if "work" in a)
++            for one in r["compile busy, nobody enters"] if "work" in one
++        ], **SPEED)
++        add("compile busy, nobody enters: time", "s", "less", lambda r: [one["took"] for one in r["compile busy, nobody enters"] if "took" in one])
++        add("The job alone: work", "/s", "more", lambda r: [one["work"] for one in r["useful alone"] if "work" in one])
++        for label, field in (("half of its synced writes within", "write p50"), ("99 in 100 within", "write p99")):
++            add(f"The job alone: {label}", "ms", "less", lambda r, f=field: [one[f] for one in r["useful alone"] if f in one], **SPEED)
++        for name in systems:
++            row = rows.get(name, {})
++            for kind in ("limits", "files"):
++                for job in JOBS if row.get(kind) else ():
++                    for field, unit, better in (("iops", "/s", "more"), ("mib", "MiB/s", "more"), ("cpu", "s/GiB", "less"), ("p50", "us", "less"), ("p99", "us", "less")):
++                        samples = {
++                            (titles[name] if kind == "limits" else mode): [one[field] for one in jobs[job]]
++                            for mode, jobs in row[kind].items()
++                        }
++                        label = f"{job}: {field}"
++                        if kind == "limits" and label in table:
++                            table[label].samples.update(samples)
++                        else:
++                            table[label] = Measure(unit=unit, better=better, samples=samples)
++            for field, unit, better in (
++                ("took", "s", "less"), ("work", "/s", "more"), ("write p50", "ms", "less"), ("write p99", "ms", "less"),
++                ("login", "s", "less"), ("worst login", "s", "less"), ("slow", "%", "less"),
++            ) if row.get("weighed") else ():
++                samples = {weight: [one[field] for one in runs if field in one] for weight, runs in row["weighed"].items()}
++                samples = {weight: values for weight, values in samples.items() if values}
++                if samples:
++                    table[f"a build: {field}"] = Measure(unit=unit, better=better, samples=samples, **SPEED)
++        results[title] = table
++    results["Size"] = {"Closure": Measure(unit="MiB", better="less", fixed=True, samples={name: [size] for name, size in raw["sizes"].items()})}
++    return results
++
++
++DIFFERS = """\
++A trial. The equal NixOS has the same kernel, Nix, OpenSSH and systemd, LUKS2 with the same key
++work, btrfs, one port open to keys alone. It differs, and each row holds these too: the role
++compresses (zstd 1), sums blocks by xxhash, mounts noatime, has LUKS sectors of 4096 bytes, zram,
++networkd, resolved over TLS, chrony with NTS, sudo-rs, a greeting at each login, an empty root and
++a signed GRUB with its guard; the equal one has dhcpcd, timesyncd, sudo, systemd-boot and logrotate
++each hour. Both menus wait 5 seconds here, and that of the role 30 on a real machine. No row of
++one run is a difference: where the equal NixOS runs again, unless it passes the gap between the two,
++and elsewhere unless six pairs of six agree. The wait after the passphrase is not the role's: the
++key work is forced here, the same in both. "Work left" counts only where no job is killed."""
++
++
++def page_of(results):
++    page = ["# Cloud server benchmark", "", DIFFERS, ""]
++    for title, measures in results.items():
++        columns = list(dict.fromkeys(c for m in measures.values() for c in m.samples))
++        page += [f"## {title}", "", "| Measure | " + " | ".join(columns) + " |", "| --- |" + " --- |" * len(columns)]
++        page += [
++            f"| {label} | " + " | ".join(history.shown(m.median(c), m.unit) if c in m.samples else "" for c in columns) + " |"
++            for label, m in measures.items()
++        ]
++        page += [""]
++    return "\n".join(page)
+diff --git a/monados/roles/benchmark/load.c b/monados/roles/benchmark/load.c
+new file mode 100644
+index 000000000..2e5a9478b
+--- /dev/null
++++ b/monados/roles/benchmark/load.c
+@@ -0,0 +1,117 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++#include <fcntl.h>
++#include <pthread.h>
++#include <stdatomic.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <unistd.h>
++
++#define BLOCKS 16384
++#define BUCKETS 26
++
++static atomic_ulong worked, waits[BUCKETS];
++static _Atomic double asked;
++static size_t held;
++static const char *place;
++
++static double now(void) {
++  struct timespec at;
++  clock_gettime(CLOCK_BOOTTIME, &at);
++  return at.tv_sec + at.tv_nsec / 1e9;
++}
++
++static void *work(void *unused) {
++  uint64_t *data = malloc(held), sum = 1;
++  size_t words = held / 8, block = 32768;
++  for (size_t i = 0; i < words; i++) data[i] = i % 3 ? 0 : i * 0x9e3779b97f4a7c15u;
++  for (size_t at = 0;; at = (at + block) % (words - block)) {
++    for (size_t i = 0; i < block; i++) sum = (sum ^ data[at + i]) * 0x100000001b3u;
++    data[at] = sum;
++    atomic_fetch_add(&worked, 1);
++  }
++  return unused;
++}
++
++static void *store(void *unused) {
++  char block[4096];
++  int file = open(place, O_CREAT | O_WRONLY | O_TRUNC, 0600);
++  for (unsigned long at = 0; file >= 0 && at < BLOCKS; at++) {
++    memset(block, (int)at, sizeof block);
++    if (pwrite(file, block, sizeof block, at * sizeof block) < 0) { perror(place); exit(1); }
++  }
++  if (file < 0 || fsync(file)) { perror(place); exit(1); }
++  double due = now();
++  for (unsigned long at = 0;; at = (at + 1) % BLOCKS) {
++    memset(block, (int)(at + 1), sizeof block);
++    due += 0.02;
++    double left = due - now();
++    if (left > 0) usleep(left * 1e6);
++    atomic_store(&asked, due);
++    if (pwrite(file, block, sizeof block, at * sizeof block) < 0 || fdatasync(file)) { perror(place); exit(1); }
++    atomic_store(&asked, 0.0);
++    unsigned long took = (now() - due) * 1e6;
++    int bucket = 0;
++    while (took >>= 1) bucket++;
++    atomic_fetch_add(&waits[bucket < BUCKETS ? bucket : BUCKETS - 1], 1);
++  }
++  return unused;
++}
++
++static int wanted(const char *name, const char *line) {
++  if (!strcmp(name, "/proc/meminfo"))
++    return !strncmp(line, "MemAvailable", 12) || !strncmp(line, "SwapTotal", 9) || !strncmp(line, "SwapFree", 8);
++  if (!strcmp(name, "/proc/vmstat"))
++    return !strncmp(line, "oom_kill ", 9) || !strncmp(line, "pswpout ", 8) || !strncmp(line, "pswpin ", 7);
++  if (!strcmp(name, "/proc/stat")) return !strncmp(line, "cpu ", 4);
++  return 1;
++}
++
++static void copy(const char *name) {
++  static char text[65536];
++  int file = open(name, O_RDONLY);
++  if (file < 0) return;
++  ssize_t size = 0, got;
++  while ((got = read(file, text + size, sizeof text - 1 - size)) > 0) size += got;
++  close(file);
++  text[size] = 0;
++  for (char *line = strtok(text, "\n"); line; line = strtok(NULL, "\n"))
++    if (wanted(name, line)) printf(" | %s", line);
++}
++
++int main(int count, char **given) {
++  pthread_t thread;
++  if (count == 4) {
++    int workers = atoi(given[1]);
++    held = (size_t)atoi(given[2]) * 1048576 / workers;
++    place = given[3];
++    for (int i = 0; i < workers; i++) pthread_create(&thread, NULL, work, NULL);
++    pthread_create(&thread, NULL, store, NULL);
++  }
++  for (double due = now();; due += 1) {
++    double left = due - now();
++    if (left > 0) usleep(left * 1e6);
++    printf("%.3f", now());
++    if (count == 4) {
++      printf(" %lu", atomic_load(&worked));
++      for (int i = 0; i < BUCKETS; i++) printf(" %lu", atomic_load(&waits[i]));
++      double since = atomic_load(&asked);
++      printf(" %.6f", since > 0 ? now() - since : 0.0);
++    } else {
++      copy("/proc/meminfo");
++      copy("/proc/vmstat");
++      copy("/proc/stat");
++      copy("/proc/pressure/cpu");
++      copy("/proc/pressure/memory");
++      copy("/proc/pressure/io");
++      copy("/sys/block/sda/stat");
++    }
++    printf("\n");
++    fflush(stdout);
++  }
++}
+diff --git a/monados/roles/benchmark/plain.nix b/monados/roles/benchmark/plain.nix
+new file mode 100644
+index 000000000..6bc09c910
+--- /dev/null
++++ b/monados/roles/benchmark/plain.nix
+@@ -0,0 +1,42 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ pkgs, ... }:
++let
++  keys = import (pkgs.path + "/nixos/tests/ssh-keys.nix") pkgs;
++in
++{
++  boot.loader = {
++    efi.canTouchEfiVariables = false;
++    systemd-boot.enable = true;
++  };
++
++  documentation.enable = false;
++
++  networking = {
++    firewall.enable = true;
++    nftables.enable = true;
++  };
++
++  nix.settings.experimental-features = [
++    "flakes"
++    "nix-command"
++  ];
++
++  services.openssh = {
++    enable = true;
++    settings = {
++      KbdInteractiveAuthentication = false;
++      PasswordAuthentication = false;
++      PermitRootLogin = "no";
++    };
++  };
++
++  users.users.alice = {
++    extraGroups = [ "wheel" ];
++    isNormalUser = true;
++    openssh.authorizedKeys.keys = [ keys.snakeOilEd25519PublicKey ];
++    password = "disko";
++  };
++}
