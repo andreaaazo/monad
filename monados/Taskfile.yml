@@ -223,7 +223,13 @@ tasks:
   test:unit:builds:
     cmds:
       - "{{.SCRIPTS}}/test/unit builds"
-    desc: Run the unit tests that are built alone, the programs in Go among them
+    desc: >-
+      Run the unit tests that are built alone, the programs in Go among them,
+      but the longest
+  test:unit:longest:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit longest"
+    desc: Run the longest of the unit tests that are built alone
   test:unit:nix:
     cmds:
       - "{{.SCRIPTS}}/test/unit nix"
