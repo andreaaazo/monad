@@ -102,7 +102,7 @@ You need a meter between the plug and the server, an afternoon, and a day of res
 | --- | --- | --- | --- |
 | Meter at rest, under load | no number | nothing yet: yours is the first | |
 | Deepest state of the processor at rest | no number | under 90%, and `monad-guard` is at the top of `sudo nix run nixpkgs#powertop`: how often it looks | |
-| Memory in use | 387 MiB, with two fast disks and six more | over 320, with 9 for each disk, or, when one alone is fast, 65 for each and 65 more, 130 with a partner, and 5 for each GiB of RAM up to 16: something that no test holds. The disks' part is their journal, and the RAM's is `zram` | |
+| Memory in use | 387 MiB, with two fast disks and six more | over 320, with 9 for each disk, 57 more for each fast disk or partner that is no NVMe, 115 if `fastStack` is `md`, and 5 for each GiB of RAM up to 16: something that no test holds. The disks' part is their journal, and the RAM's is `zram` | |
 | Large file, system beside fast data | 72%, 54 at worst | under 45%, with two fast disks alone: the journal of the system | |
 | Synced writes, the same | 69%, 28 at worst | under 28%, the same | |
 | Small reads, encrypted beside not | no number | under 90%: how the encryption queues the reads | |
