@@ -1,0 +1,1331 @@
+diff --git a/monados/flake-modules/benchmarks.nix b/monados/flake-modules/benchmarks.nix
+index 24bdd76a7..374254db9 100644
+--- a/monados/flake-modules/benchmarks.nix
++++ b/monados/flake-modules/benchmarks.nix
+@@ -23,6 +23,10 @@
+             ];
+           }
+         );
++
++      layers = import ../modules/disks/benchmark/trial/layers.nix;
++
++      real = "irqmode=2 completion_nsec=70000";
+     in
+     {
+       legacyPackages = {
+@@ -30,6 +34,87 @@
+         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
+         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
+         benchmark-disks-server = benchmark ../modules/disks/benchmark/server.nix;
++        benchmark-layers = benchmark (layers {
++          name = "layers";
++          minutes = 80;
++          plan = "run_layers";
++        });
++        benchmark-layers-idle = benchmark (layers {
++          name = "layers-idle";
++          minutes = 60;
++          words = [ "idle=poll" ];
++          plan = "run_layers_idle";
++        });
++        benchmark-layers-real = benchmark (layers {
++          name = "layers-real";
++          minutes = 80;
++          answers = real;
++          cache = 64;
++          plan = "run_layers_real";
++        });
++        benchmark-layers-decide = benchmark (layers {
++          name = "layers-decide";
++          minutes = 60;
++          answers = real;
++          cache = 64;
++          plan = "run_layers_decide";
++        });
++        benchmark-layers-hdd = benchmark (layers {
++          name = "layers-hdd";
++          minutes = 85;
++          held = true;
++          memory = 8000;
++          plan = "run_layers_hdd";
++        });
++        benchmark-layers-cores = benchmark (layers {
++          name = "layers-cores";
++          minutes = 60;
++          answers = real;
++          plan = "run_layers_cores";
++        });
++        benchmark-layers-ssd = benchmark (layers {
++          name = "layers-ssd";
++          minutes = 60;
++          ssds = 2;
++          memory = 10000;
++          plan = "run_layers_ssd";
++        });
++        benchmark-layers-mixed = benchmark (layers {
++          name = "layers-mixed";
++          minutes = 85;
++          held = true;
++          memory = 8000;
++          plan = "run_layers_mixed";
++        });
++        benchmark-layers-programs = benchmark (layers {
++          name = "layers-programs";
++          minutes = 85;
++          held = true;
++          memory = 8800;
++          plan = "run_layers_programs";
++        });
++        benchmark-layers-slow = benchmark (layers {
++          name = "layers-slow";
++          minutes = 110;
++          hdds = 2;
++          ssds = 1;
++          memory = 8800;
++          plan = "run_layers_slow";
++        });
++        benchmark-layers-upkeep = benchmark (layers {
++          name = "layers-upkeep";
++          minutes = 60;
++          cache = 64;
++          plan = "run_layers_upkeep";
++        });
++        benchmark-layers-cpu = benchmark (layers {
++          name = "layers-cpu";
++          minutes = 60;
++          plan = "run_layers_cpu";
++        });
++        benchmark-rest = benchmark (import ../modules/disks/benchmark/trial/rest.nix);
++        benchmark-reopen = benchmark (import ../modules/disks/benchmark/trial/reopen.nix);
++        benchmark-cuts = benchmark (import ../modules/disks/benchmark/trial/cuts.nix);
+         benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
+         benchmark-network = benchmark ../modules/network/benchmark/machines.nix;
+         benchmark-server = benchmark ../roles/benchmark/machines.nix;
+diff --git a/monados/modules/disks/benchmark/trial/cut.c b/monados/modules/disks/benchmark/trial/cut.c
+new file mode 100644
+index 000000000..e9f6da3b9
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/cut.c
+@@ -0,0 +1,88 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++#define _GNU_SOURCE
++#include <errno.h>
++#include <fcntl.h>
++#include <pthread.h>
++#include <stdatomic.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <unistd.h>
++#define N 32768
++#define T 16
++#define E 16
++#define BS 4096
++struct state { _Atomic uint64_t next; _Atomic uint64_t acked, syncs; uint64_t issued[N], synced[N]; };
++static struct state *st; static int fd, alone; static unsigned salt;
++static void fill(uint64_t *b, uint64_t c, uint64_t n) { for (int i = 0; i < BS / 8; i++) b[i] = c << 20 | n; }
++static void *work(void *p) {
++  long t = (long)p; unsigned r = salt * 977 + t * 7919; uint64_t *buf;
++  static __thread uint64_t at[1 << 13], val[1 << 13]; int k = 0;
++  if (posix_memalign((void **)&buf, BS, BS * E)) return 0;
++  unsigned every = alone ? 1u << 30 : t < 2 ? 8 : 512;
++  for (;;) {
++    uint64_t ext = (rand_r(&r) % (N / E / T)) * T + t, off = rand_r(&r) % E, len = alone || rand_r(&r) % 2 ? 1 : 1 + rand_r(&r) % (E - off);
++    uint64_t c = atomic_fetch_add(&st->next, 1);
++    for (uint64_t i = 0; i < len; i++) { uint64_t n = ext * E + off + i; fill(buf + i * BS / 8, c, n); st->issued[n] = c; }
++    if (pwrite(fd, buf, len * BS, (ext * E + off) * BS) != (ssize_t)(len * BS)) break;
++    for (uint64_t i = 0; i < len; i++) if (!alone) { at[k] = ext * E + off + i; val[k++] = c; }
++    atomic_fetch_add(&st->acked, len);
++    if (rand_r(&r) % every == 0 || (k > (1 << 13) - E && !alone)) {
++      if (fdatasync(fd)) break;
++      for (int i = 0; i < k; i++) if (val[i] > st->synced[at[i]]) st->synced[at[i]] = val[i];
++      k = 0; atomic_fetch_add(&st->syncs, 1);
++    }
++  }
++  return 0;
++}
++static int judge(const uint64_t *b) { for (int i = 1; i < BS / 8; i++) if (b[i] != b[0]) return 0; return 1; }
++int main(int ac, char **av) {
++  const char *m = av[1];
++  if (!strcmp(m, "diff")) {
++    FILE *a = fopen(av[2], "r"), *b = fopen(av[3], "r"); char x[512], y[512]; long s = 0;
++    while (fread(x, 512, 1, a) == 1 && fread(y, 512, 1, b) == 1) { if (memcmp(x, y, 512)) printf("%ld\n", s); s++; }
++    return 0;
++  }
++  uint64_t *buf, *big; if (posix_memalign((void **)&buf, BS, BS) || posix_memalign((void **)&big, BS, BS * E)) return 1;
++  fd = open(av[2], O_RDWR | O_DIRECT); if (fd < 0) { perror(av[2]); return 1; }
++  if (!strcmp(m, "put")) { uint64_t n = atol(av[3]); fill(buf, atol(av[4]), n); if (pwrite(fd, buf, BS, n * BS) != BS || fdatasync(fd)) { perror("put"); return 1; } return 0; }
++  if (!strcmp(m, "get")) {
++    uint64_t n = atol(av[3]); if (pread(fd, buf, BS, n * BS) != BS) { printf("does not read: %s\n", strerror(errno)); return 0; }
++    if (judge(buf)) printf("whole, counter %lu\n", buf[0] >> 20); else { printf("HALF WRITTEN, counters"); for (int i = 0; i < BS / 8; i += 64) printf(" %lu", buf[i] >> 20); puts(""); } return 0;
++  }
++  int sf = open(av[3], O_RDWR | O_CREAT, 0600); if (ftruncate(sf, sizeof *st)) return 1;
++  st = mmap(0, sizeof *st, PROT_READ | PROT_WRITE, MAP_SHARED, sf, 0);
++  if (st->next == 0) st->next = 1;
++  if (!strcmp(m, "write")) {
++    salt = getpid(); alone = ac > 4; st->acked = st->syncs = 0; pthread_t h[T];
++    for (long t = 0; t < T; t++) pthread_create(&h[t], 0, work, (void *)t);
++    for (int t = 0; t < T; t++) pthread_join(h[t], 0);
++    return 0;
++  }
++  long unread = 0, mixed = 0, older = 0, alien = 0, lost = 0;
++  for (uint64_t n = 0; n < N; n++) {
++    static int whole;
++    if (n % E == 0) whole = pread(fd, big, BS * E, n * BS) == BS * E;
++    int ok = 1;
++    if (whole) memcpy(buf, (char *)big + n % E * BS, BS); else ok = pread(fd, buf, BS, n * BS) == BS;
++    if (!ok) unread++;
++    else if (!judge(buf)) mixed++, ok = 0;
++    else {
++      uint64_t c = buf[0] >> 20;
++      if (buf[0] && (buf[0] & 0xfffff) != n) alien++, ok = 0;
++      else if (c < st->synced[n]) older++;
++      else if (c > st->issued[n]) alien++;
++      if (c < st->issued[n]) lost++;
++      st->issued[n] = st->synced[n] = c;
++    }
++    if (!ok) { uint64_t c = st->next++; fill(buf, c, n); if (pwrite(fd, buf, BS, n * BS) != BS) perror("mend"); st->issued[n] = st->synced[n] = c; }
++  }
++  fdatasync(fd);
++  printf("unreadable %ld, half written %ld, older than its sync %ld, of nobody %ld; not synced and lost %ld; written %lu blocks, %lu syncs\n", unread, mixed, older, alien, lost, st->acked, st->syncs);
++  return unread || mixed || older || alien ? 3 : 0;
++}
+diff --git a/monados/modules/disks/benchmark/trial/cuts.nix b/monados/modules/disks/benchmark/trial/cuts.nix
+new file mode 100644
+index 000000000..9994b252e
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/cuts.nix
+@@ -0,0 +1,27 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import ./steps.nix {
++  name = "cuts";
++  script = ./cuts.sh;
++  limit = 600;
++  steps = [
++    "J 64M" "J 32M" "J 16M" "J 8M" "J 4M" "B 64M" "B 4M" "D -"
++    "J 16M tear" "J 4M tear" "B 16M tear" "D 16M tear"
++    "J 64M hdd" "J 32M hdd" "J 16M hdd" "J 8M hdd" "J 4M hdd" "B 16M hdd"
++  ];
++  extra = { pkgs, ... }: {
++    boot.kernelModules = [ "dm_integrity" "configfs" "null_blk" ];
++    boot.extraModprobeConfig = "options null_blk nr_devices=0";
++    environment.systemPackages = [
++      pkgs.cryptsetup
++      (pkgs.runCommandCC "cutter" { } ''
++        mkdir --parents $out/bin
++        sed 1,4d ${./cut.c} > cut.c; $CC -O2 -Wall -Werror -pthread -o $out/bin/cutter cut.c
++      '')
++    ];
++    services.udev.extraRules = ''KERNEL=="nullb*|t|u|h|dm-*", OPTIONS+="nowatch"'';
++  };
++  memory = 3072;
++}
+diff --git a/monados/modules/disks/benchmark/trial/cuts.sh b/monados/modules/disks/benchmark/trial/cuts.sh
+new file mode 100644
+index 000000000..8a327dad6
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/cuts.sh
+@@ -0,0 +1,54 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++set -euo pipefail
++C=/sys/kernel/config/nullb
++make() { modprobe null_blk nr_devices=0; mkdir $C/$1; for w in submit_queues=1 memory_backed=1 blocksize=512 queue_mode=2 irqmode=0 fua=0 size=$2 cache_size=$3; do echo "${w#*=}" >$C/$1/"${w%=*}"; done; on $1; }
++on() { echo 1 >$C/$1/power; dev=/dev/$( [ -e /dev/$1 ] && echo $1 || echo nullb$(cat $C/$1/index)); udevadm settle; [ -b "$dev" ]; }
++slow() { for w in irqmode=2 completion_nsec=8000000 hw_queue_depth=1 rotational=1; do echo "${w#*=}" >$C/$1/"${w%=*}"; done; }
++counted() { awk '{printf "read %.1f MiB in %d requests, wrote %.1f MiB in %d", $3/2048, $1, $7/2048, $5}' /sys/block/"${dev#/dev/}"/stat; }
++off() { echo 0 >$C/$1/power; }
++gone() { for _ in 1 2 3 4 5 6 7 8 9 10; do dmsetup remove --force x 2>/dev/null && return; sleep 0.1; done; dmsetup remove --force x; }
++opened() { integritysetup open "${o[@]}" "$dev" x; }
++settled() { dmsetup status x | awk '{exit !($6 == "-" || $6 == $5)}'; }
++ms() { echo $((($(date +%s%N) - $1) / 1000000)); }
++mode=$1 js=$2; f=() o=()
++[ "$js" = - ] || f=(--journal-size "$js")
++case $mode in B) o=(--integrity-bitmap-mode) ;; D) o=(--integrity-no-journal) ;; esac
++if [ "${3:-}" = hdd ]; then
++  make h 256 0; integritysetup format --batch-mode --sector-size 4096 "${f[@]}" "$dev" >/dev/null; opened; rm -f /run/state
++  cutter write /dev/mapper/x /run/state alone & w=$!
++  sleep 3; off h; wait $w; gone; slow h; on h
++  t=$(date +%s%N); opened; took=$(ms "$t"); s=$(counted)
++  r=""
++  if [ "$mode" = B ]; then until settled; do sleep 0.1; done; r="; recalculated by $(ms "$t") ms"; fi
++  echo "SLOW $mode $js: open $took ms on a disk of 8 ms a request, $s$r"
++  gone; off h; rmdir $C/h
++  exit
++fi
++if [ "${3:-}" != tear ]; then
++  make t 256 4; integritysetup format --batch-mode --sector-size 4096 "${f[@]}" "$dev" >/dev/null; opened; rm -f /run/state
++  bad=0
++  for i in $(seq 10); do
++    cutter write /dev/mapper/x /run/state & w=$!
++    sleep 0.$((RANDOM % 6 + 3)); off t; wait $w; gone; on t
++    t=$(date +%s%N); opened; took=$(ms "$t"); s=$(counted)
++    r=""
++    if [ "$mode" = B ]; then until settled; do sleep 0.02; done; r="; recalculated by $(ms "$t") ms"; fi
++    c=0; said=$(cutter check /dev/mapper/x /run/state) || { c=$?; bad=$((bad + 1)); }
++    echo "$mode $js cut $i: open $took ms, $s$r; $said; status $(dmsetup status x | cut -d' ' -f4-)"
++  done
++  echo "TOTAL $mode $js: $bad of 10 cuts with a fault; kernel: $(dmesg | grep -ciE 'checksum failed|tag mismatch') lines of checksum"; dmesg --clear
++  gone; off t; rmdir $C/t
++else
++  make u 96 0; integritysetup format --batch-mode --sector-size 4096 "${f[@]}" "$dev" >/dev/null; opened
++  cutter put /dev/mapper/x 1000 11; dd if="$dev" of=/run/before bs=1M status=none iflag=direct
++  cutter put /dev/mapper/x 1000 22; off u; gone; on u; dd if="$dev" of=/run/after bs=1M status=none iflag=direct
++  cutter diff /run/before /run/after >/run/moved; n=$(wc -l </run/moved); echo "$mode: the second write changed $n sectors of 512, from $(head -1 /run/moved) to $(tail -1 /run/moved)"
++  try() { dd if=/run/after of="$dev" bs=1M status=none oflag=direct; [ -z "$1" ] || dd if=/run/before of="$dev" bs=512 skip="$1" seek="$1" count=1 status=none oflag=direct; opened; [ "$mode" != B ] || until settled; do sleep 0.02; done; echo "$mode, sector ${1:-none} left old: block $(cutter get /dev/mapper/x 1000)"; gone; }
++  try ""
++  if [ "$mode" = J ]; then for p in 1 9 12 $((n / 2)) "$n"; do try "$(sed -n "${p}p" /run/moved)"; done
++  else for p in $(grep -vxF "$(awk '{b=int($1/8)} {c[b]++; s[$1]=b} END{for (k in s) if (c[s[k]]<8) print k}' /run/moved)" /run/moved | sed -n '3p;6p'); do try "$p"; done; fi
++  off u; rmdir $C/u
++fi
+diff --git a/monados/modules/disks/benchmark/trial/layers.awk b/monados/modules/disks/benchmark/trial/layers.awk
+new file mode 100644
+index 000000000..3c32eb666
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/layers.awk
+@@ -0,0 +1,50 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++function kind(s) {
++  if (s ~ /safe_halt|acpi_idle|intel_idle|default_idle|poll_idle|haltpoll/) return "idle"
++  if (s ~ /acpi_pm_read|read_tsc|kvm_clock|^ktime_get/) return "clock"
++  if (s ~ /aes_xts|aesni|vaes|xts_crypt/) return "cipher"
++  if (s ~ /crc32c|crc32_lsb/) return "crc32c"
++  if (s ~ /xxh64|xxhash64/) return "xxhash"
++  if (s ~ /ZSTD|zstd|HUF_|FSE_|HIST_/) return "zstd"
++  if (s ~ /clear_page|alloc_pages|alloc_frozen|free_frozen|free_unref|rmqueue/) return "pages"
++  if (s ~ /copy_to_nullb|copy_from_nullb|memcpy|memmove|rep_movs|copy_from_iter|copy_to_iter|copy_folio|copy_page/) return "copy"
++  if (s ~ /try_to_wake_up|ttwu|^schedule|__schedule|finish_task_switch|__queue_work|wake_up|pick_next|enqueue_task|dequeue_task/) return "wake"
++  return ""
++}
++function owner(s) {
++  if (s ~ /^null_|nullb/) return "disk-in-memory"
++  if (s ~ /integrity|do_journal|copy_from_journal|journal_write|journal_read|dm_bufio|complete_journal/) return "dm-integrity"
++  if (s ~ /crypt_|kcryptd|dmcrypt|skcipher|aes_xts/) return "dm-crypt"
++  if (s ~ /raid1|r1bio|^md_|bitmap_(start|end|unplug|daemon|file)/) return "md"
++  if (s ~ /btrfs|extent_write|submit_one_bio|end_bbio/) return "btrfs"
++  if (s ~ /filemap|generic_perform|^io_|io_uring|vfs_|x64_sys|page_cache/) return "fio-and-page-cache"
++  if (s ~ /^do_idle|cpu_startup_entry|cpuidle/) return "idle-task"
++  if (s ~ /worker_thread|^kthread/) return "workers"
++  return ""
++}
++function flush_sample(  k, o, i, x) {
++  if (!frames) return
++  for (i = 1; i <= frames; i++) {
++    if (k == "" && i <= 10 && (x = kind(f[i])) != "") k = x
++    if (o == "" && (x = owner(f[i])) != "") o = x
++  }
++  if (k != "idle") { if (k == "") k = "rest"; if (o == "") o = "other"; n[k "/" o]++; total++ }
++  frames = 0
++}
++/^[^ \t]/ || NF == 0 { flush_sample(); next }
++{ sub(/\+0x.*/, "", $2); f[++frames] = $2 }
++END {
++  flush_sample()
++  printf "%s total=%.0fms", head, total / 1.999
++  while (1) {
++    top = ""
++    for (x in n) if (top == "" || n[x] > n[top]) top = x
++    if (top == "" || n[top] < total / 200) break
++    printf " %s=%.0f", top, n[top] / 1.999
++    delete n[top]
++  }
++  print ""
++}
+diff --git a/monados/modules/disks/benchmark/trial/layers.nix b/monados/modules/disks/benchmark/trial/layers.nix
+new file mode 100644
+index 000000000..88fbe8e77
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/layers.nix
+@@ -0,0 +1,97 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{
++  name,
++  words ? [ ],
++  cache ? 0,
++  answers ? "irqmode=0",
++  held ? false,
++  hdds ? if held then 1 else 0,
++  ssds ? 0,
++  memory ? 11000,
++  minutes ? 60,
++  plan,
++}:
++{ lib, ... }: {
++  inherit name;
++
++  globalTimeout = minutes * 60;
++
++  qemu.forceAccel = true;
++
++  extraPythonPackages = python: [
++    (python.callPackage ../../../../tests/python.nix { } [
++      ../../../../benchmarks/history.py
++      ./layers.py
++    ])
++  ];
++
++  nodes.disks = { pkgs, ... }: {
++    boot = {
++      extraModprobeConfig = "options null_blk nr_devices=2 gb=4 bs=512 memory_backed=1 discard=1 queue_mode=2 ${answers} submit_queues=4 hw_queue_depth=128 cache_size=${toString cache}";
++      kernelModules = [
++        "dm_crypt"
++        "dm_integrity"
++        "null_blk"
++        "raid1"
++      ];
++      kernelParams = words;
++      supportedFilesystems = [ "btrfs" ];
++      swraid = {
++        enable = true;
++        mdadmConf = "PROGRAM ${lib.getExe' pkgs.coreutils "true"}";
++      };
++    };
++
++    environment = {
++      etc = {
++        "layers.awk".source = ./layers.awk;
++        "programs".text = "${pkgs.firefox-unwrapped}";
++        "profile.sh".source = ./profile.sh;
++        "stacks.sh".source = ./stacks.sh;
++      };
++      systemPackages = [
++        pkgs.cryptsetup
++        pkgs.fio
++        pkgs.jq
++        pkgs.perf
++      ];
++    };
++
++    virtualisation = {
++      cores = 4;
++      emptyDiskImages =
++        lib.genList (_: {
++          size = 8192;
++          driveConfig.driveExtraOpts = {
++            cache = "unsafe";
++            detect-zeroes = "unmap";
++            discard = "unmap";
++            "throttling.bps-total" = toString (550 * 1048576);
++            "throttling.iops-total" = "90000";
++          };
++        }) ssds
++        ++ lib.genList (_: {
++        size = 4096;
++        driveConfig.driveExtraOpts = {
++          cache = "unsafe";
++          detect-zeroes = "unmap";
++          discard = "unmap";
++          "throttling.bps-total" = toString (200 * 1048576);
++          "throttling.iops-total" = "120";
++        };
++      }) hdds;
++      graphics = false;
++      memorySize = memory;
++      vlans = [ ];
++    };
++  };
++
++  testScript = ''
++    import layers
++
++    layers.${plan}(driver, disks)
++  '';
++}
+diff --git a/monados/modules/disks/benchmark/trial/layers.py b/monados/modules/disks/benchmark/trial/layers.py
+new file mode 100644
+index 000000000..a5f68ffaf
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/layers.py
+@@ -0,0 +1,328 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import json
++from typing import TYPE_CHECKING
++
++import history
++from history import Measure, Run
++
++if TYPE_CHECKING:
++    from test_driver.driver import Driver
++    from test_driver.machine import QemuMachine
++
++NR, NW = "--perf-no_read_workqueue", "--perf-no_write_workqueue"
++STACKS = {
++    "plain1": 'plain1 none "" none crc32c',
++    "plain1-s512": 'plain1 none "" none crc32c',
++    "loneJ": '1 J "" internal xxhash',
++    "loneJ-nr": f"1 J {NR} internal xxhash",
++    "loneJ-nw": f"1 J {NW} internal xxhash",
++    "loneJ-nrw": f'1 J "{NR} {NW}" internal xxhash',
++    "loneJ-crc": '1 J "" internal crc32c',
++    "loneB": '1 B "" internal xxhash',
++    "lone-nothing": '1 none "" internal xxhash',
++    "plain2": '2 none "" internal crc32c',
++    "plain2-s512": '2 none "" internal crc32c',
++    "pairJ": '2 J "" internal xxhash',
++    "pairJ-nr": f"2 J {NR} internal xxhash",
++    "pairJ-nw": f"2 J {NW} internal xxhash",
++    "pairJ-nrw": f'2 J "{NR} {NW}" internal xxhash',
++    "pairJ-crc": '2 J "" internal crc32c',
++    "btrfs2": 'bt2 none "" none xxhash',
++    "btrfs2-nr": f"bt2 none {NR} none xxhash",
++    "btrfs2-nw": f"bt2 none {NW} none xxhash",
++    "btrfs2-nrw": f'bt2 none "{NR} {NW}" none xxhash',
++    **{
++        f"{name}-J{size}": f'{legs} J{size} "" internal xxhash'
++        for name, legs in (("lone", 1), ("pair", 2))
++        for size in (64, 32, 16, 8, 4)
++    },
++}
++STACKS |= {
++    f"pair-J8-{size}": f'2 J8:J{size} "" internal xxhash' for size in (64, 32)
++}
++STACKS |= {
++    f"{name}-J{size}-nr": f"{legs} J{size} {NR} internal xxhash"
++    for name, legs in (("lone", 1), ("pair", 2))
++    for size in (8, 4)
++}
++DECIDE = [
++    "plain1",
++    "lone-J64",
++    "lone-J8",
++    "lone-J4",
++    "loneJ-nr",
++    "lone-J8-nr",
++    "lone-J4-nr",
++    "plain2",
++    "pair-J64",
++    "pair-J8",
++    "pair-J4",
++    "pairJ-nr",
++    "pair-J8-nr",
++    "pair-J4-nr",
++    "btrfs2",
++    "btrfs2-nr",
++]
++FIRST = ["plain1", "loneJ", "plain2", "pairJ", "btrfs2"]
++JOURNALS = [name for name in STACKS if name.partition("-J")[2].isdigit()]
++LAYERS = [
++    name
++    for name in STACKS
++    if name not in JOURNALS and not name.endswith(("J8-nr", "J4-nr"))
++]
++
++type Table = dict[str, dict[str, list[float]]]
++
++
++def clock(name: str) -> str:
++    return (
++        f"echo {name} > /sys/devices/system/clocksource/clocksource0/"
++        f"current_clocksource; CLK={name}; "
++    )
++
++
++def asked(stack: str, verb: str = "one") -> str:
++    sectors = "SS=512; " if stack.endswith("s512") else ""
++    return f"SEC=3; {sectors}{verb} {stack} {STACKS[stack]}"
++
++
++def tell(
++    machine: QemuMachine, table: Table, label: str, command: str, limit: int
++) -> None:
++    code, said = machine.execute(
++        f"timeout {limit} bash -c 'set -euo pipefail; source /etc/stacks.sh;"
++        f" {command}' 2>/run/err || {{ echo; echo FAILED; tail -5 /run/err;"
++        " bash -c 'source /etc/stacks.sh; down' >/dev/null 2>&1; }",
++        timeout=limit + 60,
++    )
++    print("RESULT", machine.name, label, code, said.strip(), flush=True)
++    if "FAILED" in said:
++        return
++    for word in said.split():
++        name, is_measure, value = word.partition("=")
++        if is_measure and value != "async":
++            table.setdefault(name, {}).setdefault(label, []).append(
++                float(value)
++            )
++
++
++def start(machine: QemuMachine, warm: int) -> None:
++    machine.start()
++    machine.wait_for_unit("multi-user.target")
++    print(machine.execute(f"bash -c 'source /etc/stacks.sh; warm {warm}'"))
++
++
++def twice(
++    machine: QemuMachine, prefix: str, stacks: list[str], limit: int = 120
++) -> Table:
++    table: Table = {}
++    for stack in [*stacks, *stacks[::-1]]:
++        tell(machine, table, stack, prefix + asked(stack), limit)
++    return table
++
++
++def keep(driver: Driver, name: str, tables: dict[str, Table]) -> None:
++    results = {
++        title: {
++            label: Measure(unit="", better="less", samples=samples)
++            for label, samples in table.items()
++        }
++        for title, table in tables.items()
++    }
++    history.record(
++        driver.out_dir,
++        name,
++        json.dumps(tables, indent=1),
++        Run(versions={"trial": "1"}, settings={}, results=results),
++    )
++
++
++PROFILED = {
++    "fresh": "fresh",
++    "disk-alone": "raw",
++    "one-as-ci": 'one one-as-ci 0 none 512 crc32c - ""',
++    "one-4k": 'one one-4k 0 none 4096 crc32c - ""',
++    "lone": 'one lone 1 J 4096 xxhash - ""',
++    "lone-nowq": 'one lone-nowq 1 J 4096 xxhash --perf-no_write_workqueue ""',
++    "lone-norq": 'one lone-norq 1 J 4096 xxhash --perf-no_read_workqueue ""',
++    "pair-plain": 'one pair-plain 2 none 512 crc32c - ""',
++    "pair": 'one pair 2 J 4096 xxhash - ""',
++    "pair-zstd": 'one pair-zstd 2 J 4096 xxhash - ,compress=zstd:1',
++}
++
++
++def profile(machine: QemuMachine) -> Table:
++    table: Table = {}
++    for name, command in PROFILED.items():
++        _, said = machine.execute(
++            f"printf '%s\\n' 'source /etc/profile.sh' '{command}' >/run/now.sh;"
++            " bash /run/now.sh 2>/run/err || tail -20 /run/err",
++            timeout=900,
++        )
++        for line in said.strip().splitlines():
++            print("RESULT", line, flush=True)
++            words = line.split()
++            label = " ".join(word for word in words if "=" not in word)
++            for word in words:
++                key, is_measure, value = word.partition("=")
++                if is_measure:
++                    table.setdefault(key, {}).setdefault(label, []).append(
++                        float(value.removesuffix("ms"))
++                    )
++    return table
++
++
++def run_layers(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    keep(driver, "layers", {
++        "acpi_pm": twice(machine, clock("acpi_pm"), FIRST),
++        "tsc": twice(machine, clock("tsc"), [*LAYERS, *JOURNALS]),
++    })
++
++
++def run_layers_idle(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    keep(driver, "layers-idle", {"tsc": twice(machine, clock("tsc"), LAYERS)})
++
++
++def run_layers_real(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    keep(driver, "layers-real", {"tsc": twice(machine, clock("tsc"), [*LAYERS, *JOURNALS])})
++
++
++def run_layers_hdd(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 6000)
++    held = clock("tsc") + "HELD=1; WM=1; B=/dev/vdb; held; "
++    keep(driver, "layers-hdd", {"tsc": twice(machine, held, ["plain2", *JOURNALS[5:], "pair-J4-nr"], 300)})
++
++
++def run_layers_upkeep(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    counts: Table = {}
++    caps: Table = {}
++    trims: Table = {}
++    for stack in [*FIRST, "lone-J16", "lone-J4", "pair-J4"]:
++        tell(machine, counts, stack, clock("tsc") + asked(stack, "counted"), 120)
++    for stack in FIRST:
++        tell(machine, counts, stack, clock("tsc") + asked(stack, "seldom"), 240)
++    for cap in (200000, 2000000, 2000000, 200000):
++        tell(machine, caps, f"cap-{cap}", clock("tsc") + f"rebuilt {cap}", 180)
++    for option in ("discard=async", "nodiscard"):
++        tell(machine, trims, option, clock("tsc") + f"trimmed {option}", 300)
++    keep(driver, "layers-upkeep", {"counted": counts, "caps": caps, "trims": trims})
++
++
++def run_layers_cpu(driver: Driver, machine: QemuMachine) -> None:
++    machine.start()
++    machine.wait_for_unit("multi-user.target")
++    keep(driver, "layers-cpu", {"profile": profile(machine)})
++
++
++def run_layers_decide(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    keep(driver, "layers-decide", {"tsc": twice(machine, clock("tsc"), DECIDE)})
++
++
++def run_layers_cores(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    stacks = ["plain2", "pair-J8", "pair-J8-nr", "btrfs2"]
++    keep(
++        driver,
++        "layers-cores",
++        {"tsc": twice(machine, clock("tsc"), [*stacks, *stacks])},
++    )
++
++
++def run_layers_ssd(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 9000)
++    stacks = ["btrfs2", "btrfs2-nr", "btrfs2-nw", "btrfs2-nrw"]
++    disks = clock("tsc") + "A=/dev/vdb; B=/dev/vdc; SIZE=2G; "
++    keep(
++        driver,
++        "layers-ssd",
++        {"tsc": twice(machine, disks, [*stacks, *stacks], 200)},
++    )
++
++
++def run_layers_mixed(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 6000)
++    held = clock("tsc") + "HELD=1; WM=1; B=/dev/vdb; held; "
++    stacks = ["pair-J64", "pair-J8", "pair-J8-64", "pair-J8-32"]
++    keep(
++        driver,
++        "layers-mixed",
++        {"tsc": twice(machine, held, [*stacks, *stacks], 300)},
++    )
++
++
++SIZES = [
++    "20-20",
++    "8-8",
++    "8-20",
++    "8-32",
++    "20-8",
++    "20-32",
++    "32-32",
++    "8-64",
++    "64-64",
++]
++STACKS |= {
++    f"mix-{size}{'-nr' if flag else ''}": (
++        f'2 J{size.replace("-", ":J")} "{flag}" internal xxhash'
++    )
++    for size in SIZES
++    for flag in ("", NR)
++}
++
++
++def run_layers_programs(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 6000)
++    print(machine.succeed("bash -c 'source /etc/stacks.sh; programs'"))
++    held = clock("tsc") + "HELD=1; WM=1; B=/dev/vdb; held; "
++    stacks = [
++        "plain2",
++        *(f"mix-{size}" for size in SIZES),
++        "mix-20-20-nr",
++        "mix-8-32-nr",
++        "mix-32-32-nr",
++    ]
++    table: Table = {}
++    for stack in [*stacks, *stacks[::-1]]:
++        tell(machine, table, stack, held + asked(stack, "few"), 300)
++    keep(driver, "layers-programs", {"tsc": table})
++
++
++SLOW = {
++    "hdd-hdd": ("A=/dev/vdc; B=/dev/vdd; ", "", ("8-8", "32-32", "64-64")),
++    "nvme-hdd": (
++        "WM=1; B=/dev/vdc; ",
++        "",
++        ("8-32", "8-48", "8-56", "8-64"),
++    ),
++    "ssd-hdd": ("A=/dev/vdb; WM=1; B=/dev/vdc; ", f"{NR} {NW}", ("8-64", "64-64")),
++    "ssd": ("A=/dev/vdb; ", f"{NR} {NW}", ("8", "64")),
++}
++
++
++def run_layers_slow(driver: Driver, machine: QemuMachine) -> None:
++    start(machine, 6000)
++    print(machine.succeed("bash -c 'source /etc/stacks.sh; programs'"))
++    machine.succeed(
++        "for disk in vdc vdd; do"
++        " echo 1 > /sys/block/$disk/queue/rotational; done"
++    )
++    runs = []
++    for disks, (prefix, flags, sizes) in SLOW.items():
++        for size in sizes:
++            first, _, second = size.partition("-")
++            stack = f"{disks}-{size}"
++            legs = f"2 J{first}:J{second}" if second else f"1 J{first}"
++            STACKS[stack] = f'{legs} "{flags}" internal xxhash'
++            runs.append((stack, clock("tsc") + prefix + asked(stack, "few")))
++    table: Table = {}
++    for stack, command in [*runs, *runs[::-1]]:
++        tell(machine, table, stack, command, 600)
++    keep(driver, "layers-slow", {"tsc": table})
+diff --git a/monados/modules/disks/benchmark/trial/profile.sh b/monados/modules/disks/benchmark/trial/profile.sh
+new file mode 100644
+index 000000000..8d49e9aeb
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/profile.sh
+@@ -0,0 +1,146 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++mkdir -p /mnt
++set -euo pipefail
++A=/dev/nullb0 B=/dev/nullb1 K=/run/key T=/sys/kernel/tracing
++CS=/sys/devices/system/clocksource/clocksource0
++[ -e $K ] || head -c 64 /dev/urandom > $K
++
++leg() {
++  if [ "$3" = none ]; then echo "$2"; return; fi
++  integritysetup format --batch-mode --no-wipe --sector-size 4096 "$2" > /dev/null
++  local bitmap=()
++  [ "$3" = J ] || bitmap=(--integrity-bitmap-mode)
++  integritysetup open --allow-discards "${bitmap[@]}" --integrity-recalculate "$2" "$1"
++  until dmsetup status "$1" | awk '{exit !($6 == "-" || $6 + 0 >= $5 + 0)}'; do sleep 0.2; done
++  echo "/dev/mapper/$1"
++}
++
++up() {
++  local legs=$1 mode=$2 sector=$3 csum=$4 crypt=$5 options=$6 dev=$A a b
++  if [ "$legs" != 0 ]; then
++    a=$(leg i0 $A "$mode")
++    if [ "$legs" = 1 ]; then
++      mdadm --create /dev/md/s --run --force --level=1 --raid-devices=1 --assume-clean --bitmap=internal "$a" 2> /dev/null
++    else
++      b=$(leg i1 $B "$mode")
++      mdadm --create /dev/md/s --run --level=1 --raid-devices=2 --assume-clean --bitmap=internal "$a" "$b" 2> /dev/null
++    fi
++    dev=/dev/md/s
++  fi
++  cryptsetup luksFormat --batch-mode --type luks2 --sector-size "$sector" --luks2-metadata-size 64k --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --key-file $K $dev
++  local flags=()
++  [ "$crypt" = - ] || flags=("$crypt")
++  cryptsetup open --allow-discards "${flags[@]}" --key-file $K $dev c
++  mkfs.btrfs -f --csum "$csum" /dev/mapper/c > /dev/null
++  mount -o "noatime$options" /dev/mapper/c /mnt
++}
++
++down() {
++  umount /mnt
++  cryptsetup close c
++  [ ! -e /dev/md/s ] || mdadm --stop /dev/md/s 2> /dev/null
++  udevadm settle
++  for d in i0 i1; do [ ! -e /dev/mapper/$d ] || integritysetup close $d; done
++  blkdiscard -f $A
++  blkdiscard -f $B
++}
++
++busy() { awk '/^cpu /{print ($2+$3+$4+$7+$8)*10}' /proc/stat; }
++switches() { awk '/^ctxt/{print $2}' /proc/stat; }
++requests() { awk -v c="$1" '{s+=$c} END{print s}' /sys/block/nullb0/stat /sys/block/nullb1/stat; }
++
++job() {
++  case $1 in
++    write) echo "--filename=/mnt/f --size=1G --rw=write --bs=1M --end_fsync=1" ;;
++    read) echo "--filename=/mnt/f --size=1G --rw=read --bs=1M --iodepth=16 --invalidate=1" ;;
++    rawwrite) echo "--filename=$A --size=1G --rw=write --bs=128k --iodepth=16 --direct=1" ;;
++    rawread) echo "--filename=$A --size=1G --rw=read --bs=128k --iodepth=16 --direct=1" ;;
++  esac
++}
++
++empty() {
++  if [ "$1" = write ]; then
++    rm -f /mnt/f
++    btrfs filesystem sync /mnt
++    fstrim /mnt
++  fi
++  sync
++  echo 3 > /proc/sys/vm/drop_caches
++}
++
++clock() { echo "$1" > $CS/current_clocksource; [ "$(cat $CS/current_clocksource)" = "$1" ]; }
++
++count() {
++  echo 0 > $T/function_profile_enabled
++  echo 'acpi_pm_read*' > $T/set_ftrace_filter
++  echo 1 > $T/function_profile_enabled
++}
++
++counted() {
++  echo 0 > $T/function_profile_enabled
++  cat $T/trace_stat/function* | awk '/acpi_pm_read/{h+=$2; t+=$3} END{printf " clockreads=%d clockus=%.0f", h, t}'
++  echo > $T/set_ftrace_filter
++}
++
++run() {
++  local clk=$1 what=$2 c s r column=5
++  case $what in *read) column=1 ;; esac
++  empty "$what"
++  clock "$clk"
++  [ "$clk" != acpi_pm ] || count
++  r=$(requests $column) s=$(switches) c=$(busy)
++  # shellcheck disable=SC2046
++  fio --name=x --ioengine=io_uring $(job "$what") --output-format=json --output=/run/o.json
++  c=$(( $(busy) - c )) s=$(( $(switches) - s )) r=$(( $(requests $column) - r ))
++  echo -n "$label $clk $what cpums=$c ctx=$s requests=$r MiBs=$(sed -n '/^{/,$p' /run/o.json | jq '.jobs[0] | (.write.bw + .read.bw) / 1024 | floor')"
++  [ "$clk" != acpi_pm ] || counted
++  echo
++}
++
++layers() {
++  local what=$1
++  empty "$what"
++  clock tsc
++  # shellcheck disable=SC2046
++  perf record --quiet --all-cpus --call-graph fp --event cpu-clock --freq 1999 --output /run/p.data -- \
++    fio --name=x --ioengine=io_uring $(job "$what") --output=/run/o.txt > /dev/null 2>&1
++  perf script --input /run/p.data --fields comm,ip,sym 2> /dev/null | awk -v head="$label layers $what" -f /etc/layers.awk
++  rm /run/p.data
++}
++
++one() {
++  label=$1
++  shift
++  up "$@"
++  for clk in acpi_pm tsc; do run $clk write; run $clk read; done
++  layers write
++  layers read
++  down
++}
++
++raw() {
++  label=disk-alone
++  for clk in acpi_pm tsc; do run $clk rawwrite; run $clk rawread; done
++  layers rawwrite
++  layers rawread
++  blkdiscard -f $A
++}
++
++fresh() {
++  clock acpi_pm
++  for n in 1 2 3 4 5 6; do
++    if [ $n = 4 ]; then
++      mkdir -p /run/touch
++      mount -t tmpfs -o size=100% tmpfs /run/touch
++      dd if=/dev/zero of=/run/touch/f bs=1M count="$(awk '/^MemAvailable/{print int($2/1024)-600}' /proc/meminfo)" status=none
++      umount /run/touch
++    fi
++    label=memory-round-$n
++    up 1 J 4096 xxhash - ""
++    run acpi_pm write
++    down
++  done
++}
+diff --git a/monados/modules/disks/benchmark/trial/reopen.nix b/monados/modules/disks/benchmark/trial/reopen.nix
+new file mode 100644
+index 000000000..0fcadb2d3
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/reopen.nix
+@@ -0,0 +1,21 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import ./steps.nix {
++  name = "reopen";
++  script = ./reopen.sh;
++  limit = 900;
++  steps = [
++    "scattered 64M" "scattered 16M" "scattered 8M" "scattered 4M"
++    "btrfs 64M" "btrfs 16M" "btrfs 8M" "btrfs 4M"
++  ];
++  memory = 9000;
++  extra = { pkgs, ... }: {
++    boot.kernelModules = [ "dm_integrity" "configfs" "null_blk" ];
++    boot.extraModprobeConfig = "options null_blk nr_devices=0";
++    boot.supportedFilesystems.btrfs = true;
++    environment.systemPackages = [ pkgs.cryptsetup pkgs.fio pkgs.lvm2 ];
++    services.udev.extraRules = ''KERNEL=="nullb*|h|dm-*", OPTIONS+="nowatch"'';
++  };
++}
+diff --git a/monados/modules/disks/benchmark/trial/reopen.sh b/monados/modules/disks/benchmark/trial/reopen.sh
+new file mode 100644
+index 000000000..a166f5ccf
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/reopen.sh
+@@ -0,0 +1,42 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++set -euo pipefail
++load=$1 size=$2 C=/sys/kernel/config/nullb/h
++modprobe null_blk nr_devices=0
++modprobe dm_crypt
++mkdir $C
++for w in submit_queues=1 memory_backed=1 blocksize=512 queue_mode=2 irqmode=0 size=163840; do echo "${w#*=}" >$C/"${w%=*}"; done
++on() { echo 1 >$C/power; dev=/dev/$([ -e /dev/h ] && echo h || echo nullb"$(cat $C/index)"); udevadm settle; }
++slow() { for w in irqmode=2 completion_nsec=8000000 hw_queue_depth=1 rotational=1; do echo "${w#*=}" >$C/"${w%=*}"; done; }
++parts() { local g=2097152; dmsetup create s --table "0 $((64 * g)) linear $dev 0"; dmsetup create f --table "0 $((90 * g)) linear $dev $((64 * g))"; }
++opened() { integritysetup open "/dev/mapper/$1" "i$1"; }
++gone() { for d in c is if s f; do for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e /dev/mapper/$d ] || break; dmsetup remove --force $d 2>/dev/null || sleep 0.2; done; done; }
++now() { date +%s%N; }
++on; parts
++for d in s f; do integritysetup format --batch-mode --no-wipe --journal-size "$size" --sector-size 4096 /dev/mapper/$d; integritysetup open --integrity-recalculate /dev/mapper/$d i$d; done
++for d in s f; do until dmsetup status i$d | awk '{exit !($6 == "-" || $6 + 0 >= $5 + 0)}'; do sleep 1; done; done
++case $load in
++scattered)
++  for d in is if; do fio --name=x --filename=/dev/mapper/$d --rw=randwrite --norandommap --bs=4k --direct=1 --iodepth=64 --ioengine=libaio --rate_iops=40000 --time_based --runtime=20 >/dev/null 2>&1 & done
++  sleep 4 ;;
++btrfs)
++  head -c 64 /dev/urandom >/run/key
++  cryptsetup luksFormat --batch-mode --sector-size 4096 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/mapper/if /run/key
++  cryptsetup open --key-file /run/key /dev/mapper/if c
++  mkfs.btrfs --quiet --csum xxhash /dev/mapper/c; mkdir -p /m; mount -o noatime /dev/mapper/c /m
++  fio --name=fill --filename=/m/db --rw=write --bs=1M --size=1500M --end_fsync=1 >/dev/null
++  fio --name=db --filename=/m/db --rw=randwrite --bs=8k --size=1500M --fdatasync=8 --numjobs=2 --time_based --runtime=40 >/dev/null 2>&1 &
++  fio --name=small --directory=/m --rw=write --bs=4k --filesize=16k --nrfiles=4000 --numjobs=1 --time_based --runtime=40 >/dev/null 2>&1 &
++  sleep 15 ;;
++esac
++echo 0 >$C/power
++wait || true
++umount --lazy /m 2>/dev/null || true
++sleep 1; gone; slow; on; parts
++t=$(now)
++for d in s f; do { opened $d; echo "REOPEN $load $size leg-$d $(($(($(now) - t)) / 1000000)) ms"; } & done
++wait
++awk -v l="$load" -v s="$size" '{printf "REOPEN %s %s disk read %.1f MiB in %d requests, wrote %.1f MiB in %d\n", l, s, $3/2048, $1, $7/2048, $5}' "/sys/block/$(basename "$dev")/stat"
++gone; echo 0 >$C/power; rmdir $C
+diff --git a/monados/modules/disks/benchmark/trial/rest.nix b/monados/modules/disks/benchmark/trial/rest.nix
+new file mode 100644
+index 000000000..a593176d4
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/rest.nix
+@@ -0,0 +1,36 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++let
++  disk = {
++    size = 65536;
++    driveConfig.driveExtraOpts = {
++      cache = "unsafe";
++      "detect-zeroes" = "unmap";
++      discard = "unmap";
++    };
++  };
++in
++import ./steps.nix {
++  name = "rest";
++  script = ./rest.sh;
++  limit = 900;
++  steps = [ "sizes" "legs" "stacks" "idle" "fsync" "commit" "line" "rename" ];
++  extra = { pkgs, ... }: {
++    boot = {
++      kernelModules = [ "dm_integrity" "raid1" "dm_crypt" "btrfs" ];
++      supportedFilesystems.btrfs = true;
++      swraid = {
++        enable = true;
++        mdadmConf = "AUTO -all\nPROGRAM /run/current-system/sw/bin/true";
++      };
++    };
++    environment.systemPackages = [ pkgs.cryptsetup pkgs.btrfs-progs pkgs.mdadm pkgs.e2fsprogs ];
++    services.udev.extraRules = ''KERNEL=="vd[b-l]|dm-*|md*", OPTIONS+="nowatch"'';
++    virtualisation = {
++      emptyDiskImages = builtins.genList (_: disk) 11;
++    };
++  };
++  memory = 2048;
++}
+diff --git a/monados/modules/disks/benchmark/trial/rest.sh b/monados/modules/disks/benchmark/trial/rest.sh
+new file mode 100644
+index 000000000..6d8399986
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/rest.sh
+@@ -0,0 +1,95 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++set -euo pipefail
++last=/run/last
++used() { sync; echo 3 >/proc/sys/vm/drop_caches; sleep 1; now; }
++now() {
++  local pcp; pcp=$(awk '/^ *count:/{s+=$2} END{print s*4}' /proc/zoneinfo)
++  awk -v p="$pcp" '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{print t-a-p}' /proc/meminfo
++}
++say() { local u; u=$(used); printf 'MEM %-34s used %7d KiB  delta %+7d  bufio %s\n' "$1" "$u" $((u - $(cat $last 2>/dev/null || echo "$u"))) "$(cat /sys/module/dm_bufio/parameters/current_allocated_bytes)"; echo "$u" >$last; }
++iset() { integritysetup "$@"; }
++format() { local d=$1; shift; dd if=/dev/zero of="$d" bs=1M count=70 oflag=direct status=none; iset format --batch-mode --no-wipe --sector-size 4096 "$@" "$d"; }
++stat_of() { local n; n=$(basename "$(readlink -f "$1")"); awk '{print $7*512, $5, $16}' "/sys/block/$n/stat"; }
++reads_of() { awk '{print $3*512}' "/sys/block/$1/stat"; }
++case $1 in
++sizes)
++  say base
++  for p in "b default" "c 32M" "d 16M" "e 8M" "f 4M" "g 1M"; do
++    read -r d js <<<"$p"; f=(); [ "$js" = default ] || f=(--journal-size "$js")
++    format /dev/vd$d "${f[@]}"
++    r=$(reads_of vd$d); iset open --allow-discards /dev/vd$d m$d; r=$(($(reads_of vd$d) - r))
++    echo "vd$d $js: $(iset dump /dev/vd$d | grep -E 'journal_sections|provided' | xargs) read at open $r bytes; $(dmsetup table m$d | cut -d' ' -f3-)"
++    say "open, journal $js"
++  done
++  for d in b c d e f g; do iset close m$d; done; say "all closed"
++  ;;
++legs)
++  n=0
++  for d in b c d e f g h i; do
++    format /dev/vd$d; iset open --allow-discards /dev/vd$d m$d; n=$((n + 1))
++    case $n in 1 | 2 | 4 | 6 | 8) say "$n legs open, 64 MiB each" ;; esac
++  done
++  iset close mi; say "7 legs"
++  iset open --allow-discards --integrity-bitmap-mode /dev/vdi mi; say "8th in bitmap mode"
++  iset close mi; say "7 legs again"
++  before=$(now); blkdiscard /dev/mapper/mh; echo "tags of one leg of 64 GiB all touched: bufio $(cat /sys/module/dm_bufio/parameters/current_allocated_bytes) bytes of max $(cat /sys/module/dm_bufio/parameters/max_cache_size_bytes), used $(($(now) - before)) KiB more before drop"
++  say "after drop_caches"
++  for d in b c d e f g h; do iset close m$d; done; say "all closed"
++  modprobe zram; echo 4G >/sys/block/zram0/disksize; say "zram of 4 GiB, its table"; echo 1 >/sys/block/zram0/reset
++  ;;
++stacks)
++  head -c 64 /dev/urandom >/run/key
++  up() {
++    local s=$1 mode=$2 js=$3; shift 3; local legs=() d
++    for d in "$@"; do
++      if [ "$mode" = plain ]; then dd if=/dev/zero of=/dev/vd$d bs=1M count=70 oflag=direct status=none; legs+=(/dev/vd$d); continue; fi
++      f=(); [ "$js" = default ] || f=(--journal-size "$js"); format /dev/vd$d "${f[@]}"
++      o=(); [ "$mode" = B ] && o=(--integrity-bitmap-mode); iset open --allow-discards "${o[@]}" /dev/vd$d i$d
++      blkdiscard /dev/mapper/i$d; legs+=(/dev/mapper/i$d)
++    done
++    [ "$s" = P ] && say "P legs (none)"
++    mdadm --create /dev/md/$s --run --level=1 --raid-devices=2 --size=4G --assume-clean --bitmap=internal --metadata=1.2 "${legs[@]:0:2}" 2>&1 | tail -1
++    [ ${#legs[@]} -lt 3 ] || mdadm /dev/md/$s --add-spare "${legs[2]}"
++    [ "$s" = P ] && say "P md"
++    cryptsetup luksFormat --batch-mode --sector-size 4096 --luks2-metadata-size 64k --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/md/$s /run/key
++    cryptsetup open --allow-discards --key-file /run/key /dev/md/$s c$s
++    [ "$s" = P ] && say "P LUKS"
++    mkfs.btrfs --quiet --csum xxhash /dev/mapper/c$s; mkdir -p /mnt/$s; mount -o noatime,compress=zstd:1 /dev/mapper/c$s /mnt/$s
++    [ "$s" = P ] && say "P btrfs"
++    mkdir /mnt/$s/j; chattr +C /mnt/$s/j; dd if=/dev/urandom of=/mnt/$s/j/log bs=1M count=8 status=none
++  }
++  say start
++  up P plain - k l
++  up A J default b c j
++  up B J 8M d e
++  up C J default f g; echo 0 >/sys/block/$(basename "$(readlink -f /dev/md/C)")/md/safe_mode_delay
++  up D B default h i
++  say "four stacks with integrity (9 legs)"
++  grep . /sys/block/md*/md/safe_mode_delay; cat /proc/mdstat
++  sync
++  ;;
++idle | fsync | commit | line | rename)
++  snap() { for x in "P /dev/md/P vdk vdl" "A /dev/md/A vdb vdc vdj" "B /dev/md/B vdd vde" "C /dev/md/C vdf vdg" "D /dev/md/D vdh vdi"; do
++    read -r s md rest <<<"$x"; echo "$s md $(stat_of "$md")"; for d in $rest; do [ "$s" = P ] || echo "$s leg-$d $(stat_of /dev/mapper/i${d#vd})"; echo "$s $d $(stat_of /dev/$d)"; done; done; }
++  diff_of() { paste -d' ' "$1" "$2" | awk -v e="$3" -v n="$4" '{printf "%-32s %s %-8s %9.1f KiB %6.1f writes %5.1f flushes\n", e, $1, $2, ($8-$3)/1024/n, ($9-$4)/n, ($10-$5)/n}'; }
++  r=3
++  each() { for s in P A B C D; do "$@" & done; wait; }
++  synced() { dd if=/dev/urandom of=/mnt/$s/j/log bs=200 count=1 seek=$((i * 100)) conv=notrunc,fsync status=none; }
++  committed() { dd if=/dev/urandom of=/mnt/$s/j/log bs=200 count=1 seek=$((i * 200)) conv=notrunc status=none; sync -f /mnt/$s; }
++  left() { dd if=/dev/urandom of=/mnt/$s/j/log bs=200 count=1 seek=$((i * 300)) conv=notrunc status=none; }
++  after() { sync /mnt/$s/j/log; }
++  renamed() { echo "$i" >/mnt/$s/drift.new; mv /mnt/$s/drift.new /mnt/$s/drift; }
++  sleep 20; snap >/run/0
++  case $1 in
++  idle) r=1; sleep 120; name="idle for 120 s" ;;
++  fsync) for i in 1 2 3; do each synced; sleep 20; done; name="200 bytes, synced" ;;
++  commit) for i in 1 2 3; do each committed; sleep 20; done; name="200 bytes, a commit" ;;
++  line) for i in 1 2 3; do each left; sleep 75; each after; sleep 20; done; name="a line: left 75 s, then synced" ;;
++  rename) for i in 1 2 3; do each renamed; sleep 75; done; name="a file renamed over, left 75 s" ;;
++  esac
++  snap >/run/1; diff_of /run/0 /run/1 "$name" $r
++  ;;
++esac
+diff --git a/monados/modules/disks/benchmark/trial/stacks.sh b/monados/modules/disks/benchmark/trial/stacks.sh
+new file mode 100644
+index 000000000..7edcd14f4
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/stacks.sh
+@@ -0,0 +1,123 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++set -euo pipefail
++A=${A:-/dev/nullb0} B=${B:-/dev/nullb1}
++mkdir -p /mnt; K=/run/key; [ -e $K ] || head -c 64 /dev/urandom > $K
++flags(){ # mode -> integritysetup open flags
++  case $1 in J*) ;; B*) echo --integrity-bitmap-mode;; D*) echo --integrity-no-journal;; esac; }
++leg(){ # name dev mode
++  if [ "$3" = none ]; then echo "$2"; return; fi
++  local js=${3#?}
++  # shellcheck disable=SC2086
++  integritysetup format --batch-mode --no-wipe --sector-size 4096 ${js:+--journal-size ${js}M} "$2" >/dev/null
++  # shellcheck disable=SC2046
++  integritysetup open --allow-discards $(flags "$3") "$2" "$1" --integrity-recalculate
++  echo "/dev/mapper/$1"; }
++wait_recalc(){ for d in i0 i1; do [ -e /dev/mapper/$d ] || continue
++  until dmsetup status $d | awk '{exit !($6=="-" || $6+0>=$5+0)}'; do sleep 0.2; done; done; }
++luks(){ # dev flags
++  cryptsetup luksFormat --batch-mode --type luks2 --sector-size ${SS:-4096} --luks2-metadata-size 64k --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --key-file $K "$1"
++  # shellcheck disable=SC2086
++  cryptsetup open --allow-discards $2 --key-file $K "$1" c; }
++up(){ # legs mode cryptflags bitmap
++  local legs=$1 mode=$2 cf=$3 bm=$4 a b dev
++  if [ "$legs" = bt2 ]; then
++    for n in 0 1; do d=$A; [ $n = 0 ] || d=$B
++      cryptsetup luksFormat --batch-mode --type luks2 --sector-size ${SS:-4096} --luks2-metadata-size 64k --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --key-file $K $d
++      # shellcheck disable=SC2086
++      cryptsetup open --allow-discards $cf --key-file $K $d c$n; done
++    mkfs.btrfs -f --csum "${CSUM:-xxhash}" -d raid1 -m raid1 /dev/mapper/c0 /dev/mapper/c1 >/dev/null
++    mount -o noatime /dev/mapper/c0 /mnt; return; fi
++  if [ "$legs" = plain1 ]; then dev=$A
++  else
++    a=$(leg i0 $A "${mode%:*}"); wait_recalc
++    if [ "$legs" = 1 ]; then mdadm --create /dev/md/s --run --force --level=1 --raid-devices=1 --assume-clean --bitmap="$bm" "$a" 2>/dev/null
++    else b=$(leg i1 $B "${mode#*:}"); wait_recalc; mdadm --create /dev/md/s --run --level=1 --raid-devices=2 --assume-clean --bitmap="$bm" "$a" ${WM:+--write-mostly} "$b" 2>/dev/null; fi
++    dev=/dev/md/s
++  fi
++  luks $dev "$cf"
++  mkfs.btrfs -f --csum "${CSUM:-xxhash}" /dev/mapper/c >/dev/null
++  mount -o noatime /dev/mapper/c /mnt; }
++down(){ ! mountpoint --quiet /mnt || umount /mnt; for m in c c0 c1; do [ ! -e /dev/mapper/$m ] || cryptsetup close $m; done; [ ! -e /dev/md/s ] || mdadm --stop /dev/md/s 2>/dev/null; udevadm settle
++  for d in i0 i1; do [ ! -e /dev/mapper/$d ] || integritysetup close $d; done; blkdiscard -f $A; blkdiscard -f $B; }
++warm(){ mkdir -p /run/w; mount -t tmpfs -o size=${1:-4800}M tmpfs /run/w; dd if=/dev/zero of=/run/w/x bs=1M count=${1:-4800} status=none; umount /run/w; }
++held(){ [ -z "${HELD:-}" ] || echo 1 > /sys/block/$(basename $B)/queue/rotational; }
++busy(){ awk '/^cpu /{print $2+$3+$4+$7+$8}' /proc/stat; }
++steal(){ awk '/^cpu /{print $9}' /proc/stat; }
++ctx(){ awk '/^ctxt/{print $2}' /proc/stat; }
++wr(){ awk '{print $7}' /sys/block/nullb0/stat; }
++F(){ fio --name=x --filename=/mnt/f --size=${SIZE:-1G} --ioengine=io_uring --output-format=json --output=/run/o.json "$@"; }
++get(){ sed -n '/^{/,$p' /run/o.json | jq -r "$1"; }
++rd(){ awk '{s+=$1} END{print s}' /sys/block/nullb[01]/stat; }
++R="--bs=4k --direct=1 --time_based --runtime=${SEC:-2}"
++measure(){ local c s t; t=$(steal)
++  sync; echo 3 > /proc/sys/vm/drop_caches; c=$(busy)
++  F --rw=write --bs=1M --end_fsync=1; echo -n " lw=$(get '.jobs[0].write.bw/1024|floor') lwcpu=$(( ($(busy)-c)*10 ))"
++  echo 3 > /proc/sys/vm/drop_caches; c=$(busy)
++  F --rw=read --bs=1M --iodepth=16 --invalidate=1; echo -n " lr=$(get '.jobs[0].read.bw/1024|floor') lrcpu=$(( ($(busy)-c)*10 ))"
++  # shellcheck disable=SC2086
++  s=$(ctx); t2=$(rd); F $R --rw=randread --iodepth=1 --lat_percentiles=1; echo -n " lat50=$(get '.jobs[0].read.clat_ns.percentile["50.000000"]/1000') lat99=$(get '.jobs[0].read.clat_ns.percentile["99.000000"]/1000') ctx=$(( ($(ctx)-s)*100 / $(get '.jobs[0].read.total_ios') )) full50=$(get '.jobs[0].read.lat_ns.percentile["50.000000"]/1000') devreads=$(( ($(rd)-t2)*100 / $(get '.jobs[0].read.total_ios') ))"
++  # shellcheck disable=SC2086
++  F $R --rw=randread --iodepth=32; echo -n " rr=$(get '.jobs[0].read.iops|floor')"
++  # shellcheck disable=SC2086
++  F $R --rw=randread --iodepth=8 --numjobs=4 --group_reporting; echo -n " rr4=$(get '.jobs[0].read.iops|floor') rr4lat99=$(get '.jobs[0].read.clat_ns.percentile["99.000000"]/1000')"
++  # shellcheck disable=SC2086
++  F $R --rw=randwrite --iodepth=32; echo -n " rw=$(get '.jobs[0].write.iops|floor')"; rm /mnt/f; sync
++  s=$(wr)
++  # shellcheck disable=SC2086
++  F $R --rw=write --iodepth=1 --fdatasync=1 --fallocate=none; echo -n " sw=$(get '.jobs[0].write.iops|floor') swKiB=$(( ($(wr)-s)/2 / $(get '.jobs[0].write.total_ios') ))"; echo -n " steal=$(( $(steal)-t ))"; rm /mnt/f; echo; }
++one(){ # label legs mode flags bitmap csum
++  CSUM=$6 up "$2" "$3" "$4" "$5"; echo -n "$CLK $1"; measure; down; }
++
++written(){ awk '{print $7/2048}' "/sys/block/$(basename "$1")/stat"; }
++flushes(){ awk '{print $16}' "/sys/block/$(basename "$1")/stat"; }
++share(){ awk -v a="$1" -v b="$2" -v n="$3" 'BEGIN{printf "%.2f", (b-a)/n}'; }
++counted(){ local w f ops label=$1
++  CSUM=$6 up "$2" "$3" "$4" "$5"; sync; sleep 7
++  w=$(written $A); f=$(flushes $A)
++  F --bs=4k --rw=write --iodepth=1 --fdatasync=1 --fallocate=none --number_ios=2000; sync; ops=$(get '.jobs[0].write.total_ios')
++  umount /mnt; mount -o noatime "$(up_mount)" /mnt
++  echo -n "$label syncedKiB=$(awk -v a="$w" -v b="$(written $A)" -v n="$ops" 'BEGIN{printf "%.1f", (b-a)*1024/n}') syncedflush=$(share "$f" "$(flushes $A)" "$ops")"
++  rm /mnt/f; sync; w=$(written $A)
++  F --rw=write --bs=1M --end_fsync=1 --size=1G; umount /mnt; sync; mount -o noatime "$(up_mount)" /mnt
++  echo " bulkMiB=$(share "$w" "$(written $A)" 1)"; down; }
++up_mount(){ if [ -e /dev/mapper/c ]; then echo /dev/mapper/c; else echo /dev/mapper/c0; fi; }
++rebuilt(){ local m t; echo "$1" > /proc/sys/dev/raid/speed_limit_max; up 2 J16 "" internal
++  m=/sys/block/$(basename "$(readlink -f /dev/md/s)")/md
++  mdadm /dev/md/s --fail /dev/mapper/i1 2>/dev/null; sleep 1; mdadm /dev/md/s --remove /dev/mapper/i1 2>/dev/null; mdadm --zero-superblock /dev/mapper/i1
++  F --rw=randwrite --bs=4k --direct=1 --time_based --runtime=3 --iodepth=1; echo -n "cap-$1 before99=$(get '.jobs[0].write.clat_ns.percentile["99.000000"]/1000')"
++  t=$(date +%s%N); mdadm /dev/md/s --add-spare /dev/mapper/i1 2>/dev/null
++  F --rw=randwrite --bs=4k --direct=1 --time_based --runtime=3 --iodepth=1; echo -n " during99=$(get '.jobs[0].write.clat_ns.percentile["99.000000"]/1000')"
++  until [ "$(cat "$m/degraded")" = 0 ]; do sleep 0.05; done
++  echo " rebuildms=$(( ($(date +%s%N)-t)/1000000 ))"; down; }
++trimmed(){ local w f t; CSUM=xxhash up 1 J16 "" internal; mount -o "remount,$1" /mnt
++  for i in $(seq 1500); do head -c 256K /dev/urandom > "/mnt/$i"; done; sync; rm /mnt/*[02468]; sync
++  w=$(written $A); f=$(flushes $A); sleep 150
++  echo -n "$1 idleMiB=$(share "$w" "$(written $A)" 1) idleflush=$(share "$f" "$(flushes $A)" 1)"
++  w=$(written $A); f=$(flushes $A); t=$(date +%s%N); fstrim /mnt
++  echo " fstrimMiB=$(share "$w" "$(written $A)" 1) fstrimflush=$(share "$f" "$(flushes $A)" 1) fstrimms=$(( ($(date +%s%N)-t)/1000000 ))"; down; }
++seldom(){ # label legs mode flags bitmap csum: what one synced 4 KiB writes after 15 s of silence
++  local w f n label=$1
++  CSUM=$6 up "$2" "$3" "$4" "$5"; mount -o remount,commit=600 /mnt
++  dd if=/dev/urandom of=/mnt/i bs=4k count=8 conv=fsync status=none; sync; sleep 20; w=$(written $A); f=$(flushes $A)
++  for n in 1 2 3 4; do dd if=/dev/urandom of=/mnt/i bs=4k count=1 seek="$n" conv=notrunc,fdatasync status=none; sleep 15; done
++  echo "$label seldomKiB=$(awk -v a="$w" -v b="$(written $A)" 'BEGIN{printf "%.0f", (b-a)*1024/4}') seldomflush=$(share "$f" "$(flushes $A)" 4)"; down; }
++
++hdd(){ awk -v f="$1" '{print $f}' "/sys/block/$(basename "$B")/stat"; }
++programs(){ mkdir -p /run/p; mount -t tmpfs tmpfs /run/p; cp --archive "$(< /etc/programs)" /run/p/programs; du --summarize --bytes /run/p/programs | awk '{print $1/1048576}' > /run/psize; }
++few(){ # label legs mode flags bitmap csum: what a server writes, programs and a large file, and the requests each costs the second disk
++  local t q k i
++  CSUM=$6 up "$2" "$3" "$4" "$5"; [[ $1 == plain* ]] || mount -o remount,compress=zstd:1 /mnt; sync; echo 3 > /proc/sys/vm/drop_caches
++  echo -n "$CLK $1"
++  for i in 1 2; do
++    q=$(hdd 5) k=$(hdd 7) t=$(date +%s%N); cp --archive /run/p/programs "/mnt/p$i"; sync
++    echo -n " pw=$(awk -v n="$(($(date +%s%N) - t))" -v s="$(< /run/psize)" 'BEGIN{printf "%.1f", s / (n / 1e9)}') pwreq=$(($(hdd 5) - q)) pwhdd=$((($(hdd 7) - k) / 2048))"
++  done
++  rm -r /mnt/p1 /mnt/p2; sync; sleep 2
++  for i in 1 2; do
++    q=$(hdd 5); F --rw=write --bs=1M --end_fsync=1; echo -n " lw=$(get '.jobs[0].write.bw/1024|floor') lwreq=$(($(hdd 5) - q))"; rm /mnt/f; sync
++  done
++  # shellcheck disable=SC2086
++  F $R --rw=write --iodepth=1 --fdatasync=1 --fallocate=none; echo " sw=$(get '.jobs[0].write.iops|floor')"; rm /mnt/f; down; }
+diff --git a/monados/modules/disks/benchmark/trial/steps.nix b/monados/modules/disks/benchmark/trial/steps.nix
+new file mode 100644
+index 000000000..6c0842762
+--- /dev/null
++++ b/monados/modules/disks/benchmark/trial/steps.nix
+@@ -0,0 +1,43 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ name, script, steps, limit, memory, extra }:
++{ ... }: {
++  inherit name;
++
++  globalTimeout = 60 * 60;
++
++  qemu.forceAccel = true;
++
++  nodes.m = {
++    imports = [ extra ];
++
++    networking.useDHCP = false;
++
++    virtualisation = {
++      cores = 4;
++      graphics = false;
++      memorySize = memory;
++      vlans = [ ];
++      writableStore = false;
++    };
++  };
++
++  testScript = ''
++    import json
++
++    found: dict[str, object] = {}
++    m.start()
++    m.wait_for_unit("multi-user.target")
++    for step in json.loads("""${builtins.toJSON steps}"""):
++        status, said = m.execute(
++            f"timeout ${toString limit} bash ${script} {step} 2>&1",
++            timeout=${toString (limit + 60)},
++        )
++        found[step] = {"exit": status, "lines": said.splitlines()}
++        print(f"RESULT {step} exit {status}\n{said}", flush=True)
++        (driver.out_dir / "${name}.run.json").write_text(json.dumps(found, indent=2))
++    (driver.out_dir / "${name}.md").write_text("trial")
++  '';
++}
