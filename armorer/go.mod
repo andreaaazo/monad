@@ -7,8 +7,8 @@ module github.com/andreaaazo/monad/armorer
 go 1.27
 
 require (
-	github.com/chromedp/cdproto v0.161.4
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.7
+	github.com/chromedp/chromedp v0.25.0
 	github.com/google/jsonschema-go v0.4.4
 )
 
