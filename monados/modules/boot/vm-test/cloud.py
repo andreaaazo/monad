@@ -17,7 +17,6 @@ from steps import (
     PERSISTED,
     PERSON,
     QUERY,
-    REBOOTS,
     SSH,
     TRIAL,
     UNWRITTEN,
@@ -34,6 +33,7 @@ from steps import (
     keep,
     on_trial,
     panic,
+    restarts_by_panic,
     special,
     visit,
 )
@@ -233,7 +233,7 @@ def panics_closed(
 ) -> None:
     on_trial(machine, client, special(machine, server, "panics"))
     machine.reboot()
-    hear(machine, REBOOTS, 90)
+    restarts_by_panic(machine, 90)
     unlocks(machine, server, "first", "a panic before the passphrase")
     greets(machine, client, "sudo journalctl --identifier=monad-guard")
 
@@ -253,7 +253,8 @@ def serves(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
     failed_in_part(machine)
     visit(client, address_of(machine, client), TRIAL, "visit")
     machine.succeed("sync")
-    panic(machine, REBOOTS)
+    panic(machine)
+    restarts_by_panic(machine, 60)
     unlocks(machine, serving, "second", "a panic of a server that runs")
     visit(client, address_of(machine, client), TRIAL, "visit", "visit")
     machine.succeed(f"{server.first}/bin/switch-to-configuration test")
