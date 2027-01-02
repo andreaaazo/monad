@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // The files are its own or the kernel's, and errors name them.
+//nolint:wrapcheck // The files are its own or the kernel's, and errors name them.
 package main
 
 import (

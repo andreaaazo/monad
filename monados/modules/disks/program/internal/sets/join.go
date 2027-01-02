@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step stays explicit, and each error names its command.
+//nolint:wrapcheck // Each error names its command.
 package sets
 
 import (
@@ -95,6 +95,7 @@ type Host struct {
 	Empty   func() error
 	Hand    Hander
 	Hide    Hider
+	Left    Runner
 	Now     func() time.Time
 	Probe   Runner
 	Read    Runner

@@ -400,7 +400,7 @@ keep_stick() {
   } || die "${EX_CANTCREAT}" "this folder cannot keep the public half of the key: ${device}"
 
   if [[ -n ${change} ]]; then
-    local -ra as_this_pc=(-c "user.name=${HOSTNAME}" -c "user.email=${HOSTNAME}" -c core.hooksPath=/dev/null)
+    local -ra as_this_pc=(-c "user.name=${HOSTNAME}" -c "user.email=${HOSTNAME}" -c core.hooksPath=/dev/null -c maintenance.auto=false)
     {
       "${git}" add --force -- "${device}" \
         && { "${git}" diff --cached --quiet -- "${device}" \

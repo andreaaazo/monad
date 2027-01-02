@@ -4,7 +4,7 @@
 
 // Package terminal asks the person.
 //
-//nolint:maintidx,wrapcheck // Each kind of question stays explicit; ask wraps every error.
+//nolint:wrapcheck // ask wraps every error.
 package terminal
 
 import (

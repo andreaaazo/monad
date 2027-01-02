@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,goconst,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,gocognit,goconst // Names and fixtures are the specification.
 package main
 
 import (
@@ -22,6 +22,10 @@ import (
 
 // TestTheWholeProgram is the command as its unit runs it, with a stand-in for Nix alone.
 func TestTheWholeProgram(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	device := trial.New(t)
 	device.Write("flake.nix", "{ }\n")
 	system := filepath.Join(device.State, "system")
@@ -75,6 +79,10 @@ func TestTheWholeProgram(t *testing.T) {
 //
 //nolint:paralleltest // Each case has an environment of its own.
 func TestSaysThatALookWasStopped(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const before = "It waits"
 
 	given := settings{Agent: "none", Folder: t.TempDir(), State: t.TempDir()}

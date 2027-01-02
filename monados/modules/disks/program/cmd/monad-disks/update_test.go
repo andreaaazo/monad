@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -67,7 +67,7 @@ func TestNoDiskEntersDuringAnUpdate(t *testing.T) {
 	t.Parallel()
 
 	for _, old := range []string{"", "/disk/b"} {
-		joins(t, &trial{old: old, holder: holder, changed: map[string]string{boots: ""}}, 65,
+		joins(t, &trial{old: old, holder: holder, heard: true}, 65,
 			"monad-disks: no disk can enter now: "+holder+" runs. Wait for its end, then type "+
 				"this command again\n", nil)
 		joins(t, &trial{old: old, unheld: errStep}, 70,

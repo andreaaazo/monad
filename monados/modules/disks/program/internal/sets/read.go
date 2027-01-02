@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step has one function, and each error names its command.
+//nolint:wrapcheck // Each error names its command.
 package sets
 
 import (
@@ -100,7 +100,7 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- 
 		return leftErr
 	}
 	read, unread := make(map[string][]string), make([]string, 0)
-	run := host.returning(layout, read)
+	run := host.returning(ctx, layout, read)
 	stayed := run.every(ctx, layout, false)
 	for held := run.next(unread); held != nil; held = run.next(unread) {
 		reading := run.reading(held, moves)
@@ -115,14 +115,20 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- 
 		}
 		moves <- adds
 		read[held.array] = reading.used
-		run = host.returning(layout, read)
+		run = host.returning(ctx, layout, read)
 		stayed = run.every(ctx, layout, false)
 	}
 	if len(unread) > 0 {
 		stayed = errStayed
 	}
 
-	return errors.Join(stayed, run.machine.failure, host.starts(ctx, layout, moves))
+	shut, startErr := host.starts(ctx, layout, moves)
+	failure := errors.Join(stayed, run.machine.failure, startErr)
+	if failure == nil && len(shut) > 0 {
+		host.Say("the data stay closed of ", strings.Join(shut, ", and of "))
+	}
+
+	return failure
 }
 
 func (host *Host) stopReading(ctx context.Context, layout *Layout, parts []*part) error {

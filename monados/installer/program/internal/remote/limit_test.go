@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:godoclint,maintidx,wrapcheck // Test names and fixtures are the executable specification.
+//nolint:godoclint,wrapcheck // Test names and fixtures are the executable specification.
 package remote
 
 import (

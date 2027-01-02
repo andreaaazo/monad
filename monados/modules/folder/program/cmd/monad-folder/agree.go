@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // As in putout.go.
+//nolint:wrapcheck // As in putout.go.
 package main
 
 import (

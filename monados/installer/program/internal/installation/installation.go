@@ -5,7 +5,7 @@
 // Package installation installs a host, and opens or mends one that is installed: from the ISO,
 // without a network, or in the cloud, from the PC of its owner.
 //
-//nolint:maintidx,wrapcheck // Each step stays explicit; work names the step that failed.
+//nolint:wrapcheck // work names the step that failed.
 package installation
 
 import (

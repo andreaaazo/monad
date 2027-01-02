@@ -4,7 +4,7 @@
 
 // Package machine reads what the installer must know of the machine.
 //
-//nolint:maintidx,wrapcheck // Each fact is read by one explicit function, which names what failed.
+//nolint:wrapcheck // Each function names what failed.
 package machine
 
 import (

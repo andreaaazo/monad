@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each word of a start by BIOS stays explicit; follow names the step.
+//nolint:wrapcheck // follow names the step.
 package installation
 
 import (

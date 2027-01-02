@@ -15,6 +15,7 @@ from queue import Empty
 from typing import TYPE_CHECKING
 
 from keyboard import TRACED, wait_for_keyboard
+from rest import LEAST, rests
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -223,6 +224,20 @@ DISKS = {
         "active",
     ),
 }
+ENTRY = {
+    "memory-of-who-enters": (
+        (
+            "cd /sys/fs/cgroup && for each in init.scope user.slice"
+            " system.slice system.slice/dbus-broker.service"
+            " system.slice/sshd.service"
+            " system.slice/systemd-journald.service"
+            " system.slice/systemd-logind.service;"
+            " do echo $(($(cat $each/memory.min) / 1048576)); done"
+            " | paste --serial --delimiters=' '"
+        ),
+        "32 96 96 16 32 32 16",
+    ),
+}
 HEALTH = {
     "greeting": (
         (
@@ -425,7 +440,7 @@ def forward_ssh(machine: QemuMachine) -> str:
     )[-1]
 
 
-def over_ssh(port: str, host: Host) -> Read:
+def over_ssh(machine: QemuMachine, port: str, host: Host) -> Read:
     state = Path(os.environ["XDG_CACHE_HOME"], "monados/vm", host.name)
     identity = state / "trial_key"
     identity.write_bytes(Path(host.key).read_bytes())
@@ -437,21 +452,25 @@ def over_ssh(port: str, host: Host) -> Read:
         host.ssh,
         *("-F", "none", "-i", str(identity), "-p", port, "-l", host.person),
         *("-o", "BatchMode=yes", "-o", f"ConnectTimeout={ATTEMPT.seconds}"),
+        *("-o", "ControlMaster=auto", "-o", f"ControlPath={state / 'way-in'}"),
+        *("-o", f"ControlPersist={ATTEMPT.seconds}"),
         *("-o", f"HostKeyAlias={host.name}", "-o", "IdentitiesOnly=yes"),
+        *("-o", f"ServerAliveInterval={ATTEMPT.seconds}"),
         *("-o", f"UserKnownHostsFile={known}", "127.0.0.1"),
     )
 
-    def read(_: str, command: str) -> str:
-        try:
-            done = subprocess.run(  # ruff: ignore[S603] # Every word is of this file.
-                (*client, command),
-                capture_output=True,
-                check=False,
-                text=True,
-                timeout=ANSWER.seconds,
-            )
-        except subprocess.TimeoutExpired:
-            return SILENT
+    def read(name: str, command: str) -> str:
+        with machine.nested(f"reading {name} over SSH"):
+            try:
+                done = subprocess.run(  # ruff: ignore[S603] # Every word is of this file.
+                    (*client, command),
+                    capture_output=True,
+                    check=False,
+                    text=True,
+                    timeout=ANSWER.seconds,
+                )
+            except subprocess.TimeoutExpired:
+                return SILENT
         return SILENT if done.returncode == UNREACHABLE else done.stdout.strip()
 
     return read
@@ -528,7 +547,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
         return on_the_console(machine), lambda: log_in(machine, host.person)
 
     port = forward_ssh(machine)
-    read = over_ssh(port, host)
+    read = over_ssh(machine, port, host)
     started, locked = SILENT, host.asks
 
     def unlock() -> None:
@@ -834,22 +853,27 @@ def main(
     if host.key:
         always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
-        always |= DISKS | {
-            "start-partitions-not-mounted": (
-                (
-                    f"for each in {host.starts};"
-                    " do mountpoint --quiet $each || echo $each; done"
+        always |= (
+            ENTRY
+            | DISKS
+            | {
+                "start-partitions-not-mounted": (
+                    (
+                        f"for each in {host.starts};"
+                        " do mountpoint --quiet $each || echo $each; done"
+                    ),
+                    "",
                 ),
-                "",
-            ),
-        }
+            }
+        )
 
     machine = create_machine(f"{host.command} {OPTIONS}")
     try:
         machine.start(allow_reboot=True)
         read, get_in = enter(machine, host)
         get_in()
-        wrong = compare(read, always)
+        wrong = rests(read, machine.log, ROOT) if host.memory == LEAST else []
+        wrong += compare(read, always)
         if host.desktop:
             wrong += compare(read, LEAN | FONTS)
             wrong += open_desktop(machine, read, host.person)

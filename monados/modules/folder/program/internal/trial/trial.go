@@ -4,7 +4,7 @@
 
 // Package trial gives the tests a device: a folder, and an agent that holds its key.
 //
-//nolint:gosec,maintidx // The tests give the names.
+//nolint:gosec // The tests give the names.
 package trial
 
 import (
@@ -105,7 +105,8 @@ func (device *Device) Forgets() {
 	}
 }
 
-// Git is what Git answers the owner, who types in their folder.
+// Git is what Git answers the owner, who types in their folder. Its maintenance ends with it, so
+// that a test may copy the history.
 func (device *Device) Git(words ...string) string {
 	device.tb.Helper()
 
@@ -296,7 +297,11 @@ func (device *Device) typed(words ...string) *exec.Cmd {
 	git := exec.CommandContext(device.tb.Context(), "git", append([]string{
 		"-C", device.Folder, "-c", "user.name=owner", "-c", "user.email=owner@example.org",
 	}, words...)...)
-	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
+	git.Env = []string{
+		"GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=maintenance.autoDetach",
+		"GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_VALUE_0=false", "HOME=/var/empty",
+		"PATH=" + os.Getenv("PATH"),
+	}
 
 	return git
 }

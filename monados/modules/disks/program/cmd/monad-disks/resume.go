@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each error says what it stops.
+//nolint:wrapcheck // Each error says what it stops.
 package main
 
 import (
@@ -58,7 +58,7 @@ func (held *vigil) round(ctx context.Context) (again bool, failure error) {
 	if declared, readErr := sets.Declared(held.host.Files); readErr == nil {
 		held.layout = declared
 	}
-	if failure = held.host.Bars(held.layout); failure != nil {
+	if failure = held.host.Bars(ctx, held.layout); failure != nil {
 		held.pause, held.rest = eachTry, 0
 
 		return true, failure

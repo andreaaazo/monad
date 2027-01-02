@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // As in restore.go.
+//nolint:wrapcheck // As in restore.go.
 package restore
 
 import (

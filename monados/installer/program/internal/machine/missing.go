@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each kind of set is asked by one explicit function; Missing names it.
+//nolint:wrapcheck // Missing names it.
 package machine
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx,testpackage // The programs are stand-ins, their words fixtures.
+//nolint:goconst,gosec,testpackage // The programs are stand-ins, their words fixtures.
 package tunnel
 
 import (

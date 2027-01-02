@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step stays explicit; walk names the step that failed.
+//nolint:wrapcheck // walk names the step that failed.
 package installation
 
 import (

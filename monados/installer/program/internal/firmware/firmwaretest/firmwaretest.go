@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package firmwaretest makes the variables of a firmware for the tests.
-//
-//nolint:maintidx // Each list is made by one explicit function.
 package firmwaretest
 
 import (

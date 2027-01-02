@@ -50,7 +50,7 @@
             ]
         );
         workstation = session (machine { }) "login" ? monad-disks;
-        asks = lib.hasInfix "hear /run/current-system/sw/bin/monad-boot stays" greeting;
+        asks = lib.hasInfix "hear /etc/monad-disks/start-program left-to-type " greeting;
         inherits = lib.hasInfix ":$PATH" greeting;
       };
       expected = {

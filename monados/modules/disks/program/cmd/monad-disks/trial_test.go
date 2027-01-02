@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -67,7 +67,8 @@ const (
 	signatures  = "wipefs --noheadings --output TYPE /disk/e"
 	stopE       = "systemctl stop /boot/esp-4 systemd-fsck@e.service"
 	spreadData  = "btrfs balance start -d /persist/large"
-	asksTrial   = "read | /run/booted-system/sw/bin/monad-boot stays"
+	asksTrial   = "read | /" + boots + " stays"
+	boots       = "etc/monad-disks/start-program"
 	takeFast    = "mdadm /dev/md_fast --remove /dev/dm-9"
 	tryFast     = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem   = "sgdisk --pretend --new=2 --info=2 /disk/e"
@@ -118,6 +119,7 @@ type trial struct {
 	pace    time.Duration
 	met     sets.Met
 	ended   bool
+	heard   bool
 }
 
 type gift struct {
@@ -194,9 +196,8 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
 		},
-		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
-			return step(ctx, "read", words...)
-		},
+		Left:  wordIn(os.DirFS(root)),
+		Read:  test.reads(step),
 		Probe: runner(step),
 		Run:   runner(step),
 		Say:   sayer(lock, &seen),
@@ -292,6 +293,17 @@ func (test *trial) goesOn(t *testing.T) {
 
 func (test *trial) mute(line string) bool {
 	return test.hangs != "" && strings.HasPrefix(line, test.hangs)
+}
+
+// reads keeps the question to what starts the server only for a test of it.
+func (test *trial) reads(step sets.Runner) sets.Runner {
+	return func(ctx context.Context, _ string, words ...string) (string, error) {
+		if !test.heard && "read | "+strings.Join(words, " ") == asksTrial {
+			return "", nil
+		}
+
+		return step(ctx, "read", words...)
+	}
 }
 
 // stops takes the commands that fail one a line.

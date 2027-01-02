@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // As in meet.go.
+//nolint:gosec,wrapcheck // As in meet.go.
 package meet
 
 import (

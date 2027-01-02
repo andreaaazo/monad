@@ -6,9 +6,13 @@
   awake.enable = true;
   boot.server = {
     choice = config.monad.disks.startChoice;
+    disksProgram = config.monad.disks.program;
     partitions = config.monad.disks.startPartitions;
   };
-  disks = { inherit (config.monad.boot) startNotes; };
+  disks = {
+    inherit (config.monad.boot) startNotes;
+    startProgram = config.monad.boot.program;
+  };
   folder.carry = true;
   headless.enable = true;
   health.enable = true;

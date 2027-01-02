@@ -5,8 +5,6 @@
 // Package main asks on a terminal what the installer of an ISO asks of a new host
 // and of its new person, then prints the answers. It offers the real people that the
 // ISO carries, and those it is given. Only a test runs it: it is not in the ISO.
-//
-//nolint:maintidx // Each step stays explicit.
 package main
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,goconst,gosec,maintidx,testpackage // Stand-ins and fixtures.
+//nolint:cyclop,gocognit,goconst,gosec,testpackage // Stand-ins and fixtures.
 package tunnel
 
 import (

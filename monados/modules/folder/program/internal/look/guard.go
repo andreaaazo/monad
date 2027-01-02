@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosmopolitan,maintidx,wrapcheck // The owner reads the clock of this machine.
+//nolint:gosmopolitan,wrapcheck // The owner reads the clock of this machine.
 package look
 
 import (

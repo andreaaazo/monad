@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // The programs are the pinned ones, and name themselves.
+//nolint:gosec,wrapcheck // The programs are the pinned ones, and name themselves.
 package tunnel
 
 import (

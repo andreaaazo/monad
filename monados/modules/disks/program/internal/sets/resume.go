@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step has one function, and each error names its command.
+//nolint:wrapcheck // Each error names its command.
 package sets
 
 import (
@@ -236,11 +236,12 @@ func (run *renewal) unwatched(ctx context.Context) error {
 	return run.machine.unwilling(run.dead, run.parts)
 }
 
-// Bars says what of the kernel keeps a replace that was cut from going on. It reads no disk and
-// starts no program, as it is asked each minute, for days while another disk is missing.
-func (host *Host) Bars(layout *Layout) error {
+// Bars says what of the kernel keeps a replace that was cut from going on. It reads no disk, and
+// starts a program only when a restart is the step to name, as it is asked each minute, for days
+// while another disk is missing.
+func (host *Host) Bars(ctx context.Context, layout *Layout) error {
 	machine := look(host.Files, host.Namer)
-	machine.layout = layout
+	host.lays(ctx, machine, layout)
 	kept := machine.takeover(layout)
 	parts := machine.entering(layout, kept)
 	if parts == nil {
@@ -333,7 +334,7 @@ func (host *Host) vouches(
 	if asked.Old == nobody {
 		return nil
 	}
-	run, vouched := host.returning(layout, nil), []string(nil)
+	run, vouched := host.returning(ctx, layout, nil), []string(nil)
 	for _, held := range parts {
 		if !held.spare && len(run.machine.apart(held)) > 0 &&
 			run.alongside(ctx, held, asked.Beside[held.array]) {

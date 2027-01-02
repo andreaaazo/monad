@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // The words of Git.
+//nolint:goconst,gosec // The words of Git.
 package look_test
 
 import (

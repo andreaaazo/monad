@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,funlen,gocognit,gocritic,goconst,gosec,maintidx,wrapcheck // One story each.
+//nolint:cyclop,funlen,gocognit,gocritic,goconst,gosec,wrapcheck // One story each.
 package look_test
 
 import (

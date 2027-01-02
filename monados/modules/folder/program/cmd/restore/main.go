@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package main takes the folder of an owner's machines and people back from a stick.
-//
-//nolint:maintidx // The usage is its longest part.
 package main
 
 import (

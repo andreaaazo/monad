@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // One story each.
+//nolint:goconst // One story each.
 package look_test
 
 import (

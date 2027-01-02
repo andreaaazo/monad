@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,goconst,gosec,maintidx // Names and fixtures.
+//nolint:funlen,goconst,gosec // Names and fixtures.
 package main
 
 import (
@@ -310,6 +310,10 @@ func TestAFolderThatDoesNotEvaluateUpdatesNoServer(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestReadsWhereEachServerIs(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	for file, content := range map[string]string{
 		"devices/vader.json": `{"address":"192.0.2.1","identity":"` + vaderKey + `","version":1}`,

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:errcheck,goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:errcheck,goconst,gosec // Names and fixtures are the specification.
 package meet_test
 
 import (

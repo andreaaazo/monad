@@ -28,7 +28,7 @@ Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `h
 | `age.nix` | `age` and `age-keygen` alone, copied: nixpkgs has no smaller output |
 | `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server; `folder-stories`, forty random stories and forty of a thief |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server; `folder-stories{,-more}`, eighty random stories, half of a thief |
 
 ## How it works
 

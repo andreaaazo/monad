@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -13,8 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -199,8 +197,7 @@ func TestARecordRefusesWhatIsNotASet(t *testing.T) {
 func says(t *testing.T, files fs.FS, code int, want string) {
 	t.Helper()
 
-	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Now: today, Run: nil}
-	found, status := run(t.Context(), []string{"status"}, host, 1000)
+	found, status := run(t.Context(), []string{"status"}, hosted(files), 1000)
 	if found = regexp.MustCompile(soundStick).ReplaceAllString(found, ""); status != code ||
 		found != want {
 		t.Errorf("run(status) = %d, %q, want %d, %q", status, found, code, want)

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx,paralleltest // Each test has an environment of its own.
+//nolint:goconst,gosec,paralleltest // Each test has an environment of its own.
 package restore_test
 
 import (

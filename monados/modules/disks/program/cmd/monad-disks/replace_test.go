@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -134,6 +134,17 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 			*volume(entered(map[string]string{newLarge: "", "sys/class/block/dm-7/dm/name": ""})),
 		},
 	})
+}
+
+func TestReplaceGoesOnForAVersionThatTheDeadDiskAloneHeld(t *testing.T) {
+	t.Parallel()
+
+	whole, _, steps := attempt(t, mirror(nil))
+
+	code, text, seen := attempt(t, mirror(map[string]string{leftWord: isLeft}))
+	if whole != 0 || code != 0 || !slices.Equal(seen, steps) {
+		t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, steps)
+	}
 }
 
 func TestReplaceStrikesWhatWasWrittenDownInThePlaceOfTheDeadDisk(t *testing.T) {

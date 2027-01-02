@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -61,7 +61,7 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 			test.slots = map[int]string{1: "typed", 4: "key"}
 		}, slices.Concat(looks, opens)},
 		"while a version is on trial": {func(test *trial) {
-			test.changed[boots], test.fails = "", asksTrial
+			test.heard, test.fails = true, asksTrial
 		}, usual},
 		"whatever became of the fast data": {func(test *trial) {
 			test.changed[fast+"dev-dm-4/state"] = "faulty"

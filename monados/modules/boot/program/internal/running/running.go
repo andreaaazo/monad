@@ -5,7 +5,7 @@
 // Package running holds what tells which versions a server may keep: which one the guard of
 // its start sees, since when, what its disks took since, and which one a trial goes back to.
 //
-//nolint:gosec,maintidx,wrapcheck // The files are its own, and the kernel's errors name them.
+//nolint:gosec,wrapcheck // The files are its own, and the kernel's errors name them.
 package running
 
 import (

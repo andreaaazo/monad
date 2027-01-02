@@ -4,8 +4,6 @@
 
 // Package firmware reads the keys of Secure Boot, and says whether those of the machine
 // can join them.
-//
-//nolint:maintidx // Each list is read by one explicit function.
 package firmware
 
 import (

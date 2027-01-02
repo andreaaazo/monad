@@ -2,14 +2,16 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:dogsled,godoclint,gosec,maintidx // Names and fixtures are the specification.
+//nolint:dogsled,godoclint,gosec // Names and fixtures are the specification.
 package running
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"syscall"
@@ -217,6 +219,68 @@ func TestTheVersionThatWaitsForARestartIsNamed(t *testing.T) {
 	}
 }
 
+func TestWhatAnotherVersionWroteIsRead(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	for file, text := range recorded() {
+		err := errors.Join(os.MkdirAll(filepath.Dir(filepath.Join(root, file)), private),
+			os.WriteFile(filepath.Join(root, file), []byte(text), secret))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	guard, err := os.Open(filepath.Join(root, place, lock))
+
+	err = errors.Join(err, syscall.Flock(int(guard.Fd()), syscall.LOCK_EX))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { runtime.KeepAlive(guard) })
+
+	version, since, err := Watched(root)
+	back, startErr := Started(root)
+	kept, keptErr := Kept(root)
+	waiting, waitErr := Waits(root)
+	without, givenErr := Given(root)
+	broken, failErr := Failed(root)
+
+	got := fmt.Sprintln(version, int64(since), back, kept, waiting, without, broken)
+
+	err = errors.Join(err, startErr, keptErr, waitErr, givenErr, failErr)
+	if err != nil || got != "/nix/store/b 9 /nix/store/b [/nix/store/a /nix/store/b] "+
+		"[/nix/store/b] [a b] [c d]\n" {
+		t.Errorf("it reads %s: %v", got, err)
+	}
+}
+
+func TestWhatAnotherVersionReadsKeepsItsForm(t *testing.T) {
+	t.Parallel()
+
+	root, moments := t.TempDir(), regexp.MustCompile(`(?m)^\d+`)
+	guard, err := Hold(root)
+
+	err = errors.Join(err, guard.See(first), guard.See(second), Return(root, second),
+		Give(root, []string{"a", "b"}), Fail(root, []string{"c", "d"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for file, want := range recorded() {
+		text, readErr := os.ReadFile(filepath.Join(root, file))
+		if errors.Is(readErr, fs.ErrNotExist) && slices.Contains(mirrored(), file) {
+			continue
+		}
+
+		if moments.ReplaceAllString(string(text), "") != moments.ReplaceAllString(want, "") ||
+			readErr != nil {
+			t.Errorf("%s holds %q, not %q: %v", file, text, want, readErr)
+		}
+	}
+}
+
 func TestATrialNamesTheVersionBeforeIt(t *testing.T) {
 	t.Parallel()
 
@@ -257,6 +321,21 @@ func TestTheTimeIsThatOfLogind(t *testing.T) {
 	before, now, after := clock(t), Now(), clock(t)
 	if now < before || now > after {
 		t.Errorf("it is %s, not from %s to %s", now, before, after)
+	}
+}
+
+func mirrored() []string {
+	return []string{"run/monad-boot/kept", "run/monad-boot/waits"}
+}
+
+func recorded() map[string]string {
+	return map[string]string{
+		"run/monad-boot/guard":      "7 /nix/store/a\n9 /nix/store/b\n",
+		"run/monad-boot/kept":       "/nix/store/a\n/nix/store/b\n",
+		"run/monad-boot/returned":   "/nix/store/b",
+		"run/monad-boot/waits":      "/nix/store/b\n",
+		"run/monad-boot/without":    "a\nb",
+		"var/lib/monad-boot/failed": "c\nd",
 	}
 }
 
