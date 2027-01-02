@@ -11,7 +11,6 @@ from steps import (
     ENROLLED,
     PERSISTED,
     QUERY,
-    REBOOTS,
     RECOVERY,
     WRITES,
     enter,
@@ -22,6 +21,7 @@ from steps import (
     keep,
     mounted,
     panic,
+    restarts_by_panic,
     start,
 )
 
@@ -64,12 +64,14 @@ def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.succeed(WRITES.format(server.second), "sync")
     count_just_now(machine)
     for _ in range(IN_A_ROW):
-        panic(machine, REBOOTS)
+        panic(machine)
+        restarts_by_panic(machine, 60)
         machine.connected = False
         machine.wait_for_unit("multi-user.target")
         expect(machine, server, ("second", True), "a restart after a panic")
     machine.succeed(f"{RESTARTS} --grep 'The next panic stops this server'")
-    panic(machine, "end Kernel panic")
+    panic(machine)
+    hear(machine, "end Kernel panic", 60)
     machine.crash()
     start(machine)
     expect(machine, server, ("second", True), "after the last panic")

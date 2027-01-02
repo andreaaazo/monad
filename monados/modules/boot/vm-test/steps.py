@@ -55,7 +55,14 @@ FAULTS = {
     "key": "Permission denied (publickey)",
     "sudo": "sudo must be owned by uid 0",
 }
-REBOOTS = "Rebooting in 10 seconds"
+PANICS = (
+    "Kernel panic - not syncing",
+    "panic+0x",
+    "Kernel Offset: ",
+    "Rebooting in 10 seconds",
+)
+FIRMWARE = "BdsDxe: "
+RESTART, LATE = 10, 1
 TRIAL = "the value of the trial"
 DROPPED = 124
 
@@ -205,21 +212,37 @@ def failed_in_part(machine: QemuMachine) -> None:
 
 
 def hear(machine: QemuMachine, sentence: str, seconds: float) -> None:
-    wanted = CUT.join(map(re.escape, sentence))
+    hear_any(machine, (sentence,), seconds)
+
+
+def hear_any(
+    machine: QemuMachine, sentences: tuple[str, ...], seconds: float
+) -> None:
+    wanted = "|".join(CUT.join(map(re.escape, it)) for it in sentences)
+    named = " or ".join(sentences)
     said, end = "", time.monotonic() + seconds
-    with machine.nested(f"waiting for {sentence} on the console"):
+    with machine.nested(f"waiting for {named} on the console"):
         while not re.search(wanted, said):
             if time.monotonic() > end:
-                message = f"the console never said {sentence}"
+                message = f"the console never said {named}"
                 raise AssertionError(message)
             with suppress(Empty):
                 line = machine.last_lines.get(timeout=1)
                 said = f"{said}{line}\n"[-RECENT:]
 
 
-def panic(machine: QemuMachine, then: str) -> None:
+def panic(machine: QemuMachine) -> None:
     machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
-    hear(machine, then, 60)
+
+
+def restarts_by_panic(machine: QemuMachine, seconds: float) -> None:
+    hear_any(machine, PANICS, seconds)
+    panicked = time.monotonic()
+    hear(machine, FIRMWARE, RESTART + 20)
+    waited = time.monotonic() - panicked
+    if waited < RESTART - LATE:
+        message = f"a panic restarts in {waited:.1f} seconds, not {RESTART}"
+        raise AssertionError(message)
 
 
 def account(machine: QemuMachine) -> str:
