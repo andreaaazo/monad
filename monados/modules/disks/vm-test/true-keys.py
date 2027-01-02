@@ -22,6 +22,18 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 
+JOURNAL = "journal_sectors:16072"
+ON_THE_PARTNER = ["integrity-fast-1", "integrity-system-1"]
+
+
+def light(machine: QemuMachine) -> None:
+    legs = machine.succeed("dmsetup table --target integrity").splitlines()
+    others = sorted(leg.partition(":")[0] for leg in legs if JOURNAL not in leg)
+    if others != ON_THE_PARTNER:
+        message = f"only the partner has no journal of 8 MiB: {legs}"
+        raise AssertionError(message)
+
+
 def true_keys(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -31,6 +43,7 @@ def true_keys(
     recovery = install(installer, machine, scripts, stick)
 
     boot_whole(machine)
+    light(machine)
     pull_under_writes(machine, "c", LOGS)
     declare(machine, "c", "d")
     machine.succeed(ends_whole(replacing("c", "d", recovery)))
