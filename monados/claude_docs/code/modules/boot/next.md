@@ -19,11 +19,13 @@ The next command to type after a switch or a restart of a server, for a person a
 
 ## For a person
 
-- `monad-boot stays` prints it, and exits 65, unless the word is `nothing`: `nh os switch` for a version only tested, the restart for one
-  in `waits`, when it or one that stays runs, or once the guard died, `confirm` for one in its trial or of a write that did not end. When an
-  older one runs it names both ways on: what undoes the newer one never follows `type:`.
-- With 0 it may name one that did not stay, by its root; or say that no disk here holds the one that runs, with `confirm` or a new disk:
-  when the disks left take no write, only that helps.
+- `monad-boot stays` prints it: `nh os switch` for a version only tested, the restart for one in `waits`, when it or one that stays runs, or
+  once the guard died, `confirm` for one in its trial or of a write that did not end. When an older one runs it names both ways on: what
+  undoes the newer one never follows `type:`.
+- It exits 65, and no disk enters, while a restart may start another version: one tested or on trial, one that waits, and one written as the
+  last that is in a slot of a disk that is here.
+- Else 0, with its text all the same: one that did not stay, by its root; and the version that runs on no disk that is here, before one that
+  no disk here holds, or after a `confirm` that none took. When the disks left take no write, only a new one helps.
 - `status` says the same, and exits 0.
 - By 65 `join`, `replace` and `keep` refuse, a cut `replace` waits, and `monad-folder` asks again; the greeting takes both.
 - The activation of a test runs `status`, and `mirror.sh` ends so.

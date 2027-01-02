@@ -317,10 +317,14 @@ func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
 		want    string
 		code    int
 	}{
-		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind, 65},
-		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind, 65},
+		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind, 0},
+		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind, 0},
+		{map[string]string{newestAt + "12": tried, slotAt: tried}, prefix + behind, 65},
 		{map[string]string{
 			newestAt + "12": started, newestAt + "9": tried, slotAt: started,
+		}, prefix + half, 0},
+		{map[string]string{
+			newestAt + "12": started, newestAt + "9": tried, slotAt: tried,
 		}, prefix + half, 65},
 		{map[string]string{newestAt + "12": started}, prefix + absent, 0},
 		{map[string]string{newestAt + "12": started, slotAt: started}, "", 0},

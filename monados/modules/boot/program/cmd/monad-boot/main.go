@@ -101,12 +101,13 @@ before keeps which units fail, for confirm. Each switch runs it first. While a v
 trial it keeps nothing.
 
 stays names the next command to type, and exits 65, while the version that runs is only tested or
-on trial, or is not the last one written; while its last write did not end; and while another one
-waits for a restart. With 0 it may still name a version that did not stay after its restart, until
-another one is written, or say that no disk that is here holds the one that runs: a new disk is
-then the cure, so nothing keeps it out. Who enters the server reads the same. status, for a
-person, says it of <version>, or of the one that runs, exits 0, and says too when nothing is left
-to type.
+on trial, while another one waits for a restart, and while a disk that is here holds another one
+that was written as the last: the next restart may start it. With 0 it may still name a version
+that did not stay after its restart, until another one is written; or say that the one that runs
+is not the last one written, that its last write did not end, or that no disk that is here holds
+it, when no disk here would start another: a new disk may then be the cure, so nothing keeps it
+out. Who enters the server reads the same. status, for a person, says it of <version>, or of the
+one that runs, exits 0, and says too when nothing is left to type.
 
 left-to-type says it to a program, in one word, about the version that runs: nothing, with which
 stays exits 0, restart, or command for any other one. nothing needs each last version written to

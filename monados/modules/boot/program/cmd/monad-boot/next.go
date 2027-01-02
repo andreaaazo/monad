@@ -84,6 +84,16 @@ type record struct {
 	tried []string
 }
 
+// bars says that a restart may start another version, so no disk enters before the update ends: one
+// recorded as the last is on a disk that is here, or none was ever recorded. With the other one on
+// no disk a new disk may be the only way on, as when those left take no write.
+func (kept *record) bars(version string) bool {
+	return len(kept.last) == 0 ||
+		slices.ContainsFunc(slices.Collect(maps.Values(kept.last)), func(last string) bool {
+			return last != version && slices.Contains(kept.slots, last)
+		})
+}
+
 func (kept *record) closes(version, started string) bool {
 	if len(kept.last) == 0 {
 		return version == started
@@ -290,7 +300,7 @@ func (server server) settled(version, booted string) (typed, error) {
 
 	switch {
 	case newest != version:
-		return typed{command, fmt.Sprintf(older, version, newest), true}, nil
+		return typed{command, fmt.Sprintf(older, version, newest), kept.bars(version)}, nil
 	case kept.closes(version, booted) && tried != "":
 		return typed{nothing, fmt.Sprintf(went, tried, version), false}, nil
 	case kept.closes(version, booted):
@@ -298,7 +308,7 @@ func (server server) settled(version, booted string) (typed, error) {
 	case kept.names(version) && !slices.Contains(kept.slots, version):
 		return typed{command, fmt.Sprintf(nowhere, version), false}, nil
 	default:
-		return typed{command, fmt.Sprintf(halfway, version), true}, nil
+		return typed{command, fmt.Sprintf(halfway, version), kept.bars(version)}, nil
 	}
 }
 

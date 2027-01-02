@@ -29,7 +29,7 @@ const (
 
 type update struct {
 	runs, kept, waits, back, roots, root, others, says string
-	trial, unguarded, dead                             bool
+	trial, unguarded, dead, enters                     bool
 }
 
 func TestOneWordSaysWhatAnUpdateStillAsks(t *testing.T) {
@@ -47,8 +47,9 @@ func TestOneWordSaysWhatAnUpdateStillAsks(t *testing.T) {
 			}
 
 			told, exits := run([]string{stay}, host)
-			if (exits == exitRefused) != (test.root != nothing && test.says != absence) {
-				t.Errorf("stays: %d, %q, when the word is %s", exits, told, test.root)
+			if (exits == exitRefused) != (test.root != nothing && !test.enters) {
+				t.Errorf("stays: %d, %q, when the word is %s, and a disk enters: %t", exits, told,
+					test.root, test.enters)
 			}
 
 			replies(t, host, 0, test.root+"\n", asksWord)
@@ -147,8 +148,18 @@ func updates() map[string]*update {
 		"on trial, once no disk took its confirmation": {
 			runs: tried, trial: true, roots: before + onRoot + another, says: confirms,
 		},
-		"an older entry of the menu":   {runs: started, roots: latest, says: behind},
-		"before one that no disk took": {runs: started, roots: before + another, says: behind},
+		"an older entry of the menu": {runs: started, roots: latest, says: behind},
+		"before one that no disk took": {
+			runs: started, roots: before + another, says: behind, enters: true,
+		},
+		"before one that a dead disk alone took": {
+			runs: started, roots: "newest-9 a-started " + latest, dead: true, says: behind,
+			enters: true,
+		},
+		"before one that no disk took, and recorded again by a write that none took": {
+			runs: started, roots: before + another + "newest-11 a-started ", says: ends,
+			enters: true,
+		},
 		"an older entry of the menu, which no disk took again": {
 			runs: started, roots: latest + "newest-11 a-started ", says: ends,
 		},
@@ -169,13 +180,14 @@ func updates() map[string]*update {
 			says: ends,
 		},
 		"written, with no slot that holds it": {
-			runs: started, roots: "newest-9 a-started 1-b b-tried ", says: absence,
+			runs: started, roots: "newest-9 a-started 1-b b-tried ", says: absence, enters: true,
 		},
 		"written on a disk that is dead": {
 			runs: tried, trial: true, kept: tried, roots: latest, dead: true, says: absence,
+			enters: true,
 		},
 		"written on a disk that this version does not know": {
-			runs: started, roots: "newest-9 a-started 2-b a-started ", says: absence,
+			runs: started, roots: "newest-9 a-started 2-b a-started ", says: absence, enters: true,
 		},
 	})
 	maps.Copy(all, ofEach(restart, command, reboots, map[string]*update{
