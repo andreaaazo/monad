@@ -15,6 +15,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   one started by name without; the limit ends any other.
 - `limits.nix`: the tests of a job, all still, end in its minutes (`jobs.json`, held to the workflows), 5 of them for
   what comes before. Of 18 jobs of the hosts, that took 5.3, a host 6.8 of its 16.
+- `folder-stories` is cut in two (`pieces`): each half ends within half of its limit on the slowest runner seen (estimated, not run there). A story
+  starts Git thousands of times, and that runner, a machine itself, took 8 to 10 times as long as the PC with no machine: in 18 minutes
+  67 of 80 had ended (log of CI, EPYC 7763). Go's limit comes before the driver's, and names the stories at work.
+- Its clock is `tsc`: `acpi_pm`, which the tests of nixpkgs set, is read out of the guest, and the same stories took 30% more in a machine
+  inside a machine (trial).
 
 ## Open points
 
