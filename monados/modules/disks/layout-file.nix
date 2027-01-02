@@ -214,8 +214,12 @@ in
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        environment.systemPackages = [ program ];
-
-        environment.etc."monad-disks/layout.json".text = builtins.toJSON layout;
+        environment = {
+          systemPackages = [ program ];
+          etc = {
+            "monad-disks/layout.json".text = builtins.toJSON layout;
+            "monad-disks/start-program".source = config.monad.disks.startProgram;
+          };
+        };
       };
 }

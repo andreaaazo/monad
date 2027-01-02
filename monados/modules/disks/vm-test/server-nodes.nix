@@ -105,13 +105,19 @@ let
       };
     };
 
-  withTrueKeys =
-    sizes: settings:
-    withLayout sizes {
-      server = settings // {
-        inherit stick;
-      };
-    };
+  withTrueKeys = sizes: settings: { pkgs, ... }: {
+    imports = [
+      (withLayout sizes {
+        server = settings // {
+          inherit stick;
+        };
+      })
+    ];
+
+    monad.disks.startProgram = lib.mkDefault "${pkgs.writeShellScript "no-update" ''
+      [[ $1 != left-to-type ]] || echo nothing
+    ''}";
+  };
 
   quickKeys = import ./quick-keys.nix;
 

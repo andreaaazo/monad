@@ -359,7 +359,7 @@ func here() server {
 	return server{
 		net.InterfaceAddrs,
 		faults,
-		lacks("/"),
+		lacks,
 		func() ([]session, error) { return asking("/proc") },
 		os.Stderr,
 		write,

@@ -91,12 +91,16 @@ in
         enable = true;
         server = {
           choice = config.monad.disks.startChoice;
+          disksProgram = config.monad.disks.program;
           menu = 1;
           partitions = config.monad.disks.startPartitions;
         };
       };
 
-      monad.disks.startNotes = config.monad.boot.startNotes;
+      monad.disks = {
+        inherit (config.monad.boot) startNotes;
+        startProgram = lib.mkOverride 900 config.monad.boot.program;
+      };
 
       boot.kernelParams = [ "no-kvmclock" ];
 

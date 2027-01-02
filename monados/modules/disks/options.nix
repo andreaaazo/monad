@@ -312,6 +312,17 @@ in
       defaultText = lib.literalMD "`monad-arrays` of `modules/disks/program`";
       description = "The program that says which copies of an array may start together, by the superblock of each, and refuses when one of them may hold what the others lack. The start of a server asks it, and so does the installer before it opens the disks of one.";
     };
+    program = lib.mkOption {
+      type = types.nullOr types.path;
+      readOnly = true;
+      default =
+        if options.monad.disks.server.isDefined then
+          lib.getExe' (pkgs.callPackage ./program { }) "monad-disks"
+        else
+          null;
+      defaultText = lib.literalMD "`monad-disks` of `modules/disks/program` with `server`, else null";
+      description = "The command `monad-disks` of this version, for what asks it which disks in use another version does not declare, as `monad.boot.server.disksProgram` does. Null without `server`, whose disks alone are in sets.";
+    };
     startChoice = lib.mkOption {
       type = types.path;
       readOnly = true;
@@ -323,6 +334,10 @@ in
       default = null;
       description = "File where what starts the machine says, a line each, what `monad-disks status` cannot see of a start, as `monad.boot.startNotes` does. Once it is there, that start is judged. `noted`: the choice made in the menu is for this start alone. `kept`: the disks kept by `sudo monad-disks keep` take the next starts too. `clock <seconds>`: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before. `undated <mount point>`: the last start from the disk of that start partition had lost it too. Null, the status says nothing of the clock.";
       example = "/run/monad-boot-start/notes";
+    };
+    startProgram = lib.mkOption {
+      type = types.path;
+      description = "Program of what starts a server, as `monad.boot.program`, which says whether an update is open. Asked `left-to-type`, it answers any account with one word: with any but `nothing`, and when it does not answer, `monad-disks status` names no restart before its command. Asked `stays` by root, it fails with 65 while a restart may start another version, and then no disk enters; when no disk that is here would start another, one enters, as it may be the only way on. A server that declares `server` and sets none does not build.";
     };
     hibernation = lib.mkOption {
       type = types.bool;

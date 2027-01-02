@@ -263,7 +263,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 				reboots + "\n" + goneB,
 		},
 		"another half, beside a version on trial": {
-			files: map[string]string{trialRuns: "->/nix/store/new"},
+			files: map[string]string{leftWord: isLeft},
 			want:  explained + lastLine + keeps + "\n" + usedA + version + leftB,
 		},
 		"another half, beside a spare out of its array": {
