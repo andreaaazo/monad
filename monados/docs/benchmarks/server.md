@@ -1,6 +1,6 @@
 # Server at rest benchmark
 
-Measured on 2027-01-02, at `1edff82c552a`, on `Intel(R) Xeon(R) 6975P-C`.
+Measured on 2027-01-02, at `263a64bba95a`, on `Intel(R) Xeon(R) 6975P-C`.
 
 Written by `task bench:server`. A server of eight disks, installed and started
 as the first one will be, with no service, beside a NixOS of the same version
@@ -27,18 +27,18 @@ task ran: they are kept until their spread is known.
 
 | Measure | Plain NixOS | monados |
 | --- | --- | --- |
-| Processor, of one core | 0.22 % | 0.30 % |
+| Processor, of one core | 0.21 % | 0.27 % |
 | Memory in use | 226 MiB | 383 MiB |
-| Times a task ran | 2565 a minute | 3351 a minute |
+| Times a task ran | 2578 a minute | 3305 a minute |
 
 ## By SSH
 
 | Measure | Plain NixOS | monados |
 | --- | --- | --- |
-| A first command, from the start of the kernel | 9.92 s | 11 s |
-| A command, once warm | 136 ms | 237 ms |
+| A first command, from the start of the kernel | 9.94 s | 11 s |
+| A command, once warm | 134 ms | 233 ms |
 
-Versions: Linux 6.18.71, NixOS 27.05.20261231.11059ad, machines 5e2f341dac6a, measures 32a93408afc2.
+Versions: Linux 6.18.71, NixOS 27.05.20261231.11059ad, machines 91f3ce30763c, measures 32a93408afc2.
 
 ## History
 
@@ -54,6 +54,14 @@ A run out of a limit gets an entry too, when the one before is within them or
 when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
+
+### 2027-01-02, `263a64bba95a`
+
+Ruler:
+
+- machines from `5e2f341dac6a` to `91f3ce30763c`
+
+The ruler changed: nothing here is called better or worse.
 
 ### 2027-01-02, `1edff82c552a`
 
