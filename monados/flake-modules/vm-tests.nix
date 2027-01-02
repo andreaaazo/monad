@@ -120,6 +120,7 @@
           folder-put-out = slice ../modules/folder/vm-test/put-out.nix;
           folder-stick = slice ../modules/folder/vm-test/stick.nix;
           folder-stories = slice ../modules/folder/vm-test/stories.nix;
+          inherit (pieces tests.folder-stories) folder-stories-more;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           installer-bios = server true;
