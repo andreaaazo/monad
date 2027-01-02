@@ -58,6 +58,11 @@ let
         user = config.systemd.user.units;
       };
 
+  ofTheTpm = lib.optionals config.systemd.tpm2.enable [
+    "systemd-tpm2-setup-early.service"
+    "systemd-tpm2-setup.service"
+  ];
+
   memory = toString (
     if options.monad.disks.virtual.isDefined then 2048 else 4096
   );
@@ -68,7 +73,10 @@ in
   globalTimeout = 16 * 60;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
+      ../../tests/sizes.py
+    ])
   ];
 
   nodes = { };
@@ -98,7 +106,8 @@ in
         ),
     )
     name_what_starts(
-        "${config.system.build.etc}/etc", ${builtins.toJSON declared}
+        "${config.system.build.etc}/etc",
+        ${builtins.toJSON (declared // { system = declared.system ++ ofTheTpm; })},
     )
     weigh("${sizes.host host}")
   '';

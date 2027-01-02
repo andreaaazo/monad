@@ -13,6 +13,7 @@ readonly EX_REFUSED=1
 readonly EX_USAGE=64
 readonly EX_DATAERR=65
 readonly EX_SOFTWARE=70
+readonly MIB=1048576
 readonly PROGRAM_NAME=monad-boot-seal
 
 on_error() {
@@ -57,8 +58,10 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
   entry    the firmware's entry on the ESP's partition, made when missing
+  whole    nothing changes: it fails when no slot of a serial at or past --serial
+           is whole
   retire   each slot of a serial below --serial leaves the ESP, the trial too;
-           with no whole slot at or past it, none does
+           where whole fails, none does
 With no STEP, those of this machine: ${MONAD_STEPS[*]}.
 At its end, every process of GnuPG stops.
 commit, slot and image read what they check or wrote back from the disk: GRUB
@@ -81,14 +84,14 @@ Options:
   --bootspec FILE  The boot.json that slot and trial copy.
   --base FILE      The boot.json of the version that trial goes back to.
   --serial N       The serial that slot and trial give; default: one more than the
-                   highest slot of the ESP. That retire keeps, with no default.
+                   highest slot of the ESP. whole and retire have no default.
   --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
 from the store, the menu names an unsigned one or the ESP has no PARTUUID, 64
 for a wrong argument, 65 when a boot.json lacks a field, 70 when a program it
-runs fails, what it wrote does not read back, or lsblk finds no disk or no
-partition number for the ESP.
+runs fails, what it wrote does not read back, the ESP has no room for a version,
+so that none left it, or lsblk finds no disk or no partition number for the ESP.
 EOF
 }
 
@@ -168,7 +171,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    clear | files | commit | slot | trial | image | entry | retire)
+    clear | files | commit | slot | trial | image | entry | whole | retire)
       steps+=("${1}")
       shift
       ;;
@@ -480,9 +483,27 @@ remove_slot() {
   rm --recursive --force -- "${esp}/monados/${1}"
 }
 
+check_room() {
+  local -r toplevel=${1} needed=$((${2}))
+  shift 2
+  local facts room slot next="Nothing there can go: only a version with a smaller start fits"
+  [[ ${MONAD_GUARDED} == true ]] \
+    || next="The older ones of the menu take room too: type sudo nh clean all --keep 2, then the same command again. Delete nothing by hand, as Windows may start from there"
+  facts=$(stat --file-system --format='%a*%S' -- "${esp}")
+  room=$((facts))
+  for slot in "$@"; do
+    if [[ -d ${esp}/monados/${slot} ]]; then
+      facts=$(du --summarize --apparent-size --block-size=1 -- "${esp}/monados/${slot}")
+      room=$((room + ${facts%%[[:space:]]*}))
+    fi
+  done
+  ((needed <= room)) \
+    || die "${EX_SOFTWARE}" "${esp} has $((room / MIB)) MiB for a version, those of what it replaces included, and ${toplevel} takes $((needed / MIB + 1)): the versions there stay. ${next}"
+}
+
 write_slot() {
-  local -r slot=${1} guard=${2} words=${3} folder=${esp}/monados/${1}
-  local toplevel kernel initrd init options next file
+  local -r slot=${1} guard=${2} words=${3} folder=${esp}/monados/${1} leaves=("${1}" "${@:4}")
+  local toplevel kernel initrd init options next file sizes
   toplevel=$(bootspec_field toplevel) || exit
   kernel=$(bootspec_field kernel) || exit
   initrd=$(bootspec_field initrd) || exit
@@ -493,7 +514,11 @@ write_slot() {
   grub-editenv "${work}/parameters" set "parameters=init=${init} ${options}" \
     "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}" \
     || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: shorten its boot.kernelParams. Nothing was written in ${folder}"
-  remove_slot "${slot}"
+  sizes=$(stat --dereference --printf='%s+' -- "${kernel}" "${initrd}" ${guard:+"${guard}"})
+  check_room "${toplevel}" "${sizes}${MIB}" "${leaves[@]}"
+  for file in "${leaves[@]}"; do
+    remove_slot "${file}"
+  done
   mkdir --parents -- "${folder}"
   sign_pe "${folder}/kernel" "${kernel}" \
     || die "${EX_SOFTWARE}" "sbsign could not sign ${kernel} into ${folder}"
@@ -520,16 +545,16 @@ step_slot() {
   if [[ ${MONAD_GUARDED} == true ]]; then
     guard=$(bootspec_field guard org.monados.boot.v1) || exit
     words=" rdinit=/monad-guard"
-    remove_slot trial
   fi
   for slot in a b; do
     if slot_holds "${slot}" "${toplevel}"; then
+      [[ -z ${guard} ]] || remove_slot trial
       put_first "${slot}"
       return 0
     fi
   done
   slot=$(renewed_slot)
-  write_slot "${slot}" "${guard}" "${words}"
+  write_slot "${slot}" "${guard}" "${words}" ${guard:+trial}
 }
 
 step_trial() {
@@ -552,16 +577,21 @@ step_clear() {
   sync --file-system -- "${esp}"
 }
 
-step_retire() {
-  local slot held kept=''
-  ((serial > 0)) || die "${EX_USAGE}" "retire needs --serial"
+step_whole() {
+  local slot held
+  ((serial > 0)) || die "${EX_USAGE}" "whole and retire need --serial"
   for slot in a b; do
     held=$(slot_serial "${slot}")
     if ((held >= serial)) && slot_whole "${slot}"; then
-      kept=${slot}
+      return 0
     fi
   done
-  [[ -n ${kept} ]] || die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on: nothing was retired"
+  die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on"
+}
+
+step_retire() {
+  local slot held
+  step_whole
   for slot in a b trial; do
     held=$(slot_serial "${slot}")
     ((held >= serial)) || remove_slot "${slot}"
@@ -585,7 +615,7 @@ step_image() {
     signed=${signed##*$'\n'}
   else
     # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
-    grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
+    grub-mkimage --directory="${MONAD_GRUB}" --format=x86_64-efi --output="${image}" --prefix=/grub \
       --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
       --disable-shim-lock ${MONAD_GRUB_MODULES} \
       || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"

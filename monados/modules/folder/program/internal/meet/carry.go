@@ -25,10 +25,14 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
 const (
 	again  = 10 * time.Minute
+	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
+		"someone may be in with the key of a device that you lost: put each of those out, with: " +
+		"sudo monad-folder put-out <its name>"
 	day    = 24 * time.Hour
 	rounds = "carried.json"
 	// Since is there once a round began after the start of the machine, which empties its folder.
@@ -43,6 +47,8 @@ type Carrier struct {
 
 	// Free is how many bytes the disk of a folder has left.
 	Free func(folder string) (int64, error)
+	// Far says whether an address is away from home.
+	Far func(address string) bool
 	// Way says whether this machine has a way to an address.
 	Way func(ctx context.Context, address string) bool
 	// Opens is the private key that opens what was sealed for this device. On a workstation it
@@ -71,14 +77,18 @@ func NewCarrier(one *Meet, door Door) *Carrier {
 	const largest, memory, minutes = 256 << 20, 512 << 20, 2
 
 	return &Carrier{
-		Door: door, Free: free, Largest: largest, Meet: one, Patience: minutes * time.Minute,
-		Room: history.Room{Largest: largest, Memory: memory, Time: minutes * time.Minute},
+		Door:     door,
+		Far:      IsFar,
+		Free:     free,
+		Largest:  largest,
+		Meet:     one,
+		Patience: minutes * time.Minute,
+		Room:     history.Room{Largest: largest, Memory: memory, Time: minutes * time.Minute},
 	}
 }
 
 // carried is what the last round of the servers found.
 type carried struct {
-	At time.Time `json:"at"`
 	// Sealed is when this device sealed its file, What of the folder for whom, and Name the
 	// file.
 	Sealed time.Time `json:"sealed"`
@@ -104,35 +114,53 @@ type carried struct {
 // counts for it alone: one that lies stops no other.
 type answer struct {
 	Reached time.Time `json:"reached"`
+	Counted time.Time `json:"counted"`
+	Lost    time.Time `json:"lost"`
+	Again   time.Time `json:"again"`
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
+	// Spoiled is each file that did not come whole, until it does.
+	Spoiled map[string]*spoil `json:"spoiled"`
 	// Tries is how often each file did not open since Counted, for a day: what looks like its
 	// fault may be one of this machine, so none is left for ever.
-	Tries   map[string]int `json:"tries"`
-	Counted time.Time      `json:"counted"`
+	Tries map[string]int `json:"tries"`
+	// Left is what it has of this device, once a visit ended well: what else there was to leave or
+	// to take waits for the next.
+	Left string `json:"left"`
+	// Kept is the file that it took from this device, and Losses how often it had such a one no
+	// more at a later round, since Lost: each less than a day after the one before, Again the last.
+	Kept   string `json:"kept"`
+	Losses int    `json:"losses"`
+	// Early is how often since Counted another device may have had it visited again soon.
+	Early int `json:"early"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
+	// Refused says that it lets this device in, and does not write its file.
+	Refused bool `json:"refused"`
 }
 
-// Ask asks for a round of the servers when there is a need for one: a change that they do
-// not have, a device that comes or goes, a machine that just started, or ten minutes without
-// any. A machine with no way to them asks nothing.
+// spoil is how often a file did not come whole from a server, and since when.
+type spoil struct {
+	Since time.Time `json:"since"`
+	Times int       `json:"times"`
+}
+
+// Ask asks for a round of the servers when one of them is due: for a change that they do not have,
+// a device that comes or goes, a machine that just started, or the time that passed. A machine
+// with no way to them asks nothing.
 func (carrier *Carrier) Ask(ctx context.Context) error {
 	among, err := carrier.among(ctx)
-	if err != nil || among.unread != nil {
+	if err != nil || among.unread != nil || len(among.servers) == 0 {
 		return err
 	}
-	if !slices.ContainsFunc(among.servers, func(server other) bool {
-		return carrier.Way(ctx, server.Address)
-	}) {
-		return nil
-	}
+	now, err := carrier.now(among)
 	last := carrier.recall()
-	_, started := os.Stat(filepath.Join(carrier.Run, since))
-	if last.Tried == among.sealed() && within(last.At, again) && started == nil {
-		return nil
+	if err != nil || !slices.ContainsFunc(among.servers, func(server other) bool {
+		return carrier.due(ctx, &server, now, last.Servers[server.name])
+	}) {
+		return err
 	}
 
 	return write(filepath.Join(carrier.Run, wants), struct{}{})
@@ -147,15 +175,8 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 		return nil, err
 	}
 
-	var said []notice.Notice
-
 	last := carrier.recall()
-	for _, server := range among.servers {
-		text := last.Servers[server.name].text(server.name)
-		if text != "" {
-			said = append(said, silent(device.Place(server.name), text)...)
-		}
-	}
+	said := carrier.silent(ctx, among, last)
 	if len(among.servers) == 0 {
 		last.Stuck = ""
 	}
@@ -170,8 +191,8 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 	}
 	if last.Large {
 		said = append(said, notice.Notice{Kind: notice.Refused, Text: fmt.Sprintf(
-			"The folder with its history is larger than %d MiB, sealed, so no server gets it: "+
-				"look for a large file in it with git log --stat.", carrier.Largest/mebibyte,
+			"The folder with its history is larger than %d MiB, sealed, so no server gets it.",
+			carrier.Largest/mebibyte,
 		)})
 	}
 
@@ -182,9 +203,6 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 // server or one file that fails stops no other.
 func (carrier *Carrier) Round(ctx context.Context) error {
 	err := done(ctx, filepath.Join(carrier.Run, wants))
-	if err == nil {
-		err = write(filepath.Join(carrier.Run, since), struct{}{})
-	}
 	if err != nil {
 		return err
 	}
@@ -192,26 +210,46 @@ func (carrier *Carrier) Round(ctx context.Context) error {
 	if err == nil {
 		err = among.unread
 	}
+	if err != nil {
+		return err
+	}
+	now, err := carrier.now(among)
 	if err != nil || len(among.servers) == 0 {
 		return err
 	}
 	last := carrier.recall()
-	last.At, last.Tried = time.Now(), among.sealed()
+	dues := carrier.dues(ctx, among, now, last)
 	last.forget(among)
-	round := &round{Carrier: carrier, among: among, last: last}
+	round := &round{Carrier: carrier, among: among, last: last, now: now}
+	err = round.begins(dues)
+	if err != nil {
+		return err
+	}
+	last.Tried = now.sealed
 	round.mended(ctx)
 	sealErr := round.seal(ctx)
-	for past, server := range among.servers {
-		part, end := share(ctx, len(among.servers)-past)
-		round.visit(part, &server)
-		end()
-
-		if err = errors.Join(ctx.Err(), carrier.keeps(last)); err != nil {
-			return errors.Join(sealErr, err)
-		}
+	if sealErr == nil {
+		round.gives = now.sealed
 	}
 
-	return sealErr
+	return errors.Join(sealErr, round.goes(ctx, dues))
+}
+
+// astray is why no way leads to a server. One at home is looked for from its own network alone.
+func (carrier *Carrier) astray(address string) string {
+	if carrier.Far(address) {
+		return " The network it is on does not lead to " + address + "."
+	}
+
+	return " It looks for it from the network of that server alone, which is not here."
+}
+
+// isOn says whether this machine is on some network. One with no IPv6 has no list of its cards.
+func (carrier *Carrier) isOn() bool {
+	links, err := tunnel.Links(carrier.Root)
+
+	return len(links) > 0 ||
+		errors.Is(err, fs.ErrNotExist) && len(tunnel.Networks(carrier.Root)) > 0
 }
 
 func (carrier *Carrier) keeps(last *carried) error {
@@ -246,6 +284,38 @@ type round struct {
 
 	among *among
 	last  *carried
+	now   *moment
+	// Gives is what a server has once its visit ends well, or nothing when no file was made.
+	gives string
+	// Owed says that a file of another device did not open in this visit, whoever is to blame.
+	owed bool
+}
+
+// ends notes what a visit left. What did not open, or a server that writes nothing, brings this one
+// back soon a few times a day alone: another device may mean just that.
+func (round *round) ends(found *answer, err error) {
+	isWhole := err == nil && round.last.Stuck == ""
+	if found.Refused || isWhole && round.owed {
+		found.Early++
+	}
+	if isWhole && !round.owed {
+		found.Left = round.gives
+	}
+}
+
+// goes visits each, within its share of the time.
+func (round *round) goes(ctx context.Context, servers []other) error {
+	for past, server := range servers {
+		part, end := share(ctx, len(servers)-past)
+		round.visit(part, &server)
+		end()
+
+		if err := errors.Join(ctx.Err(), round.keeps(round.last)); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // mended gives each file its tries again once this machine lacks nothing more.
@@ -264,11 +334,9 @@ func (round *round) mended(ctx context.Context) {
 	}
 }
 
-// visit is one server.
+// visit is one server. What this machine cannot write while its disk is nearly full is its fault.
 func (round *round) visit(ctx context.Context, server *other) {
-	if !round.Way(ctx, server.Address) {
-		return
-	}
+	round.owed = false
 	err := round.serve(ctx, server)
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return
@@ -281,7 +349,9 @@ func (round *round) visit(ctx context.Context, server *other) {
 
 		return
 	}
-	round.last.answer(server.name).settle(err)
+	found := round.last.answer(server.name)
+	found.settle(err)
+	round.ends(found, err)
 }
 
 // lacks is why this machine can take no file, by what it reads itself: who leaves a file may
@@ -290,7 +360,7 @@ func (carrier *Carrier) lacks(ctx context.Context) error {
 	if err := carrier.keyed(ctx); err != nil {
 		return err
 	}
-	if err := carrier.History.Full(); err != nil {
+	if err := carrier.History.Takes(ctx); err != nil {
 		return err
 	}
 
@@ -315,6 +385,28 @@ func (carrier *Carrier) low() error {
 	return nil
 }
 
+// silent is each server that carries nothing for this device, or spoils what it has. That no way
+// leads to one is said only of a machine that is on some network.
+func (carrier *Carrier) silent(ctx context.Context, among *among, last *carried) []notice.Notice {
+	var said []notice.Notice
+
+	isOn := carrier.isOn()
+	for _, server := range among.servers {
+		found, astray := last.Servers[server.name], ""
+		if found == nil {
+			found = &answer{}
+		}
+		if isOn && !carrier.Way(ctx, server.Address) {
+			astray = carrier.astray(server.Address)
+		}
+		for _, text := range found.fails(server.name, astray, among.marks) {
+			said = append(said, silent(device.Place(server.name), text)...)
+		}
+	}
+
+	return said
+}
+
 // answer is what is known of a server.
 func (last *carried) answer(name string) *answer {
 	found := last.Servers[name]
@@ -327,6 +419,9 @@ func (last *carried) answer(name string) *answer {
 	}
 	if found.Tries == nil {
 		found.Tries = make(map[string]int)
+	}
+	if found.Spoiled == nil {
+		found.Spoiled = make(map[string]*spoil)
 	}
 
 	return found
@@ -367,48 +462,126 @@ func (last *carried) stops() []notice.Notice {
 // counts begins to count again the tries of each file, once a day.
 func (answer *answer) counts() {
 	if !within(answer.Counted, day) {
-		answer.Counted = time.Now()
+		answer.Counted, answer.Early = time.Now(), 0
 		clear(answer.Tries)
 	}
 }
 
-// lists drops what is known of the files that a server no longer has.
+// fails is what the owner has to do about a server, and about the files that it spoiled. Astray is
+// why no way leads to it, or nothing: then it is missed after a week, whatever it said before.
+func (answer *answer) fails(name, astray string, marks map[string]string) []string {
+	late, spoiled := answer.late(name), answer.spoils(name, marks)
+	text := answer.text(name, late)
+	if astray != "" && late != "" {
+		text = late + astray
+	}
+	if text == "" {
+		return spoiled
+	}
+
+	return append([]string{text}, spoiled...)
+}
+
+// hasAll says whether a server has what it should, and gave all. One that another device may have
+// kept from that, too often in a day, passes for one.
+func (answer *answer) hasAll(sealed string) bool {
+	return answer != nil && (answer.Left == sealed || answer.Early > tries)
+}
+
+// late is when this machine last left the folder on a server, once that is long ago.
+func (answer *answer) late(name string) string {
+	if answer.Reached.IsZero() {
+		return "This machine never left the folder on " + name + "."
+	}
+	if time.Since(answer.Reached) > long {
+		return "This machine last left the folder on " + name + " on " +
+			answer.Reached.Format(time.DateOnly) + "."
+	}
+
+	return ""
+}
+
+// lists drops what is known of the files that a server no longer has, and counts how often it
+// lost one that it took from this device. Another device that does not know this one yet takes it
+// away too, but a day after it saw it.
 func (answer *answer) lists(names []string) {
 	maps.DeleteFunc(answer.Strange, func(name string, _ time.Time) bool {
+		return !slices.Contains(names, name)
+	})
+	maps.DeleteFunc(answer.Spoiled, func(name string, _ *spoil) bool {
 		return !slices.Contains(names, name)
 	})
 	maps.DeleteFunc(answer.Tries, func(name string, _ int) bool {
 		return !slices.Contains(names, name)
 	})
+	if !within(answer.Again, day) {
+		answer.Losses = 0
+	}
+	if answer.Kept == "" || slices.Contains(names, answer.Kept) {
+		return
+	}
+	if answer.Losses == 0 {
+		answer.Lost = time.Now()
+	}
+	answer.Again, answer.Kept = time.Now(), ""
+	answer.Losses++
 }
 
 // settle notes how a round found a server.
 func (answer *answer) settle(err error) {
-	ended, ends := errors.AsType[*command.EndError](err)
 	answer.Missed = err != nil
-	answer.Closed = ends && strings.Contains(ended.Said, "Permission denied (")
+	answer.Closed = refuses(err)
 	if err == nil {
 		answer.Reached = time.Now()
 	}
 }
 
-// text is what the owner has to do about a server, or nothing.
-func (answer *answer) text(name string) string {
-	cure := " Turn it on. If it has another address, or another SSH key since it was installed " +
-		"again, write it in " + device.Place(name) + "."
+// spoils is what the owner has to do about the files that do not come whole from a server, once
+// each was asked for as often as in a day: one line for each device.
+func (answer *answer) spoils(name string, marks map[string]string) []string {
+	since := make(map[string]time.Time)
+	for file, spoil := range answer.Spoiled {
+		owner := marks[leaf.FindStringSubmatch(file)[1]]
+		if owner == "" || spoil.Times < tries {
+			continue
+		}
+		if first, known := since[owner]; !known || spoil.Since.Before(first) {
+			since[owner] = spoil.Since
+		}
+	}
+	said := make([]string, 0, len(since))
+	for _, owner := range slices.Sorted(maps.Keys(since)) {
+		said = append(said, "What "+owner+" left on "+name+" does not come whole from there, "+
+			"since "+since[owner].Format(time.DateOnly)+"."+broken)
+	}
 
+	return said
+}
+
+// refuses says whether a server knows no key of this device.
+func refuses(err error) bool {
+	ended, ends := errors.AsType[*command.EndError](err)
+
+	return ends && strings.Contains(ended.Said, "Permission denied (")
+}
+
+// text is what the owner has to do about a server, or nothing. Late is when it was last reached,
+// once that is long ago.
+func (answer *answer) text(name, late string) string {
 	switch {
-	case answer == nil || !answer.Missed:
-		return ""
-	case answer.Closed:
+	case answer.Refused:
+		return name + " lets this machine in and does not write its file, so it has an older one " +
+			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
+	case answer.Losses > 1 && !answer.Missed:
+		return name + " takes the file of this machine, and has it no more a little later, since " +
+			answer.Lost.Format(time.DateOnly) + "." + broken
+	case answer.Missed && answer.Closed:
 		return name + " does not let this machine in yet, so it carries the folder for the " +
 			"others alone. From a machine that it lets in, update it: \"Update a Server\" of " +
 			"monados/README.md says how."
-	case answer.Reached.IsZero():
-		return "This machine never left the folder on " + name + "." + cure
-	case time.Since(answer.Reached) > long:
-		return "This machine last left the folder on " + name + " on " +
-			answer.Reached.Format(time.DateOnly) + "." + cure
+	case answer.Missed && late != "":
+		return late + " Turn it on. If it has another address, or another SSH key since it was " +
+			"installed again, write it in " + device.Place(name) + "."
 	default:
 		return ""
 	}

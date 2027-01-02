@@ -385,7 +385,7 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 func TestTheGuardReadsWhatTheDisksTookWithTheirLockInHand(t *testing.T) {
 	t.Parallel()
 
-	server := &machine{proc: t.TempDir(), limit: interval}
+	server := &machine{proc: t.TempDir(), limit: interval, rest: time.Sleep}
 	runs(second)(t, server.proc)
 	write(t, server.proc, writePath, "")
 	write(t, server.proc, waitsPath, "")
@@ -481,6 +481,33 @@ func TestTheLocksOfAServerAtRestAreReadTwiceAMinute(t *testing.T) {
 				if looks < 19 || looks > 21 {
 					t.Errorf("at rest the locks are read %d times in 10 minutes, not 20", looks)
 				}
+			})
+		})
+	}
+}
+
+func TestASwitchInTheFirstSecondFindsWhatTheGuardSaw(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		saw    func(*testing.T, string)
+		begins time.Duration
+	}{
+		"begun after the guard":  {sees(before), time.Second},
+		"begun before the guard": {unseen, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				watched(t, "", []event{
+					{runs(before), 0},
+					{switches, test.begins},
+					{test.saw, time.Second + 100*time.Millisecond},
+					{runs(second), 3 * time.Second},
+					{test.saw, 9 * time.Second},
+					{ends, 10 * time.Second},
+					{sees(second), 10*time.Second + 200*time.Millisecond},
+				}, nil)
 			})
 		})
 	}
@@ -627,13 +654,84 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 		"one tested over the last one written": {
 			events: []event{
 				{runs(before), 0},
-				{writes(before + "\n" + second + "\n"), time.Minute},
+				{runs(second), time.Minute},
+				{writes(before + "\n" + second + "\n"), 2 * time.Minute},
 				{runs(third), later},
 			},
 			ways: []way{{to: second, at: later + 10*time.Minute, wrong: exits(t, 2)}},
 			said: []string{
 				started, left(third, second),
 				second + " runs again, but not all of it: exit status 2.",
+			},
+		},
+		"one tested over the last one that ran, with a later one written that never did": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(before + "\n" + second + "\nlast\n"), 2 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{{to: second, at: later + 10*time.Minute}},
+			said: []string{started, left(third, second), second + " runs again."},
+		},
+		"one left, then written with no check, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(second + "\n"), 30 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 11 * time.Minute}, {to: before, at: later + 10*time.Minute},
+			},
+			said: []string{started, left(second, before), again, left(third, before), again},
+		},
+		"one left by hand, then in a switch that hangs, then written with no check": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{runs(before), 5 * time.Minute},
+				{switches, 20 * time.Minute},
+				{runs(second), 21 * time.Minute},
+				{writes(second + "\n"), 40 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 30 * time.Minute}, {to: before, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, hung + back + before + stops, again, left(third, before), again,
+			},
+		},
+		"one left, then run again and written, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{runs(second), 20 * time.Minute},
+				{writes(second + "\n"), 25 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 11 * time.Minute}, {to: second, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, left(second, before), again, left(third, second),
+				second + " runs again.",
+			},
+		},
+		"one that a way back did not move, then written, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(second + "\n"), 15 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{at: 11 * time.Minute, wrong: errBus}, {to: second, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, left(second, before), second + " still runs: no bus" + tries,
+				left(third, second), second + " runs again.",
 			},
 		},
 		"a switch that hangs over the last one written": {
@@ -651,17 +749,14 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			ways:   []way{{to: before, at: 11 * time.Minute}},
 			said:   []string{started, hung + back + before + stops, again},
 		},
-		"a switch still at work, once its late write ends": {
+		"a switch still at work, once its late write of one that never ran ends": {
 			events: []event{
 				{runs(before), 0},
 				{switches, time.Minute},
 				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
 			},
-			ways: []way{{to: second, at: 13*time.Minute + 50*time.Second}},
-			said: []string{
-				started, hung + took(back, "12m") + second + stops,
-				second + " runs again.",
-			},
+			ways: []way{{to: before, at: 13*time.Minute + 50*time.Second}},
+			said: []string{started, hung + took(back, "12m") + before + stops, again},
 		},
 		"a switch that nobody can end": {
 			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
@@ -1020,6 +1115,7 @@ func trial(t *testing.T, base string) (server *machine, said *[]string, asked *r
 		base:  base,
 		proc:  t.TempDir(),
 		limit: 10 * time.Minute,
+		rest:  time.Sleep,
 	}, said, asked
 }
 
@@ -1147,6 +1243,15 @@ func sees(version string) func(*testing.T, string) {
 		if seen != version || err != nil {
 			t.Errorf("the guard sees %s, not %s: %v", seen, version, err)
 		}
+	}
+}
+
+func unseen(t *testing.T, proc string) {
+	t.Helper()
+
+	seen, _, err := running.Watched(filepath.Join(proc, rootFolder))
+	if !errors.Is(err, running.ErrUnseen) {
+		t.Errorf("before it looks the guard sees %q: %v", seen, err)
 	}
 }
 

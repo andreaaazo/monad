@@ -28,7 +28,7 @@ in the cloud: `cloud.md`.
 
 - In `/tmp/recovery`, in RAM, 0600, as for a server. It is written just before disko's script and removed as that ends, well, in
   error or by Ctrl+C. It is in no argument, variable or log.
-- `passwordFile` of each LUKS (`modules/disks/layout.nix`) names that file, so disko asks nothing. cryptsetup gets the same
+- `passwordFile` of each LUKS (`modules/disks/workstation.nix`) names that file, so disko asks nothing. cryptsetup gets the same
   `--key-file` as when disko asked, with its own PBKDF, and each disk still shows a recovery key (`lib/types/luks.nix`).
 - With no file cryptsetup refuses the empty key (trial), once the table is written: who formats by hand writes it first.
 - An installed workstation reads nothing of this: `passwordFile` reaches no setting of NixOS (read, `_config` of `luks.nix`).

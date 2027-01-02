@@ -387,38 +387,46 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 func TestVersionsRetireOnceNoUpdateIsOpen(t *testing.T) {
 	t.Parallel()
 
-	const stays = ", which runs, starts from now on.\n"
-
-	for name, test := range map[string]struct {
-		prepares func(t *testing.T, host *server) error
-		told     string
-	}{
-		"the last one written": {func(_ *testing.T, host *server) error {
+	for name, prepares := range map[string]func(t *testing.T, host *server) error{
+		"the last one written": func(_ *testing.T, host *server) error {
 			return errors.Join(links(*host, newestAt+"12", started),
 				links(*host, newestAt+"9", tried))
-		}, prefix + "only " + started + stays},
-		"the last one confirmed twice": {func(t *testing.T, host *server) error {
+		},
+		"the last one confirmed twice": func(t *testing.T, host *server) error {
 			t.Helper()
 			restarted(t, *host)
 
 			return errors.Join(os.Remove(filepath.Join(host.root, currentPath)),
 				os.Symlink(tried, filepath.Join(host.root, currentPath)),
 				os.WriteFile(filepath.Join(host.root, state, disks), []byte(tried), 0o600))
-		}, prefix + "only " + tried + stays},
-		"no start, as where the installer writes": {func(_ *testing.T, host *server) error {
+		},
+		"no start, as where the installer writes": func(_ *testing.T, host *server) error {
 			return errors.Join(loses(bootedPath)(host), folds(paused)(host))
-		}, ""},
+		},
 	} {
 		host, _ := serves(t, started, "", started)
-		err := test.prepares(t, &host)
-		wrote, told := recording(&host), &strings.Builder{}
-		host.talk = told
+		err := prepares(t, &host)
+		wrote := recording(&host)
 
 		said, code := run([]string{removes}, host)
-		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood ||
-			told.String() != test.told {
-			t.Errorf(wroteSaid, name, err, code, *wrote, said+told.String())
+		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood {
+			t.Errorf(wroteSaid, name, err, code, *wrote, said)
 		}
+	}
+}
+
+func TestNoVersionIsSaidToRetireBeforeItsWriteEnds(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, started, "", started)
+	told := &strings.Builder{}
+	host.talk = told
+	host.write = func(...string) error { return errFull }
+
+	replies(t, host, exitSoftware, prefix+"no disk took it.\n", removes)
+
+	if told.String() != "" {
+		t.Errorf("before a write that fails it said %q", told)
 	}
 }
 
@@ -530,14 +538,39 @@ func TestTheVersionThatStartedNeedsNoRecord(t *testing.T) {
 	}
 }
 
+func TestAGuardThatHasNotLookedYetWritesNothingAndSaysWhatComesNext(t *testing.T) {
+	t.Parallel()
+
+	const early = prefix + "nothing was written: the guard of the start has not looked yet: it " +
+		"does within a second, or once the update that runs has ended. Then type the same " +
+		"command again, over a new connection from another machine.\n"
+
+	host, since := serves(t, tried, "", tried)
+	host.sessions = sees(session{client, since + 1})
+	wrote := recording(&host)
+
+	err := os.Truncate(filepath.Join(host.root, state, guards), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	replies(t, host, exitRefused, early, word, tried)
+	replies(t, host, exitRefused, prefix+tried+undone, stay)
+	replies(t, host, 0, prefix+tried+undone, shows)
+
+	if *wrote != "" {
+		t.Errorf("before the guard looked it wrote %s", *wrote)
+	}
+}
+
 func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 	t.Parallel()
 
 	facts := unread()
 	maps.Copy(facts, map[string]func(host *server) error{
 		blind: folds(guards),
-		"read what the guard saw: EOF": func(host *server) error {
-			return os.Truncate(filepath.Join(host.root, state, guards), 0)
+		"read what the guard saw: expected integer": func(host *server) error {
+			return os.WriteFile(filepath.Join(host.root, state, guards), []byte("x"), 0o600)
 		},
 		"read the addresses of the server: no disk ": func(host *server) error {
 			host.addresses = func() ([]net.Addr, error) { return nil, errFull }

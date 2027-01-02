@@ -18,6 +18,9 @@ version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on the tag of a
 [release](https://github.com/andreaaazo/monad/releases).
 
+The built-in camera of a laptop on Intel's IPU6, as in many from Tiger Lake to Meteor Lake, may not work:
+monadOS does not set it up.
+
 ## Install
 
 1. On a PC with Linux on x86_64 and [Nix](https://nixos.org/download), open a terminal in your folder, the one
@@ -762,6 +765,10 @@ of [Update a Server](../README.md#update-a-server).
    ```bash
    sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
    ```
+
+   The first names the disks that start only this version. One that it leaves out follows once the server starts with it,
+   unless `systemctl --failed` names its `monad-boot-align`. Any other disk that was ever in the server may still let the
+   lost key in: never start the server from it.
 
 10. Leave, and take the key off the computer:
 

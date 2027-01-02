@@ -184,7 +184,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and ` monad-disks status ` says so\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a start that fails stops it, with what to do on the screen, off the network, and so does a panic; a version on trial instead goes back to the one before\. After it no failure waits at a console: what failed is left out, and a panic restarts the machine again, but not after three starts in a row that ended with no shutdown, a power cut too, each within an hour: then a panic stops it, until it has worked for an hour or is shut down\. Each disk starts the machine by UEFI and by BIOS, the older of the two ways, so that it starts in another PC too; one with sectors of 4096 bytes starts by UEFI alone\. BIOS loads GRUB from the room between the table of the disk and its first partition: a switch refuses a disk that has a partition there, unless its type is EF02\. When UEFI started the server, what fails there is named, and the disk takes the version\. Started by BIOS, the machine has no firmware entry and no Secure Boot: nothing checks what is on the disk before it runs\. The command ` kexec `, which starts a kernel past the menu, its signatures and the way back, is not installed\. Not set, the machine starts from one partition, with the menu of NixOS\.
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and ` monad-disks status ` says so\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a start that fails stops it, with what to do on the screen, off the network, and so does a panic; a version on trial instead goes back to the one before\. After it no failure waits at a console: what failed is left out, and a panic restarts the machine again, but not after three starts in a row that ended with no shutdown, a power cut too, each within an hour: then a panic stops it, until it has worked for an hour or is shut down\. Each disk starts the machine by UEFI and by BIOS, the older of the two ways, so that it starts in another PC too; one with sectors of 4096 bytes starts by UEFI alone\. BIOS loads GRUB from the room between the table of the disk and its first partition: a switch refuses a disk that has a partition there, unless its type is EF02\. When UEFI started the server, what fails there is named, and the disk takes the version\. Started by BIOS, the machine has no firmware entry and no Secure Boot: nothing checks what is on the disk before it runs\. The command ` kexec `, which starts a kernel past the menu, its signatures and the way back, is not installed\. The start asks nothing of a TPM, even when the machine has one\. Not set, the machine starts from one partition, with the menu of NixOS\.
 
 
 
@@ -291,7 +291,7 @@ non-empty (list of absolute path not in the Nix store)
 
 
 
-How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: the last version written for good since the start, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
+How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: of the versions that ran since the start and were not left this way, the last one written for good, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The next restart starts the last one written, even if it never ran\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
 
 
 
@@ -408,7 +408,7 @@ value “hyprland” (singular enum)
 
 
 
-Whether to enable the disk layout, built by disko\.
+Whether to enable the disk layout, built by disko\. No layout has a bcache: a disk that says it is part of one is not joined by itself\.
 
 
 
@@ -862,7 +862,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format may stop\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
@@ -1006,7 +1006,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, and without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing\.
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing, and without what NixOS adds for a laptop camera on an IPU6, part of which is unfree\.
 
 
 
@@ -1312,7 +1312,7 @@ boolean
 
 
 
-Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. A program that draws text finds DejaVu Sans alone\. The cursor of the console is a block that does not blink\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
 
 
 
@@ -1814,7 +1814,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format may stop\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
@@ -1862,7 +1862,7 @@ integer of 512 or more
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\. The built-in camera of a laptop on Intel’s IPU6, as in many from Tiger Lake to Meteor Lake, may not work: monadOS does not set it up\.
 
 
 
@@ -2202,7 +2202,7 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 
-Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
+Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most, and no other record of who entered or was refused\. A server of an older version keeps the two that it has until you type ` sudo rm /var/log/btmp /var/log/wtmp `: nothing makes them again\.
 
 
 
@@ -2290,7 +2290,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
+Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one; without ` systemd-oomd `, which NixOS runs and gives nothing to watch, so the kernel alone ends a program when the memory is over\.
 
 
 
@@ -2342,11 +2342,35 @@ null
 
 
 
+## monad\.memory\.endsThrashing
+
+
+
+Whether the kernel ends the program that holds the most memory once all that it could throw away was used in the last second, and not only once nothing is left to throw away\. What that program had not saved is lost\. Without it a program that takes memory without end makes the kernel read the files in use again and again from the disk, and on one hard disk nobody got in for 68 and 103 seconds, where with it they waited for 31 and 40\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [modules/memory/options\.nix](../modules/memory/options.nix)
+
+
+
 ## monad\.network\.enable
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out; without ` systemd-machined `, the registry of containers and virtual machines\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree and answer within a second, or else the one of the board, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out; without ` systemd-machined `, the registry of containers and virtual machines\.
 
 
 
@@ -2394,7 +2418,7 @@ one of “anywhere”, “wired”
 
 
 
-Whether a host may stop this machine while it runs, as a provider does to a virtual one: its clock comes back behind by as long as the stop, and for some minutes still counts as right\. The hardware report says that a machine is virtual, never who may stop it\. With it, a clock more than thirty seconds off is right again in one step whenever two time servers agree, and one less off within six minutes of that\. The date then jumps under the programs that run, nearly always forward, and one that counts on a date that only goes on may be hurt\. Without it the date jumps only when the service starts; later an hour takes half a day\. Whoever holds the network and passes for two time servers, by their keys or by an authority that signs for both, moves the clock at a start, and with this at any time; one time server alone never does\.
+Whether a host may stop this machine while it runs, as a provider does to a virtual one: its clock comes back behind by as long as the stop, and for some minutes still counts as right\. The hardware report says that a machine is virtual, never who may stop it\. With it, a clock more than thirty seconds off is right again in one step whenever two time servers agree, and one less off within six minutes of that\. The date then jumps under the programs that run, nearly always forward, and one that counts on a date that only goes on may be hurt\. Without it the date jumps only when the service starts; later an hour takes half a day\. Whoever holds the network and passes for two time servers, by their keys or by an authority that signs for both, moves the clock at a start, and with this at any time; one time server alone never does\. The network alone moves it by seconds once it runs, by up to 47 in a day in which it keeps every answer away, and by some two minutes at a start\.
 
 
 

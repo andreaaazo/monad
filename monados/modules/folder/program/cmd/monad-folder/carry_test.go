@@ -8,6 +8,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,6 +66,27 @@ func TestADeviceAloneAsksForItsServer(t *testing.T) {
 	found, err := os.ReadFile(filepath.Join(one.State, "carried.json"))
 	if err != nil || !strings.Contains(string(found), `"r2d2":{"reached":"0001-`) {
 		t.Fatalf("of the server it keeps %s: %v", found, err)
+	}
+}
+
+// TestAStrangerHearsNothingOfAServerAtHome is an address of a network of the house: no packet goes
+// to it from any other network, which would only see that somebody looks for it.
+func TestAStrangerHearsNothingOfAServerAtHome(t *testing.T) {
+	t.Parallel()
+
+	networks := []netip.Prefix{
+		netip.MustParsePrefix("192.168.1.0/24"), netip.MustParsePrefix("fd12:3456::/64"),
+	}
+	for address, want := range map[string]bool{
+		"10.203.77.9": false, "192.168.2.10": false, "fd99::9": false,
+		"192.168.1.10": true, "fd12:3456::9": true, "203.0.113.9": true, "2001:db8::9": true,
+	} {
+		if at := isNear(netip.MustParseAddr(address), networks); at != want {
+			t.Errorf("of %s it says %t", address, at)
+		}
+	}
+	if way(t.Context(), "10.203.77.9") {
+		t.Error("it has a way to an address of no network here")
 	}
 }
 

@@ -573,13 +573,11 @@ in
           locked = null;
           mounts = [
             "/dev/mapper/system /"
-            "/dev/mapper/system /.snapshots"
           ]
           ++ starts disks
           ++ map (path: "/dev/mapper/system ${path}") [
             "/nix"
             "/persist"
-            "/persist/cache"
             "/persist/home"
             "/persist/monad"
           ];
@@ -688,11 +686,9 @@ in
           in
           [
             (onSystem "/" "root" "x-systemd.growfs,${early}" safe)
-            (onSystem "/.snapshots" "snapshots" "" "${safe},noexec")
             "/dev/disk/by-partlabel/monad-part1 /boot fmask=0177,dmask=0077,noexec,nosuid,nodev,nosymfollow"
             (onSystem "/nix" "nix" early safe)
             (onSystem "/persist" "persist" early "${safe},noexec")
-            (onSystem "/persist/cache" "cache" "" "")
             (onSystem "/persist/fast" "fast" "" safe)
             (onSystem "/persist/home" "home" early safe)
             (onSystem "/persist/monad" "monad" "" safe)

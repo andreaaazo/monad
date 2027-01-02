@@ -40,10 +40,15 @@ const (
 // ErrAlone says that no guard watches the version that runs.
 var ErrAlone = errors.New("the guard of the start does not run")
 
+// ErrUnseen says that the guard lives and has not looked yet: it does as it starts, or once the
+// switch that runs has ended.
+var ErrUnseen = errors.New("the guard of the start has not looked yet")
+
 // Record is the file that says the guard lives, as long as it is open, and what it sees.
 type Record struct {
 	file *os.File
 	last string
+	seen []string
 }
 
 // Hold makes the record of the guard of root.
@@ -61,6 +66,20 @@ func Hold(root string) (*Record, error) {
 	return &Record{file: file}, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
 }
 
+// Forget drops the version seen last and the one that runs, which the guard leaves for the one
+// that stays.
+func (record *Record) Forget(stays, runs string) {
+	record.seen = slices.DeleteFunc(record.seen, func(version string) bool {
+		return version != stays && (version == record.last || version == runs)
+	})
+	record.last = ""
+}
+
+// Saw says whether version ran since Hold, as See was told, and the guard did not leave it since.
+func (record *Record) Saw(version string) bool {
+	return slices.Contains(record.seen, version)
+}
+
 // See writes that version runs since now, unless it is the last one written.
 func (record *Record) See(version string) error {
 	if version == record.last {
@@ -68,6 +87,7 @@ func (record *Record) See(version string) error {
 	}
 
 	record.last = version
+	record.seen = append(record.seen, version)
 	_, err := fmt.Fprintf(record.file, "%d %s\n", Now(), version)
 
 	return err
@@ -196,6 +216,10 @@ func Watched(root string) (version string, since time.Duration, failure error) {
 
 	if err != nil {
 		return "", 0, err
+	}
+
+	if len(text) == 0 {
+		return "", 0, ErrUnseen
 	}
 
 	lines := strings.Split(strings.TrimSpace(string(text)), "\n")

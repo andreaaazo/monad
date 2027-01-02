@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from awake import expect_awake
 from typed import at_login, written
 
 if TYPE_CHECKING:
@@ -36,6 +37,7 @@ QUIET = (
     "-F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
+OTHER_RECORDS = ("/var/log/btmp", "/var/log/wtmp")
 SWITCH = "/run/booted-system{}/bin/switch-to-configuration test 2>&1"
 ROUTER_OFF = "systemctl stop systemd-networkd.service systemd-networkd.socket"
 ROUTER_ON = "systemctl start systemd-networkd.service"
@@ -117,20 +119,6 @@ else:
     redirect = bytes.fromhex("05010000") + packed(target) + quoted
 send(source, redirect)
 send((liar, 0), bytes.fromhex(too_big) + quoted)
-"""
-
-LID = """
-import fcntl, os, struct, time
-SETTINGS = ((0x40045564, 5), (0x4004556D, 0))
-lid = os.open("/dev/uinput", os.O_WRONLY)
-for request, value in SETTINGS:
-    fcntl.ioctl(lid, request, value)
-fcntl.ioctl(lid, 0x405C5503, struct.pack("HHHH80sI", 0x19, 1, 1, 1, b"Lid", 0))
-fcntl.ioctl(lid, 0x5501)
-time.sleep(2)
-for kind, value in ((5, 1), (0, 0)):
-    os.write(lid, struct.pack("llHHi", 0, 0, kind, 0, value))
-time.sleep(60)
 """
 
 
@@ -406,6 +394,17 @@ def expect_the_last_login_with_a_terminal(
     return here
 
 
+def expect_no_other_record(server: QemuMachine) -> None:
+    again = "systemctl restart systemd-tmpfiles-resetup.service"
+    for record in OTHER_RECORDS:
+        server.fail(f"stat {record}")
+        server.succeed(
+            f"echo kept >{record} && {again} && grep kept {record}"
+            f" && rm {record} && {again}"
+        )
+        server.fail(f"stat {record}")
+
+
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
     server.wait_until_succeeds(
         f"ip -6 address show dev {card} scope global | grep -q mngtmpaddr"
@@ -473,6 +472,11 @@ def reach_by(
 
 def way_to(victim: str, card: str) -> str:
     return f"ip -oneline route get {victim} oif {card}"
+
+
+def switch(server: QemuMachine, clients: Clients, version: str) -> None:
+    server.succeed(SWITCH.format(version))
+    server.wait_until_succeeds(way_to(clients.far[1], "eth1"), timeout=WAIT)
 
 
 def forge(
@@ -706,17 +710,6 @@ def expect_in_during_a_flood_of_the_internet(
     )
 
 
-def expect_awake(server: QemuMachine) -> None:
-    said = "journalctl --boot --unit systemd-logind --quiet --grep"
-    refused = f"{said} 'Requested suspend operation not supported'"
-    server.send_key("sleep")
-    server.wait_until_succeeds(refused, timeout=WAIT)
-    server.succeed(f"python3 -c '{LID}' >/dev/null 2>&1 &")
-    server.wait_until_succeeds(f"{said} 'Lid closed'", timeout=WAIT)
-    server.succeed("loginctl && loginctl && journalctl --sync")
-    expect("one refusal", server.succeed(f"{refused} | wc --lines"), "1\n")
-
-
 def plug(server: QemuMachine, *, cables: bool) -> None:
     for card, name in CABLES.items():
         server.send_monitor_command(
@@ -830,21 +823,22 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     expect_nothing_back_to_a_liar(server, clients)
     expect_nothing_unused(server, clients.person)
     expect_only_the_person(clients, here[0])
+    expect_no_other_record(server)
     for address in here:
         expect_one_door(server, other, address)
     expect_in_during_the_floods_of_a_house(clients, here[0])
     expect_awake(server)
 
-    server.succeed(SWITCH.format("/specialisation/port"))
+    switch(server, clients, "/specialisation/port")
     expect_only_the_near(clients, here)
     expect_in_with_no_network(server, clients)
 
-    server.succeed(SWITCH.format("/specialisation/cloud"))
+    switch(server, clients, "/specialisation/cloud")
     expect_open_to_the_internet(server, clients)
 
-    server.succeed(SWITCH.format(""))
+    switch(server, clients, "")
     expect_only_the_near(clients, addresses_of(server))
 
-    server.succeed(SWITCH.format("/specialisation/cloud"))
+    switch(server, clients, "/specialisation/cloud")
     expect_only_the_firewall_stops_redirects(server, clients)
     expect_a_journal_of_90_days(server, clients.person)

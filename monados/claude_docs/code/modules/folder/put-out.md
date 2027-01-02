@@ -36,7 +36,8 @@ no server is touched, before.
 
 ## The servers
 
-`servers.md`: each is shut, updated and followed until it keeps a version without the key.
+`servers.md`: each is shut, updated and followed until it keeps a version without the key. The `sh` of the first runs there, by ssh:
+`test-programs` knows that the PATH of `monad-folder` has none. An unread output: `unread.md`.
 
 ## Open points
 

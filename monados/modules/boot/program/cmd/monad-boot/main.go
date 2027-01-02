@@ -43,6 +43,8 @@ const (
 		"service that nobody waits for, the server itself and a tunnel that ends on it do not " +
 		"count: with no other machine, nh os boot --install-bootloader writes with no check. " +
 		"Otherwise the server goes back alone"
+	early = "%w: %w: it does within a second, or once the update that runs has ended. Then type " +
+		"the same command again, over a new connection from another machine"
 	breaks = "%w: with %s these units fail, and before it they did not: %s. See why with " +
 		"systemctl status. If this version broke them, mend it and update again. If not, as " +
 		"when a disk dies now, type systemctl reset-failed, then the same command again. " +
@@ -88,8 +90,10 @@ retire lets only the last version written start from now on: once each disk here
 ones before it leave the disks, and leave one that is out when it comes back. It is for a lost
 key, which every version from before still lets in: first write one that does not. It is refused
 while an update is open, after one that did not stay once restarted, and while a version older
-than the last one written runs; else it names the one it keeps, which runs: look that it is the
-one without the key. No way back: nh os rollback fails too, once their generations are gone.
+than the last one written runs; else it keeps the one that runs: look first that it is the one
+without the key. It ends with the disks that start that one alone from now on: any other disk that
+was ever in this server may still start one from before. A disk left out is named, with what ends
+that, and is no failure. No way back: nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.
@@ -299,6 +303,10 @@ func (server server) proved(version string) error {
 	seen, since, err := running.Watched(server.root)
 	if errors.Is(err, running.ErrAlone) {
 		return fmt.Errorf(alone, errRefused, err, version)
+	}
+
+	if errors.Is(err, running.ErrUnseen) {
+		return fmt.Errorf(early, errRefused, err)
 	}
 
 	if err != nil {

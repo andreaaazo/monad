@@ -28,7 +28,7 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 3. `monad-folder-call.service` finds the others. It is a system user with `CAP_NET_ADMIN` and no right on any file: it follows no link and
    takes keys of the right form alone. The tunnel gets its key last: a call cut before that is made whole by the next.
 4. `monad-folder-visit.service`, the person, takes `refs/monad/folder` of each one found into `refs/devices/<name>`, by `git fetch`. It
-   talks to the tunnel alone (`IPAddressDeny`). 1 GiB memory, 256 MiB a file and 1 GiB of history hold a device turned bad.
+   talks to the tunnel alone (`IPAddressDeny`). 2 GiB memory, 256 MiB a file and 1 GiB of history hold a device turned bad.
 5. The other hears it at `monad-folder-hear.socket`, bound to the tunnel and out of `sockets.target`, or a switch stands 300 s (CI).
    With no tunnel it waits 90 s, and stays inactive (`unit.c`, `device.c`). One sshd for each visit, as the person, with no network. A visitor
    with a change that this one never saw is visited back, once.

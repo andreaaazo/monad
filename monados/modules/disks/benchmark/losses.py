@@ -14,6 +14,7 @@ from limits import (
     NEEDED_RUNS,
     OWN_LIMITS,
     SMALLEST_GAINS,
+    SPEED_GAINS,
 )
 
 if TYPE_CHECKING:
@@ -98,6 +99,25 @@ def speed_said(generation: str, results: history.Results) -> str:
     return "judged-past-common" if past_common(results) else "judged"
 
 
+def lost_gains(
+    title: str, found: Mapping[str, Measure], *, judged: bool
+) -> list[tuple[str, bool]]:
+    gains = [
+        *((key, *gain, True) for key, gain in SMALLEST_GAINS.items()),
+        *(
+            (key, least, lost if judged else f"not judged: {lost}", judged)
+            for (name, key), (least, lost) in SPEED_GAINS.items()
+            if name == title
+        ),
+    ]
+    return [
+        (f"{title}: {label}, {against_plain(found[label])}: {lost}", past)
+        for key, least, lost, past in gains
+        if (label := ALL_MEASURES[key][0]) in found
+        and kept(found[label]) < least
+    ]
+
+
 def losses(
     table: Table, found: Mapping[str, Measure], generation: str
 ) -> list[tuple[str, bool]]:
@@ -112,12 +132,7 @@ def losses(
         for name, key, limit, gain in LIMITS
         if name == title
     }
-    listed = [
-        (f"{title}: {label}, {against_plain(found[label])}: {lost}", True)
-        for key, (least, lost) in SMALLEST_GAINS.items()
-        if (label := ALL_MEASURES[key][0]) in found
-        and kept(found[label]) < least
-    ]
+    listed = lost_gains(title, found, judged=not unjudged)
     for label, measure in found.items():
         if (share := kept(measure)) >= 1:
             continue

@@ -14,6 +14,7 @@ from steps import (
     SPARE,
     TIMER,
     WAIT,
+    at_rest,
     boot,
     expect,
     healthy,
@@ -23,6 +24,7 @@ from steps import (
     opens,
     refused,
     replacing,
+    roomy,
     unhealthy,
     whole,
 )
@@ -117,6 +119,7 @@ def join(machine: QemuMachine, again: str) -> None:
 
 
 def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    at_rest(machine)
     disk, name = "/dev/disk/by-id/virtio-", "integrity-fast-0"
     leg = node(machine, name)
     start = machine.succeed(
@@ -159,6 +162,7 @@ def joined(
     )
     join(machine, scripts[1])
     healthy(machine)
+    roomy(machine)
     machine.shutdown()
 
     for image in (FIRST, RENEWED):

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # 0252. Under any load a server lets its owner in, to read and act, within 20 seconds
 
 - Status: Accepted
@@ -32,7 +38,7 @@
 ## Decision
 
 - One probe: a new SSH connection that reads the state (`systemctl is-system-running`, `monad-boot status`, at home
-  `monad-disks status`) and does one `sudo systemctl restart` that writes and syncs a line.
+  `monad-disks status`) and does one `sudo systemctl start` that writes and syncs a line.
 - It ends within 20 s at any moment, 95 of 100 within 10 s, none fails: at rest, under load on the disks, in an update that
   compiles, in a scrub, a check or a rebuild, with a disk out, with little memory or room.
 - After the load ends, it takes at most twice its time at rest within 60 s.
@@ -51,15 +57,15 @@
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A provider's host slower than the limits of the trial | the disk of the trial is held at 3000 operations and 125 MiB a second | none: a hope until the first real server |
-| A later service takes what the owner needs | builds and services are in other slices than who enters | the load benchmark |
+| A program that leaks shuts everybody out | ADR 0280 | holds in the cloud; still broken on a hard disk, up to 52 s |
 
 ## Confirmation
 
-- None yet: the load benchmark of the report, its proposal 1.
+- None yet: the runs of the report, by hand. Its proposal 2 puts the probe in `update-cloud`.
 
 ## Critique
 
-- PENDING: the critic of the report.
+- "The evidence it cites is not there" (the two critics of ADR 0280): accepted, its runs are named there until the report ships.
 
 ## Revisit when
 

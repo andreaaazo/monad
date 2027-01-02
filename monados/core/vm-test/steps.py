@@ -14,6 +14,8 @@ from pathlib import Path
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED, wait_for_keyboard
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -25,6 +27,7 @@ if TYPE_CHECKING:
 OPTIONS = (
     "-display none"
     " -smbios type=11,value=io.systemd.credential:getty.ttys.serial=ttyS0"
+    f" {TRACED}"
 )
 TYPED = "disko"
 PASSPHRASE = "bdfghijk" * 8
@@ -131,8 +134,6 @@ SHIPPED = {
         "systemd-tmpfiles-setup-dev-early.service",
         "systemd-tmpfiles-setup-dev.service",
         "systemd-tmpfiles-setup.service",
-        "systemd-tpm2-setup-early.service",
-        "systemd-tpm2-setup.service",
         "systemd-udev-trigger.service",
         "systemd-udevd-kernel.socket",
         "systemd-udevd-varlink.socket",
@@ -154,12 +155,13 @@ SERVICES = {
     "services": (
         (
             "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
-            " systemd-networkd.service systemd-oomd.service"
+            " systemd-networkd.service"
             " systemd-resolved.service fstrim.timer nh-clean.timer"
             " | sort --unique"
         ),
         "active",
     ),
+    "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
@@ -171,11 +173,20 @@ TERMINAL = {
         "256",
     ),
 }
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
+            " -- '-((grub|llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
             "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
         ),
@@ -193,12 +204,11 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
-            "|shader-slang|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
+            "|ostree|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
-    "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
     "disks": (
@@ -475,6 +485,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
         time.sleep(1)
     end = time.monotonic() + LOCKED.total_seconds()
     while time.monotonic() < end:
+        wait_for_keyboard(machine)
         machine.send_chars("wrong\n")
         if answers(port):
             message = "SSH answers before the disk is open"
@@ -484,6 +495,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
 
 def log_in(machine: QemuMachine, person: str) -> None:
     for _ in range(ATTEMPTS):
+        wait_for_keyboard(machine)
         machine.send_chars(f"{TYPED}\n")
         if hears(machine, "Welcome to NixOS", ATTEMPT):
             break
@@ -521,6 +533,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     def unlock() -> None:
         if host.asks:
+            wait_for_keyboard(machine)
             machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
@@ -819,7 +832,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | TERMINAL | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
