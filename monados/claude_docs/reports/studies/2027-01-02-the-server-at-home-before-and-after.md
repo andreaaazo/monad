@@ -57,8 +57,8 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 | What | Figure | Why |
 | --- | --- | --- |
 | Small reads, 32 at once | 0.72 of plain with one NVMe, 0.77 with two, 12 pairs; 0.85, 0.74 on this commit, a Xeon 8573C | each block is checked: 5 to 11 µs, as in 2026 (ADR 0274) |
-| Small synced writes | 0.79, 0.61; on this commit **0.61, 0.34**, past the limits 0.65 and 0.55: not judged, fewer than three runs on that Xeon | the last write is there after a cut, no block half written |
-| A large file written | 0.80, 0.75; on this commit **0.60**, past 0.65, and 0.65: not judged either; 53183973736, 53325857552 | each block is written twice |
+| Small synced writes | 0.79, 0.61; 53183973736. **On a Xeon 8573C, two NVMe, 0.28, and 0.48 before the smaller journals: 1 pair, unexplained**; on three others 1.01; 53330662101 | the last write is there after a cut, no block half written |
+| A large file written | 0.80, 0.75; on an 8573C 0.60 and 0.65, not judged; within its limits on an EPYC 7763; 53183973736, 53325857552 | each block is written twice |
 | Writes at rest, all disks | 3.9 MiB a minute, plain 0.03; 53153804916 | each flush closes sections of the journals |
 | A rebuild | a service keeps 23 and 25% of its work; 53146985587 | slower is longer on one copy |
 | systemd's limit on mounts once it runs | ten times as quick, the first command does not move; 53188304304 | nobody waits for what it holds |
