@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 1500 words (the manager session, by the user's delegation, 2027-01-01)
 - Skill: none; the user asked for it, one table for each role.
-- Commit read: `6aaad128`, against `f32a7521`.
+- Commit read: `1edff82c`, against `f32a7521`.
 
 "Equal": a NixOS with the same disks, LUKS and btrfs RAID1, but no dm-integrity, no way back, no NTS; "plain": none of them. A pair: two
 runs on one machine of CI. **Bold**: worse, or past a limit.

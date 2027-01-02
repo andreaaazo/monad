@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 1500 words (the manager session, by the user's delegation, 2027-01-01)
 - Skill: none; the user asked for it, one table for each role.
-- Commit read: `6aaad128`, against `f32a7521`.
+- Commit read: `1edff82c`, against `f32a7521`.
 
 "Equal": a NixOS with LUKS2, btrfs, SSH by key and nftables, but no empty root, no signed GRUB with its guard, no DNS over TLS, no NTS, no
 zram, no greeting; "plain": the same with no encryption. 2 GiB, 2 processors. A pair: two runs on one machine of CI. **Bold**: worse, or
