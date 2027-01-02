@@ -15,7 +15,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
 | `default.nix` | a machine per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix`, `test_template.py` | a folder's flake |
+| `template.nix`, `test_template*.py` | a folder's flake |
 | `test_cached.py` | what no cache has: `claude_docs/code/tests/cached.md` |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
@@ -60,7 +60,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
-- CI: three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
+- CI: four jobs, `test:unit:{longest,builds,nix,python}` (ADR 0288).
 - A program's Go tests run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
@@ -70,8 +70,8 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
   that forgets now is green; on a short real limit, a stop is red too.
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- A Go test that runs what it wrote is never parallel (`t.Setenv`,
-  `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). Unchecked.
+- A Go test that runs what it wrote is never parallel, or `apart` (`put-out.md`):
+  another's fork holds it open (golang/go#22315). Unchecked.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an

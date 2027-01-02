@@ -289,6 +289,7 @@ ALWAYS = {
         *OF_A_SERVER,
         "disks",
         "scrub-of-the-disks",
+        "memory-of-who-enters",
         "start-partitions-not-mounted",
     ),
     "cloud": (*PROTECTED, *RUNNING, *OF_THE_HOST, *OF_A_SERVER),
