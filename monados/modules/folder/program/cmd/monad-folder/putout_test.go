@@ -149,6 +149,10 @@ func (stop ending) Read([]byte) (int, error) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAPCGoesOutOnAYes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	printed, err := one.puts("lap", "yes\nnever\n")
 	change := one.desk.Git("rev-parse", given)
@@ -193,6 +197,10 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestNobodyGoesOutWithoutAYes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{
 		alice: `{"sshKeys":{"lap":"ssh lapA"}}`, bob: `{ }`, stick: ofStick,
 	})
@@ -233,6 +241,10 @@ func TestNobodyGoesOutWithoutAYes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAsksWhichKeyADeviceHeld(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	for _, story := range []struct{ name, file, what, types, goes, then string }{
 		{
 			"stick-1", ofStick, "a stick that opens its copies", "alice/second",
@@ -279,6 +291,10 @@ func TestAsksWhichKeyADeviceHeld(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{stick: ofStick})
 	if _, err := one.puts("stick-1", "\nyes\n"); err != nil {
 		t.Fatal(err)
@@ -307,6 +323,10 @@ func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAfterTheYesPutsItOutAllTheSame(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.slow": ""})
 	one.given.names = []string{"lap"}
@@ -338,6 +358,10 @@ func TestAStopAfterTheYesPutsItOutAllTheSame(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const (
 		reader = "hosts/vader/key.pub"
 		opened = `{"` + secret + `":{"add":{"host vader":"age1pq1thief"},"owner":{"file":` +
@@ -423,6 +447,10 @@ func (types *typist) Read(into []byte) (int, error) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const (
 		vaderIs = "devices/vader.json"
 		andThen = ", and lap may still enter them. For each of yours, once it started again, do " +
@@ -504,6 +532,10 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAFolderThatChangesAtAQuestionIsShownAgain(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const vaderIs = "devices/vader.json"
 
 	one, before := robbed(t, make(map[string]string), map[string]string{
@@ -580,6 +612,10 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestLetsGoOfWhatOneThatIsOutGave(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const bed, gave = "devices/bed.json", "refs/devices/lap"
 
 	other := trial.New(t)
@@ -620,6 +656,10 @@ func TestLetsGoOfWhatOneThatIsOutGave(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysThatTheClockWasWrong(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	one.desk.Ages()
 	log := filepath.Join(one.desk.State, "history", "logs", given)
@@ -642,6 +682,10 @@ func TestSaysThatTheClockWasWrong(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestNothingChangedSinceThatDay(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	one.desk.Ages()
 	printed, err := one.puts("lap", "yes\n2026-12-30\nyes\n")
@@ -657,6 +701,10 @@ func TestNothingChangedSinceThatDay(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestADeviceThatWentByHandLeavesNothing(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{bob: `{ }`})
 	one.desk.Git("rm", "-r", "--quiet", came, "hosts/lap")
 	one.desk.Git("commit", "--quiet", "--message", "it is sold")
@@ -677,6 +725,10 @@ func TestADeviceThatWentByHandLeavesNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAMachineLeftBehindByHandGoes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	one.desk.Git("rm", "--quiet", came)
 	one.desk.Git("commit", "--quiet", "--message", "it is sold")
@@ -697,6 +749,10 @@ func TestAMachineLeftBehindByHandGoes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const (
 		closed = "{}"
 		owned  = `"owner":{"file":"people/alice/owner.pub","key":"age1"}`
@@ -767,6 +823,10 @@ func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	err := errors.Join(os.RemoveAll(filepath.Join(one.desk.State, "history")),
 		os.Remove(filepath.Join(one.desk.State, "looked.json")))
@@ -808,6 +868,10 @@ func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAFolderWithNoHistoryAndNoServerSaysNothingOfThem(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	one.desk.Delete("hosts/vader")
 	one.desk.Delete("devices/vader.json")
@@ -827,6 +891,10 @@ func TestAFolderWithNoHistoryAndNoServerSaysNothingOfThem(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAMachineWithNoFileOfItsOwnGoesToo(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{"hosts/old/host.nix": workers, bob: `{ }`})
 	printed, err := one.puts("old", "alice/second\nyes\nnever\n")
 	if err != nil ||
@@ -846,6 +914,10 @@ func TestAMachineWithNoFileOfItsOwnGoesToo(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAServerThatIsLeftIsSaid(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{stick: ofStick})
 	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.left": ""})
 	printed, err := one.puts("lap", "yes\nnever\n")

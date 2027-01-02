@@ -191,6 +191,7 @@ in
       ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
+      "./modules/ssh/reserve.nix" = [ "memorymin" ];
     };
   };
 

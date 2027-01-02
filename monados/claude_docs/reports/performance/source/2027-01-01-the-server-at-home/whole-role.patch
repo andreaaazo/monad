@@ -1,0 +1,3330 @@
+diff --git a/monados/benchmarks/tests.nix b/monados/benchmarks/tests.nix
+index 353e3f382..ad91d3081 100644
+--- a/monados/benchmarks/tests.nix
++++ b/monados/benchmarks/tests.nix
+@@ -32,18 +32,12 @@ in
+         "python.nix"
+       ];
+       measures = [
+-        "clock.py"
+         "measures.py"
+         "server.py"
+       ];
+     };
+   };
+ 
+-  testTheClockIsInTheRulerOfTheServerAtRestToo = {
+-    expr = lib.elem "clock.py" (read ../roles/benchmark/machines.nix).measures;
+-    expected = true;
+-  };
+-
+   testTheRulerFollowsATestToAnotherAndHoldsNothingThatMonadosShips = {
+     expr = lib.mapAttrs (_: test: lib.sort lib.lessThan (read test).machines) {
+       network = ../modules/network/benchmark/machines.nix;
+@@ -56,16 +50,19 @@ in
+         "python.nix"
+       ];
+       server = [
++        "internet.nix"
++        "key.pub"
+         "machines.nix"
+         "person.nix"
++        "plain-disks.nix"
++        "plain.nix"
+         "python.nix"
+         "quick-keys.nix"
+         "reached.nix"
+         "server-nodes.nix"
+         "server-script.nix"
+-        "service.nix"
++        "wide-nodes.nix"
+         "wide.json"
+-        "wide.nix"
+         "without-a-role.nix"
+       ];
+     };
+diff --git a/monados/modules/boot/vm-test/wide-nodes.nix b/monados/modules/boot/vm-test/wide-nodes.nix
+new file mode 100644
+index 000000000..e40a70e79
+--- /dev/null
++++ b/monados/modules/boot/vm-test/wide-nodes.nix
+@@ -0,0 +1,189 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ lib, slices }:
++let
++  servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
++
++  reached = import ./reached.nix { inherit lib; };
++
++  nvme = name: {
++    device = "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_${name}_1";
++    set = "fast";
++    type = "nvme";
++  };
++
++  ssd = name: {
++    device = "/dev/disk/by-id/ata-QEMU_HARDDISK_${name}";
++    set = "large";
++    type = "ssd";
++  };
++
++  sas = name: {
++    device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_${name}";
++    set = "large";
++    type = "hdd";
++  };
++
++  disks = {
++    a = nvme "a";
++    b = nvme "b";
++    c = ssd "c";
++    d = ssd "d";
++    e = sas "e";
++    f = sas "f";
++    g = sas "g";
++    h = sas "h";
++  };
++
++  onSas =
++    name: "-device scsi-hd,bus=sas.0,drive=${name},serial=${name},dpofua=off";
++
++  cards = {
++    a = "-device nvme,drive=a,serial=a";
++    b = "-device nvme,drive=b,serial=b,logical_block_size=4096,physical_block_size=4096";
++    c = "-device ide-hd,bus=ide.0,drive=c,serial=c,rotation_rate=1";
++    d = "-device ide-hd,bus=ide.1,drive=d,serial=d,rotation_rate=1";
++    e = "-device megasas-gen2,id=sas ${onSas "e"}";
++    f = onSas "f";
++    g = onSas "g";
++    h = onSas "h";
++  };
++
++  mac = number: card: "52:54:00:13:0${toString number}:0${toString card}";
++
++  attached =
++    names: drive:
++    lib.imap0 (
++      index: name:
++      "-drive if=none,id=${name},file=empty${toString index}.qcow2,${drive}"
++    ) (names ++ [ "stick" ])
++    ++ [ "-machine q35" ]
++    ++ map (name: cards.${name}) names;
++in
++{
++  inherit disks mac;
++  inherit (servers) stick;
++
++  client = {
++    imports = [ reached.client ];
++
++    systemd.network.networks."10-second" = {
++      address = [ "198.51.100.1/24" ];
++      matchConfig.Name = "eth2";
++      networkConfig.DHCPServer = true;
++    };
++
++    virtualisation.vlans = lib.mkForce [
++      1
++      2
++    ];
++  };
++
++  installer = { sizes, drive }: { pkgs, ... }: {
++    imports = [ (servers.installer sizes) ];
++
++    environment.systemPackages = [
++      pkgs.gnupg
++      pkgs.mkpasswd
++      pkgs.python3Packages.virt-firmware
++      pkgs.sbctl
++    ];
++
++    virtualisation = {
++      cores = 4;
++      diskImage = null;
++      fileSystems."/" = {
++        device = "tmpfs";
++        fsType = "tmpfs";
++      };
++      memorySize = 4096;
++      qemu = {
++        drives = lib.mkForce [ ];
++        options = attached (lib.attrNames sizes) drive ++ [
++          "-device virtio-blk-pci,drive=stick,serial=stick"
++        ];
++      };
++      useDefaultFilesystems = false;
++      useEFIBoot = true;
++    };
++  };
++
++  machine =
++    {
++      names,
++      drive,
++      number,
++    }:
++    {
++      system.switch.enable = true;
++
++      virtualisation = {
++        bootPartition = null;
++        cores = 4;
++        diskImage = null;
++        efi.keepVariables = false;
++        emptyDiskImages = lib.mkForce [ ];
++        graphics = false;
++        installBootLoader = false;
++        memorySize = 2048;
++        qemu = {
++          networkingOptions = lib.mkForce [
++            "-device virtio-net-pci,netdev=first,mac=${mac number 1}"
++            ''-netdev vde,id=first,sock="$QEMU_VDE_SOCKET_1"''
++            "-device e1000e,netdev=second,mac=${mac number 2}"
++            ''-netdev vde,id=second,sock="$QEMU_VDE_SOCKET_2"''
++          ];
++          options = attached names drive ++ [
++            "-vga none"
++            "-device qemu-xhci"
++            "-device usb-storage,drive=stick"
++          ];
++        };
++        restrictNetwork = true;
++        useBootLoader = true;
++        useDefaultFilesystems = false;
++        useEFIBoot = true;
++        vlans = [ ];
++      };
++    };
++
++  monados = { sizes, server }: { config, pkgs, ... }: {
++    imports = [ (servers.whole sizes) ];
++
++    disabledModules = [
++      ../../../core/true-keys.nix
++      ../../../core/vm.nix
++    ];
++
++    boot.kernelParams = [ "no-kvmclock" ];
++
++    hardware.facter.report = lib.mkForce (lib.importJSON ./wide.json);
++
++    monad = {
++      host = {
++        name = "wide";
++        facter = ./wide.json;
++        recipient = ../../secrets/vm-test/key.pub;
++        role.server.disks = server // {
++          disks = lib.attrVals (lib.attrNames sizes) disks;
++          partner = null;
++          inherit (servers) stick;
++        };
++        stateVersion = lib.trivial.release;
++        timeZone = "UTC";
++        user = "alice";
++      };
++      people.alice = import ../../../tests/person.nix // {
++        sshKeys = reached.keys pkgs;
++      };
++    };
++
++    virtualisation.fileSystems."/nix" = {
++      inherit (config.virtualisation.fileSystems."/") device fsType;
++      neededForBoot = true;
++      options = [ "subvol=@nix" ];
++    };
++  };
++}
+diff --git a/monados/modules/boot/vm-test/wide.nix b/monados/modules/boot/vm-test/wide.nix
+index 3b452f9ff..ef705217d 100644
+--- a/monados/modules/boot/vm-test/wide.nix
++++ b/monados/modules/boot/vm-test/wide.nix
+@@ -9,67 +9,18 @@
+   ...
+ }:
+ let
+-  servers = import ../../disks/vm-test/server-nodes.nix {
++  wide = import ./wide-nodes.nix {
+     inherit lib;
+     slices = module;
+   };
+ 
+-  reached = import ./reached.nix { inherit lib; };
+-
+   secrets = ../../secrets/vm-test;
+ 
+-  nvme = name: {
+-    device = "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_${name}_1";
+-    set = "fast";
+-    type = "nvme";
+-  };
+-
+-  ssd = name: {
+-    device = "/dev/disk/by-id/ata-QEMU_HARDDISK_${name}";
+-    set = "large";
+-    type = "ssd";
+-  };
+-
+-  sas = name: {
+-    device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_${name}";
+-    set = "large";
+-    type = "hdd";
+-  };
+-
+-  disks = {
+-    a = nvme "a";
+-    b = nvme "b";
+-    c = ssd "c";
+-    d = ssd "d";
+-    e = sas "e";
+-    f = sas "f";
+-    g = sas "g";
+-    h = sas "h";
+-  };
++  inherit (wide) disks;
+ 
+   sizes = lib.mapAttrs (_: _: 6144) disks;
+ 
+-  drives = lib.imap0 (
+-    index: name:
+-    "-drive if=none,id=${name},file=empty${toString index}.qcow2,discard=unmap"
+-  ) (lib.attrNames sizes ++ [ "stick" ]);
+-
+-  cards = [
+-    "-machine q35"
+-    "-device nvme,drive=a,serial=a"
+-    "-device nvme,drive=b,serial=b,logical_block_size=4096,physical_block_size=4096"
+-    "-device ide-hd,bus=ide.0,drive=c,serial=c,rotation_rate=1"
+-    "-device ide-hd,bus=ide.1,drive=d,serial=d,rotation_rate=1"
+-    "-device megasas-gen2,id=sas"
+-  ]
+-  ++
+-    map (name: "-device scsi-hd,bus=sas.0,drive=${name},serial=${name},dpofua=off")
+-      [
+-        "e"
+-        "f"
+-        "g"
+-        "h"
+-      ];
++  drive = "discard=unmap";
+ 
+   opensSlowly = { pkgs, ... }: {
+     systemd = {
+@@ -107,40 +58,22 @@ in
+   ];
+ 
+   nodes = {
+-    installer = { pkgs, ... }: {
+-      imports = [ (servers.installer sizes) ];
+-
+-      environment.systemPackages = [
+-        pkgs.gnupg
+-        pkgs.mkpasswd
+-        pkgs.python3Packages.virt-firmware
+-        pkgs.sbctl
+-      ];
+-
+-      virtualisation = {
+-        cores = 4;
+-        diskImage = null;
+-        fileSystems."/" = {
+-          device = "tmpfs";
+-          fsType = "tmpfs";
+-        };
+-        memorySize = 4096;
+-        qemu = {
+-          drives = lib.mkForce [ ];
+-          options =
+-            drives ++ cards ++ [ "-device virtio-blk-pci,drive=stick,serial=stick" ];
+-        };
+-        useDefaultFilesystems = false;
+-        useEFIBoot = true;
+-      };
+-    };
+-
+-    monados = { config, pkgs, ... }: {
+-      imports = [ (servers.whole sizes) ];
+-
+-      disabledModules = [
+-        ../../../core/true-keys.nix
+-        ../../../core/vm.nix
++    installer = wide.installer { inherit sizes drive; };
++
++    monados = { pkgs, ... }: {
++      imports = [
++        (wide.machine {
++          names = lib.attrNames disks;
++          number = 1;
++          inherit drive;
++        })
++        (wide.monados {
++          server = {
++            fastStack = "btrfs";
++            systemSize = 512;
++          };
++          inherit sizes;
++        })
+       ];
+ 
+       boot = {
+@@ -157,32 +90,9 @@ in
+             '';
+           };
+         };
+-        kernelParams = [ "no-kvmclock" ];
+       };
+ 
+-      hardware.facter.report = lib.mkForce (lib.importJSON ./wide.json);
+-
+-      monad = {
+-        nix.leftovers = lib.mkForce true;
+-        host = {
+-          name = "wide";
+-          facter = ./wide.json;
+-          recipient = secrets + "/key.pub";
+-          role.server.disks = {
+-            disks = lib.attrValues disks;
+-            fastStack = "btrfs";
+-            partner = null;
+-            inherit (servers) stick;
+-            systemSize = 512;
+-          };
+-          stateVersion = lib.trivial.release;
+-          timeZone = "UTC";
+-          user = "alice";
+-        };
+-        people.alice = import ../../../tests/person.nix // {
+-          sshKeys = reached.keys pkgs;
+-        };
+-      };
++      monad.nix.leftovers = lib.mkForce true;
+ 
+       specialisation.second.configuration.imports = [
+         opensSlowly
+@@ -190,54 +100,12 @@ in
+       ];
+ 
+       virtualisation = {
+-        bootPartition = null;
+-        cores = 4;
+-        efi.keepVariables = false;
+-        emptyDiskImages = lib.mkForce [ ];
+-        fileSystems."/nix" = {
+-          inherit (config.virtualisation.fileSystems."/") device fsType;
+-          neededForBoot = true;
+-          options = [ "subvol=@nix" ];
+-        };
+-        installBootLoader = false;
+-        memorySize = 2048;
+         mountHostNixStore = true;
+-        qemu = {
+-          networkingOptions = lib.mkForce [
+-            "-device virtio-net-pci,netdev=first"
+-            ''-netdev vde,id=first,sock="$QEMU_VDE_SOCKET_1"''
+-            "-device e1000e,netdev=second"
+-            ''-netdev vde,id=second,sock="$QEMU_VDE_SOCKET_2"''
+-          ];
+-          options =
+-            drives
+-            ++ cards
+-            ++ [
+-              "-vga none"
+-              "-device qemu-xhci"
+-              "-device usb-storage,drive=stick"
+-            ];
+-        };
+-        useBootLoader = true;
+-        useEFIBoot = true;
+         writableStoreUseTmpfs = false;
+       };
+     };
+ 
+-    client = {
+-      imports = [ reached.client ];
+-
+-      systemd.network.networks."10-second" = {
+-        address = [ "198.51.100.1/24" ];
+-        matchConfig.Name = "eth2";
+-        networkConfig.DHCPServer = true;
+-      };
+-
+-      virtualisation.vlans = lib.mkForce [
+-        1
+-        2
+-      ];
+-    };
++    inherit (wide) client;
+   };
+ 
+   testScript = { nodes, ... }: ''
+@@ -245,7 +113,7 @@ in
+     ${import ./server-script.nix {
+       inherit hostPkgs lib;
+       inherit (nodes) monados;
+-      inherit (servers) stick;
++      inherit (wide) stick;
+     }}
+     wide(installer, monados, client, server, "${secrets}/key.txt")
+   '';
+diff --git a/monados/roles/benchmark/limits.py b/monados/roles/benchmark/limits.py
+new file mode 100644
+index 000000000..b35f9a2e8
+--- /dev/null
++++ b/monados/roles/benchmark/limits.py
+@@ -0,0 +1,92 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import math
++from typing import TYPE_CHECKING
++
++import history
++from rest import MEBIBYTE, MEMORY, OURS, PROCESSOR, TITLE
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from history import Measure, Results
++    from rest import Cases, Measured
++
++PROCESSOR_LIMIT = 1
++START_LIMIT = 120
++MEMORY_LIMIT = 136
++ANY_MACHINE_LIMIT = 256
++ZRAM_TABLES = 19.2 / 4096
++MEMORY_OF_THE_FIRST_GREEN_RUN: dict[str, float] = {}
++TENTH = 1.1
++
++
++def tables_to_come(server: Measured) -> float:
++    cap = server.told["settings"]["zramSwap"]["memoryMax"] / MEBIBYTE
++    return (cap - float(server.told["zram"]) / 1024) * ZRAM_TABLES
++
++
++def past(
++    title: str, measures: Mapping[str, Measure], grows: float
++) -> list[str]:
++    worked, used = measures[PROCESSOR], measures[MEMORY]
++    found = [
++        f"{title}: the processor of {name} did nothing in a window"
++        for name, samples in worked.samples.items()
++        if min(samples) <= 0
++    ]
++    if (worst := max(worked.samples[OURS])) > PROCESSOR_LIMIT:
++        found.append(
++            f"{title}: the processor works {worst:.2f}% of one core in a"
++            f" window, past {PROCESSOR_LIMIT}%"
++        )
++    most = TENTH * MEMORY_OF_THE_FIRST_GREEN_RUN.get(title, math.inf)
++    if used.median(OURS) > most:
++        found.append(
++            f"{title}: {used.median(OURS):.0f} MiB are taken, past"
++            f" {most:.0f}, the first green run and a tenth"
++        )
++    ours = worked.median(OURS)
++    for name in worked.samples.keys() - {OURS}:
++        theirs = worked.median(name)
++        if ours > theirs and history.clear([theirs], [ours], worked.least):
++            found.append(
++                f"{title}: the processor works {ours:.2f}% of one core, and"
++                f" {theirs:.2f}% on {name}"
++            )
++        more = used.median(OURS) - used.median(name)
++        if more > MEMORY_LIMIT:
++            found.append(
++                f"{title}: {more:.0f} MiB more than {name} are taken, past"
++                f" {MEMORY_LIMIT}"
++            )
++        if more + grows > ANY_MACHINE_LIMIT:
++            found.append(
++                f"{title}: {more:.0f} MiB more than {name} are taken, and"
++                f" {grows:.0f} more once zram is at its cap: past"
++                f" {ANY_MACHINE_LIMIT}"
++            )
++    return sorted(found)
++
++
++def past_limits(results: Results, cases: Cases) -> list[str]:
++    return [
++        each
++        for case, columns in cases.items()
++        for each in past(
++            f"{TITLE}{case}",
++            results[f"{TITLE}{case}"],
++            tables_to_come(columns[OURS]),
++        )
++    ]
++
++
++def not_yet(titles: Mapping[str, object]) -> list[str]:
++    return [
++        f"{title}: its memory has no limit of its own yet."
++        for title in titles
++        if title.startswith(TITLE)
++        and title not in MEMORY_OF_THE_FIRST_GREEN_RUN
++    ]
+diff --git a/monados/roles/benchmark/machines.nix b/monados/roles/benchmark/machines.nix
+index d9ffd7886..1c4e8f361 100644
+--- a/monados/roles/benchmark/machines.nix
++++ b/monados/roles/benchmark/machines.nix
+@@ -7,24 +7,69 @@
+   lib,
+   module,
+   ruler,
++  slices,
+   ...
+ }:
+ let
+-  servers = import ../../modules/disks/vm-test/server-nodes.nix {
++  wide = import ../../modules/boot/vm-test/wide-nodes.nix {
+     inherit lib;
+     slices = module;
+   };
+ 
+-  reached = import ../../modules/boot/vm-test/reached.nix { inherit lib; };
++  far = import ../../modules/network/vm-test/internet.nix {
++    inherit lib;
++    server = "monados";
++    plainClocks = nodes: nodes.equal.networking.timeServers;
++  };
+ 
+-  plainAddress = "192.0.2.250";
++  size = 38146;
+ 
+-  measured = { config, ... }: {
+-    boot.kernelParams = lib.mkAfter [ "clocksource=tsc" ];
++  systemSize = 24576;
++
++  numbers = {
++    monados = 1;
++    monados-one = 2;
++    equal = 3;
++    equal-one = 4;
++  };
++
++  address = number: "192.0.2.1${toString number}";
++
++  drive = "cache=unsafe,discard=unmap";
++
++  case = names: server: {
++    sizes = lib.genAttrs names (_: size);
++    server = server // {
++      inherit systemSize;
++    };
++  };
++
++  eight = case (lib.attrNames wide.disks) { fastStack = "btrfs"; };
++
++  one = case [ "a" ] { fastStack = "md"; };
+ 
++  devices =
++    { sizes, ... }:
++    lib.mapAttrs (_: map (disk: disk.device)) (
++      lib.groupBy (disk: disk.set) (lib.attrVals (lib.attrNames sizes) wide.disks)
++    );
++
++  described = disks: alive: { config, ... }: {
+     environment.etc."benchmark.json".text = builtins.toJSON {
+-      settings.zramSwap = {
+-        inherit (config.zramSwap) enable memoryMax memoryPercent;
++      inherit alive disks;
++      checks = lib.filter (lib.hasPrefix "monad-disks-md-check@") (
++        config.systemd.targets.timers.wants or [ ]
++      );
++      scrubs = lib.optionals config.services.btrfs.autoScrub.enable config.services.btrfs.autoScrub.fileSystems;
++      settings = {
++        inherit systemSize;
++        format = lib.unique (
++          lib.concatMap (disk: disk.format)
++            (lib.fromJSON (
++              config.environment.etc."monad-disks/layout.json".text or ''{"disks":[]}''
++            )).disks
++        );
++        zramSwap = { inherit (config.zramSwap) enable memoryMax memoryPercent; };
+       };
+       versions = {
+         NixOS = lib.version;
+@@ -33,86 +78,189 @@ let
+       // ruler ./machines.nix;
+     };
+   };
++
++  installed = held: number: { nodes, pkgs, ... }: {
++    imports = [
++      (wide.machine {
++        names = lib.attrNames held.sizes;
++        inherit drive number;
++      })
++    ];
++
++    boot.kernelParams = lib.mkAfter [ "clocksource=tsc" ];
++
++    security.pki.certificateFiles = [
++      "${far.certificates { inherit nodes pkgs; }}/authority.pem"
++    ];
++  };
++
++  ours = held: number: {
++    imports = [
++      (described (devices held) [
++        "^@monad-guard"
++        "^[^ ]*/chronyd "
++        "^sshd: "
++      ])
++      (installed held number)
++      (wide.monados held)
++    ];
++  };
++
++  equal = held: number: {
++    imports = [
++      (described (devices held) [
++        "^[^ ]*/systemd-timesyncd"
++        "^sshd: "
++      ])
++      (installed held number)
++      (import ./plain-disks.nix {
++        disks = lib.getAttrs (lib.attrNames held.sizes) wide.disks;
++        inherit (wide) stick;
++      })
++      ./plain.nix
++      slices
++    ];
++
++    networking = {
++      interfaces = lib.mkForce { };
++      useDHCP = true;
++    };
++
++    services.timesyncd.enable = lib.mkForce true;
++
++    virtualisation.fileSystems = lib.mkForce { };
++  };
++
++  installer =
++    held:
++    wide.installer {
++      inherit (held) sizes;
++      drive = "${drive},detect-zeroes=unmap";
++    };
++
++  closure =
++    node: "${hostPkgs.closureInfo { rootPaths = node.system.build.toplevel; }}";
++
++  plain = node: ''
++    Plain(
++        script="${node.system.build.diskoScript}",
++        stick="${wide.stick}",
++        closure="${closure node}",
++        system="${node.system.build.toplevel}",
++    )'';
++
++  server =
++    monados:
++    "${import ../../modules/boot/vm-test/server-script.nix {
++      inherit hostPkgs lib monados;
++      inherit (wide) stick;
++      second = monados;
++    }}";
+ in
+ {
+-  imports = [ ../../modules/boot/vm-test/wide.nix ];
++  name = "server";
++
++  globalTimeout = 80 * 60;
+ 
+-  name = lib.mkForce "server";
++  node.pkgsReadOnly = false;
++
++  qemu.forceAccel = true;
+ 
+   extraPythonPackages = python: [
+-    (python.callPackage ../../tests/python.nix { } [ ../../benchmarks/clock.py ])
++    (python.callPackage ../../tests/python.nix { } [
++      ../../benchmarks/history.py
++      ../../modules/boot/vm-test/steps.py
++      ../../tests/typed.py
++      ./limits.py
++      ./measures.py
++      ./rest.py
++      ./starts.py
++      ./upkeep.py
++    ])
+   ];
+ 
+   nodes = {
+-    monados = {
+-      imports = [ measured ];
++    installer = installer eight;
+ 
+-      boot.initrd.systemd.services.late-card.script =
+-        lib.mkForce "modprobe megaraid_sas";
++    installer-one = installer one;
+ 
+-      specialisation = lib.mkForce { };
+-    };
++    monados = ours eight numbers.monados;
+ 
+-    client.systemd.network.networks."10-cable".dhcpServerConfig = {
+-      PoolOffset = 10;
+-      PoolSize = 100;
+-    };
++    monados-one = ours one numbers.monados-one;
+ 
+-    nixos = { pkgs, ... }: {
+-      imports = [ measured ];
++    equal = equal eight numbers.equal;
+ 
+-      networking.interfaces.eth1.ipv4.addresses = lib.mkForce [
+-        {
+-          address = plainAddress;
+-          prefixLength = 24;
+-        }
+-      ];
++    equal-one = equal one numbers.equal-one;
+ 
+-      services.openssh.enable = true;
++    nixos = {
++      imports = [ (described { fast = [ "/dev/vda" ]; } [ "^sshd: " ]) ];
+ 
+-      users.users.alice = {
+-        isNormalUser = true;
+-        openssh.authorizedKeys.keys = lib.attrValues (reached.keys pkgs);
+-      };
++      services.openssh.enable = true;
+ 
+       virtualisation = {
+         cores = 4;
+         graphics = false;
+         memorySize = 2048;
++        restrictNetwork = true;
+         vlans = [
+           1
+           2
+         ];
+       };
+     };
++
++    client = { config, ... }: {
++      imports = [
++        far.node
++        wide.client
++      ];
++
++      services.resolved.enable = false;
++
++      systemd.network.networks."10-cable" = {
++        address =
++          let
++            inherit (config.networking.interfaces.eth1) ipv4 ipv6;
++          in
++          map ({ address, prefixLength }: "${address}/${toString prefixLength}") (
++            ipv4.addresses ++ ipv6.addresses
++          );
++        dhcpServerConfig = {
++          DNS = "_server_address";
++          ServerAddress = "192.0.2.1/24";
++        };
++        dhcpServerStaticLeases = map (number: {
++          Address = address number;
++          MACAddress = wide.mac number 1;
++        }) (lib.attrValues numbers);
++      };
++    };
+   };
+ 
+-  testScript = lib.mkForce (
+-    { nodes, ... }: ''
+-      ${builtins.readFile ../../modules/boot/vm-test/wide.py}
+-      ${import ../../modules/boot/vm-test/server-script.nix {
+-        inherit hostPkgs lib;
+-        inherit (nodes) monados;
+-        second = nodes.monados;
+-        inherit (servers) stick;
+-      }}
+-      ${builtins.readFile ./measures.py}
+-      ours, *_ = start_whole(
+-          installer,
+-          monados,
+-          client,
+-          server,
+-          "${../../modules/secrets/vm-test}/key.txt",
+-      )
+-      nixos.start(allow_reboot=True)
+-      nixos.wait_for_unit("multi-user.target")
+-      at_rest(
+-          driver,
+-          {PLAIN: nixos, OURS: monados},
+-          client,
+-          SSH,
+-          {PLAIN: f"{PERSON}@${plainAddress}", OURS: f"{PERSON}@{ours}"},
+-      )
+-    ''
+-  );
++  testScript = { nodes, ... }: ''
++    ${builtins.readFile ./server.py}
++    ${server nodes.monados}
++    eight = server
++    ${server nodes.monados-one}
++    main(
++        driver,
++        client,
++        Placed(nixos, "", "${closure nodes.nixos}"),
++        "${../../modules/secrets/vm-test}/key.txt",
++        [
++            Case(
++                "",
++                installer,
++                Placed(equal, "${address numbers.equal}", ${plain nodes.equal}),
++                Placed(monados, "${address numbers.monados}", eight),
++            ),
++            Case(
++                ", one NVMe alone",
++                installer_one,
++                Placed(equal_one, "${address numbers.equal-one}", ${plain nodes.equal-one}),
++                Placed(monados_one, "${address numbers.monados-one}", server),
++            ),
++        ],
++    )
++  '';
+ }
+diff --git a/monados/roles/benchmark/measures.py b/monados/roles/benchmark/measures.py
+index 8e57fbe78..305a2d394 100644
+--- a/monados/roles/benchmark/measures.py
++++ b/monados/roles/benchmark/measures.py
+@@ -2,333 +2,111 @@
+ #
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-import json
+-from dataclasses import dataclass
+-from itertools import pairwise
+-from time import sleep
+ from typing import TYPE_CHECKING
+ 
+ import history
+-from clock import CLOCK, TRUE_CLOCK
+-from history import Measure, Run
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Mapping, Sequence
+-
+-    from test_driver.driver import Driver
+-    from test_driver.machine import QemuMachine
+-
+-PLAIN, OURS = "Plain NixOS", "monados"
+-TITLE = "At rest"
+-PROCESSOR = "Processor, of one core"
+-MEMORY = "Memory in use"
+-TASKS = "Times a task ran"
+-BY_SSH = "By SSH"
+-FIRST = "A first command, from the start of the kernel"
+-WARM = "A command, once warm"
+-
+-SETTLES = 180
+-WINDOWS = 4
+-WINDOW = 30
+-READ = (
+-    "cat /proc/uptime /proc/schedstat /proc/meminfo;"
+-    " grep '^ *count:' /proc/zoneinfo"
++from limits import (
++    ANY_MACHINE_LIMIT,
++    MEMORY_LIMIT,
++    PROCESSOR_LIMIT,
++    not_yet,
+ )
+-PAGE = 4
+-JOURNALS = (
+-    "dmsetup table --target integrity"
+-    " | grep --only-matching 'journal_sectors:[0-9]*'"
++from rest import (
++    EQUAL,
++    OURS,
++    PLAIN,
++    PROCESSOR_LEAST,
++    SETTLES,
++    WINDOW,
++    WINDOWS,
+ )
+-SECTORS = 2048
+ 
+-PROCESSOR_LIMIT = 1
+-PROCESSOR_LEAST = 0.2
+-MEMORY_LIMIT = 105
+-ANY_MACHINE_LIMIT = 256
+-ZRAM_TABLES = 19.2 / 4096
+-THIS_ZRAM = 2048
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from history import Measure
+ 
+-BOOT = "/proc/sys/kernel/random/boot_id"
+-WAITED = "dmesg | grep --fixed-strings 'monad-disks: waiting up to'"
+-ANSWERS = 180
+-STALLS = 5
+-GIVES_UP = 30
+-STARTS = 3
+-LEFT_OUT = 2
+-COMMANDS = 20
++ABSENT = "\N{EN DASH}"
+ 
+ INTRODUCTION = f"""\
+ # Server at rest benchmark
+ 
+-Written by `task bench:server`. A server of eight disks, installed and started
+-as the first one will be, with no service, beside a NixOS of the same version
+-with SSH alone, on one disk with no encryption and no copy. Both are virtual
+-machines of 4 processors and 2 GiB; the server alone starts by UEFI, which
+-keeps some of them, and has the cards of a real one. They rest for {SETTLES}
+-seconds after the server has started whole, then for {WINDOWS} windows of
+-{WINDOW} seconds, one sample each. The memory in use is what a program could
+-not have: the free pages that each processor keeps for itself are not in it,
+-though the kernel does not call them available. The journals of the disks, in
+-it, have the size of a real server. Both read the time from the
+-processor, as a real machine does: the clock of the other tests is slow to
+-read, and counts as work.
+-
+-Then a third machine enters both by SSH, with the same key: {COMMANDS} times in
+-turn for a command that does nothing, once the first {LEFT_OUT} are left out,
+-and after each of {STARTS} restarts, trying until it is in. The server opens its
+-disks by the key on its stick, so nobody is waited for, and asks for its
+-address, which the plain one has fixed. What its firmware and its menu take is
+-not counted: the plain one has neither. No limit holds these, nor how often a
+-task ran: they are kept until their spread is known.
++Written by `task bench:server`. Two servers, one of eight disks and one of a
++single NVMe, each installed on its own disks and started as the first one will
++be, with no service. Each column is a machine of 4 processors and 2 GiB:
++
++- `{OURS}`: the whole role, as a host has it.
++- `{EQUAL}`: NixOS of the same version on the same disks and cards, started by
++  UEFI, with what it has of its own for the same guarantees: LUKS opened by the
++  stick, btrfs with each block on two disks and read whole once a month, a
++  firewall, its clock and its resolver.
++- `{PLAIN}`: the same NixOS with SSH alone, on one disk with no encryption and
++  no copy, with no clock and no firmware, its programs on the PC.
++
++Each start is timed from outside the machine, from power on until SSH runs a
++command, then until a login has read its greeting; the first after the install
++is apart. Time servers and names answer, as on a real network. All rest for
++{SETTLES} seconds once the last has started, then for {WINDOWS} windows of
++{WINDOW} seconds, one sample each. The processor is the time it ran a program:
++what an interrupt does while nothing runs is not in it. The memory taken is
++what is neither free nor given back when asked, as the copies of files; the
++memory in use, as the kernel tells it, adds what it holds back for itself, which
++grows with the RAM. In neither are the free pages that each processor keeps. At
++rest each interrupt wakes a processor. What is counted holds on any machine; the
++rest is time, of this processor. Each encrypted volume has a quick key: a true
++one takes about two seconds more to open.
++
++It fails when `{OURS}` works past {PROCESSOR_LIMIT}% of one core in any window,
++or {PROCESSOR_LEAST}% of a core and 10% more than either NixOS; when it takes
++{MEMORY_LIMIT} MiB more than either, or {ANY_MACHINE_LIMIT} with the tables of
++zram of a machine whose RAM is past its cap; when it takes a tenth more than in
++the first green run, whatever either NixOS takes; and when a start takes two
++minutes.
+ 
+ """
+ 
+ 
+-@dataclass(frozen=True, kw_only=True)
+-class Reading:
+-    uptime: float
+-    worked: float
+-    memory: float
+-    ran: int
++def beyond(measure: Measure) -> str:
++    if not {EQUAL, OURS} <= measure.samples.keys():
++        return ABSENT
++    more = measure.median(OURS) - measure.median(EQUAL)
++    sign = "+" if more >= 0 else "\N{MINUS SIGN}"
++    return f"{sign}{history.shown(abs(more), measure.unit)}"
+ 
+ 
+-def reading(said: str) -> Reading:
+-    uptime, *lines = said.splitlines()
+-    fields = [line.split() for line in lines]
+-    kibibytes = {
+-        name.removesuffix(":"): int(value)
+-        for name, value, *_ in fields
+-        if name.endswith(":")
+-    }
+-    spare = PAGE * sum(int(line[1]) for line in fields if line[0] == "count:")
+-    return Reading(
+-        uptime=float(uptime.split()[0]),
+-        worked=sum(int(line[7]) for line in fields if line[0].startswith("cpu"))
+-        / 1e9,
+-        memory=(kibibytes["MemTotal"] - kibibytes["MemAvailable"] - spare)
+-        / 1024,
+-        ran=sum(int(line[9]) for line in fields if line[0].startswith("cpu")),
+-    )
+-
+-
+-def processor(readings: Sequence[Reading]) -> list[float]:
+-    return [
+-        100 * (after.worked - before.worked) / (after.uptime - before.uptime)
+-        for before, after in pairwise(readings)
+-    ]
+-
+-
+-def tasks(readings: Sequence[Reading]) -> list[float]:
+-    return [
+-        60 * (after.ran - before.ran) / (after.uptime - before.uptime)
+-        for before, after in pairwise(readings)
++def table(title: str, measures: Mapping[str, Measure]) -> list[str]:
++    columns = [
++        name
++        for name in (EQUAL, OURS, PLAIN)
++        if any(name in measure.samples for measure in measures.values())
+     ]
+-
+-
+-def rest(machines: Mapping[str, QemuMachine]) -> dict[str, list[Reading]]:
+-    for machine in machines.values():
+-        machine.succeed(TRUE_CLOCK)
+-    sleep(SETTLES)
+-    readings: dict[str, list[Reading]] = {name: [] for name in machines}
+-    for window in range(WINDOWS + 1):
+-        if window:
+-            sleep(WINDOW)
+-        for name, machine in machines.items():
+-            readings[name].append(reading(machine.succeed(READ)))
+-    return readings
+-
+-
+-def measures_of(
+-    readings: Mapping[str, Sequence[Reading]],
+-) -> dict[str, Measure]:
+-    return {
+-        PROCESSOR: Measure(
+-            unit="%",
+-            better="less",
+-            least=PROCESSOR_LEAST,
+-            samples={
+-                name: processor(found) for name, found in readings.items()
+-            },
+-        ),
+-        MEMORY: Measure(
+-            unit="MiB",
+-            better="less",
+-            fixed=True,
+-            samples={
+-                name: [each.memory for each in found]
+-                for name, found in readings.items()
+-            },
+-        ),
+-        TASKS: Measure(
+-            unit="a minute",
+-            better="less",
+-            samples={name: tasks(found) for name, found in readings.items()},
+-        ),
+-    }
+-
+-
+-def commands(
+-    client: QemuMachine, ssh: str, places: Mapping[str, str]
+-) -> dict[str, list[float]]:
+-    waits: dict[str, list[float]] = {name: [] for name in places}
+-    for turn in range(LEFT_OUT + COMMANDS):
+-        for name in list(places)[:: 1 if turn % 2 else -1]:
+-            begun, ended = map(
+-                float,
+-                client.succeed(
+-                    f"end=$((SECONDS + {ANSWERS})); begun=$EPOCHREALTIME; until"
+-                    f" timeout {GIVES_UP} {ssh} -n {places[name]} true; do"
+-                    " ((SECONDS < end)) || exit 1; sleep 1; done;"
+-                    " echo $begun $EPOCHREALTIME"
+-                ).split(),
+-            )
+-            if turn >= LEFT_OUT:
+-                waits[name].append(1000 * (ended - begun))
+-    return waits
+-
+-
+-def first_command(
+-    machine: QemuMachine, client: QemuMachine, ssh: str, place: str
+-) -> float:
+-    machine.wait_for_unit("multi-user.target")
+-    before = machine.succeed(f"cat {BOOT}").strip()
+-    machine.reboot()
+-    said = client.succeed(
+-        f"end=$((SECONDS + {ANSWERS})); said={before};"
+-        f" until [[ $said != {before}* ]]; do"
+-        " ((SECONDS < end)) || exit 1; sleep 0.1;"
+-        f" said=$(timeout {STALLS} {ssh} -n {place}"
+-        f" cat {BOOT} /proc/uptime {CLOCK} 2>/dev/null)"
+-        f" || said={before};"
+-        ' done; echo "$said"'
+-    )
+-    _, uptime, _, clock = said.split()
+-    if clock != "tsc":
+-        message = f"after a restart {place} reads the time from {clock}"
+-        raise AssertionError(message)
+-    machine.fail(WAITED)
+-    return float(uptime)
+-
+-
+-def starts(
+-    machines: Mapping[str, QemuMachine],
+-    client: QemuMachine,
+-    ssh: str,
+-    places: Mapping[str, str],
+-) -> dict[str, list[float]]:
+-    return {
+-        name: [
+-            first_command(machine, client, ssh, places[name])
+-            for _ in range(STARTS)
++    rows = [
++        [
++            label,
++            *(
++                history.shown(measure.median(name), measure.unit)
++                if name in measure.samples
++                else ABSENT
++                for name in columns
++            ),
++            beyond(measure),
++            "counted" if measure.fixed else "time",
+         ]
+-        for name, machine in machines.items()
+-    }
+-
+-
+-def by_ssh(
+-    waits: dict[str, list[float]], begun: dict[str, list[float]]
+-) -> dict[str, Measure]:
+-    return {
+-        FIRST: Measure(unit="s", better="less", samples=begun),
+-        WARM: Measure(unit="ms", better="less", samples=waits),
+-    }
+-
+-
+-def table(title: str, measures: Mapping[str, Measure]) -> list[str]:
+-    return [
+-        f"## {title}",
+-        "",
+-        f"| Measure | {PLAIN} | {OURS} |",
+-        "| --- | --- | --- |",
+-        *(
+-            f"| {label} | {history.shown(measure.median(PLAIN), measure.unit)}"
+-            f" | {history.shown(measure.median(OURS), measure.unit)} |"
+-            for label, measure in measures.items()
+-        ),
+-        "",
++        for label, measure in measures.items()
+     ]
++    head = ["Measure", *columns, f"Beyond {EQUAL}", "What it is"]
++    lines = [" | ".join(row) for row in (head, ["---"] * len(head), *rows)]
++    return [f"## {title}", "", *(f"| {line} |" for line in lines), ""]
+ 
+ 
+-def report(
+-    results: Mapping[str, Mapping[str, Measure]], versions: Mapping[str, str]
+-) -> str:
++def report(results: history.Results, versions: Mapping[str, str]) -> str:
+     tools = ", ".join(f"{tool} {version}" for tool, version in versions.items())
+-    tables = [
++    lines = [
+         line
+         for title, measures in results.items()
+         for line in table(title, measures)
+     ]
+-    return INTRODUCTION + "\n".join([*tables, f"Versions: {tools}.", ""])
+-
+-
+-def journals(machine: QemuMachine) -> float:
+-    sectors = [
+-        int(line.partition(":")[2])
+-        for line in machine.succeed(JOURNALS).splitlines()
+-    ]
+-    return sum(sectors) / SECTORS
+-
+-
+-def past_limits(
+-    measures: Mapping[str, Measure], most_zram: float, journals: float
+-) -> list[str]:
+-    worked, used = measures[PROCESSOR], measures[MEMORY]
+-    past = []
+-    if worked.median(OURS) > PROCESSOR_LIMIT:
+-        past.append(
+-            f"at rest the processor works {worked.median(OURS):.2f}% of one"
+-            f" core, past {PROCESSOR_LIMIT}%"
+-        )
+-    if worked.median(OURS) > worked.median(PLAIN) and history.clear(
+-        worked.samples[PLAIN], worked.samples[OURS], worked.least
+-    ):
+-        past.append(
+-            f"at rest the processor works {worked.median(OURS):.2f}% of one"
+-            f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
+-        )
+-    beyond = used.median(OURS) - used.median(PLAIN)
+-    if beyond - journals > MEMORY_LIMIT:
+-        past.append(
+-            f"at rest {beyond:.0f} MiB more than plain NixOS are in use,"
+-            f" {journals:.0f} of them the journals of the disks: the rest is"
+-            f" past {MEMORY_LIMIT}"
+-        )
+-    tables_grow = (most_zram - THIS_ZRAM) * ZRAM_TABLES
+-    if beyond + tables_grow > ANY_MACHINE_LIMIT:
+-        past.append(
+-            f"at rest {beyond:.0f} MiB more than plain NixOS are in use, and"
+-            f" {tables_grow:.0f} more on a machine with"
+-            f" {most_zram / 1024:.0f} GiB: past {ANY_MACHINE_LIMIT}"
+-        )
+-    return past
+-
+-
+-def at_rest(
+-    driver: Driver,
+-    machines: Mapping[str, QemuMachine],
+-    client: QemuMachine,
+-    ssh: str,
+-    places: Mapping[str, str],
+-) -> None:
+-    described = json.loads(machines[OURS].succeed("cat /etc/benchmark.json"))
+-    measures = measures_of(rest(machines))
+-    waits = commands(client, ssh, places)
+-    results = {
+-        TITLE: measures,
+-        BY_SSH: by_ssh(waits, starts(machines, client, ssh, places)),
+-    }
+-    history.record(
+-        driver.out_dir,
+-        "server",
+-        report(results, described["versions"]),
+-        Run(
+-            versions=described["versions"],
+-            settings={TITLE: described["settings"]},
+-            results=results,
+-        ),
+-        past_limits(
+-            measures,
+-            described["settings"]["zramSwap"]["memoryMax"] / 2**20,
+-            journals(machines[OURS]),
+-        ),
++    missing = [line for said in not_yet(results) for line in (said, "")]
++    return INTRODUCTION + "\n".join(
++        [*lines, *missing, f"Versions: {tools}.", ""]
+     )
+diff --git a/monados/roles/benchmark/plain-disks.nix b/monados/roles/benchmark/plain-disks.nix
+new file mode 100644
+index 000000000..8ea0ed58f
+--- /dev/null
++++ b/monados/roles/benchmark/plain-disks.nix
+@@ -0,0 +1,88 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ disks, stick }:
++{ lib, ... }:
++let
++  quick = import ../../modules/disks/vm-test/quick-keys.nix;
++
++  inSet = set: lib.attrNames (lib.filterAttrs (_: disk: disk.set == set) disks);
++
++  copies =
++    others:
++    lib.optionalString (others != [ ])
++      "--data raid1 --metadata raid1 ${
++        lib.concatMapStringsSep " " (name: "/dev/mapper/${name}") others
++      }";
++
++  encrypted =
++    names: folders: name:
++    quick
++    // {
++      inherit name;
++      settings = {
++        keyFile = "/dev/disk/by-partuuid/${stick}";
++        keyFileSize = 4096;
++      };
++      content =
++        if name == lib.last names then
++          {
++            type = "btrfs";
++            extraArgs = [ (copies (lib.init names)) ];
++            subvolumes = lib.mapAttrs (_: mountpoint: { inherit mountpoint; }) folders;
++          }
++        else
++          null;
++    };
++
++  formatted =
++    names: folders:
++    lib.genAttrs names (name: {
++      type = "disk";
++      inherit (disks.${name}) device;
++      content = {
++        type = "gpt";
++        partitions.data = {
++          size = "100%";
++          content = encrypted names folders name;
++        };
++      };
++    });
++
++  fast = inSet "fast";
++in
++{
++  boot.initrd.availableKernelModules = [
++    "ahci"
++    "megaraid_sas"
++    "nvme"
++    "sd_mod"
++    "uas"
++    "usb_storage"
++    "xhci_pci"
++  ];
++
++  disko.devices.disk = lib.mkMerge [
++    (formatted fast {
++      "@root" = "/";
++      "@nix" = "/nix";
++      "@fast" = "/persist/fast";
++    })
++    (formatted (inSet "large") { "@large" = "/persist/large"; })
++    {
++      ${lib.head fast}.content.partitions.start = {
++        size = "1G";
++        type = "EF00";
++        content = {
++          type = "filesystem";
++          format = "vfat";
++          mountpoint = "/boot";
++          mountOptions = [ "umask=0077" ];
++        };
++      };
++    }
++  ];
++
++  services.btrfs.autoScrub.enable = true;
++}
+diff --git a/monados/roles/benchmark/plain.nix b/monados/roles/benchmark/plain.nix
+new file mode 100644
+index 000000000..6bc09c910
+--- /dev/null
++++ b/monados/roles/benchmark/plain.nix
+@@ -0,0 +1,42 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++{ pkgs, ... }:
++let
++  keys = import (pkgs.path + "/nixos/tests/ssh-keys.nix") pkgs;
++in
++{
++  boot.loader = {
++    efi.canTouchEfiVariables = false;
++    systemd-boot.enable = true;
++  };
++
++  documentation.enable = false;
++
++  networking = {
++    firewall.enable = true;
++    nftables.enable = true;
++  };
++
++  nix.settings.experimental-features = [
++    "flakes"
++    "nix-command"
++  ];
++
++  services.openssh = {
++    enable = true;
++    settings = {
++      KbdInteractiveAuthentication = false;
++      PasswordAuthentication = false;
++      PermitRootLogin = "no";
++    };
++  };
++
++  users.users.alice = {
++    extraGroups = [ "wheel" ];
++    isNormalUser = true;
++    openssh.authorizedKeys.keys = [ keys.snakeOilEd25519PublicKey ];
++    password = "disko";
++  };
++}
+diff --git a/monados/roles/benchmark/rest.py b/monados/roles/benchmark/rest.py
+new file mode 100644
+index 000000000..7160a1286
+--- /dev/null
++++ b/monados/roles/benchmark/rest.py
+@@ -0,0 +1,269 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++from dataclasses import dataclass, replace
++from itertools import pairwise
++from pathlib import Path
++from statistics import fmean
++from time import sleep
++from typing import TYPE_CHECKING, Any
++
++from history import Measure
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping, Sequence
++
++    from history import Results
++    from test_driver.machine import QemuMachine
++
++EQUAL, OURS, PLAIN = "Equal NixOS", "monados", "Plain NixOS"
++TITLE = "At rest"
++PROCESSOR = "Processor, of one core"
++MEMORY = "Memory taken"
++IN_USE = "Memory in use"
++CLOSURE = "The system, with all it needs"
++
++SETTLES = 180
++WINDOWS = 5
++WINDOW = 60
++COUNTS = (
++    "cat /proc/uptime /proc/schedstat /proc/meminfo;"
++    " grep '^ *count:' /proc/zoneinfo;"
++    " grep --extended-regexp '^(ctxt|intr) ' /proc/stat |"
++    " cut --delimiter=' ' --fields=1,2"
++)
++SCHEDSTAT = "version 17"
++PAGE = 4
++SECTORS = 2
++HOUR = 3600
++MEBIBYTE = 2**20
++CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
++TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
++PROCESSOR_LEAST = 0.2
++SWITCHES_LEAST = 10
++WRITTEN_LEAST = 1024
++
++
++@dataclass(frozen=True, kw_only=True)
++class Reading:
++    uptime: float
++    worked: float
++    memory: float
++    in_use: float
++    switches: float
++    interrupts: float
++    read: dict[str, list[float]]
++    written: dict[str, list[float]]
++
++
++def asks(disks: Mapping[str, Sequence[str]]) -> str:
++    stats = [
++        f"awk '{{print \"disk {which}\", $0}}' "
++        + " ".join(f"/sys/class/block/{disk}/stat" for disk in held)
++        for which, held in disks.items()
++    ]
++    return "; ".join([COUNTS, *stats])
++
++
++def reading(said: str) -> Reading:
++    uptime, *lines = said.splitlines()
++    if SCHEDSTAT not in lines:
++        message = f"/proc/schedstat is not of {SCHEDSTAT}"
++        raise ValueError(message)
++    fields = [line.split() for line in lines]
++    kibibytes = {
++        name.removesuffix(":"): int(value)
++        for name, value, *_ in fields
++        if name.endswith(":")
++    }
++    counted = {
++        name: int(value)
++        for name, value, *_ in fields
++        if name in {"ctxt", "intr"}
++    }
++    spare = PAGE * sum(int(line[1]) for line in fields if line[0] == "count:")
++    given_back = sum(
++        kibibytes[name]
++        for name in (
++            "MemFree",
++            "Active(file)",
++            "Inactive(file)",
++            "KReclaimable",
++        )
++    )
++    read: dict[str, list[float]] = {}
++    written: dict[str, list[float]] = {}
++    for name, which, *stat in fields:
++        if name == "disk":
++            read.setdefault(which, []).append(int(stat[2]) / SECTORS)
++            written.setdefault(which, []).append(int(stat[6]) / SECTORS)
++    return Reading(
++        uptime=float(uptime.split()[0]),
++        worked=sum(int(line[7]) for line in fields if line[0].startswith("cpu"))
++        / 1e9,
++        memory=(kibibytes["MemTotal"] - given_back - spare) / 1024,
++        in_use=(kibibytes["MemTotal"] - kibibytes["MemAvailable"] - spare)
++        / 1024,
++        switches=counted["ctxt"],
++        interrupts=counted["intr"],
++        read=read,
++        written=written,
++    )
++
++
++@dataclass(frozen=True, kw_only=True)
++class Measured:
++    machine: QemuMachine
++    closure: str
++    told: dict[str, Any]
++
++    def read(self) -> Reading:
++        return reading(self.machine.succeed(asks(self.told["disks"])))
++
++    def alive(self) -> str:
++        return self.machine.succeed(
++            *(f"pgrep --oldest --full '{it}'" for it in self.told["alive"])
++        )
++
++    def size(self) -> float:
++        total = Path(self.closure, "total-nar-size")
++        return int(total.read_text(encoding="utf-8")) / MEBIBYTE
++
++
++type Columns = Mapping[str, Measured]
++type Cases = Mapping[str, Columns]
++
++
++def a_second(
++    readings: Sequence[Reading], count: Callable[[Reading], float]
++) -> list[float]:
++    return [
++        (count(after) - count(before)) / (after.uptime - before.uptime)
++        for before, after in pairwise(readings)
++    ]
++
++
++def rest(servers: Sequence[Measured]) -> list[list[Reading]]:
++    for server in servers:
++        server.machine.succeed(TRUE_CLOCK)
++    sleep(SETTLES)
++    alive = [server.alive() for server in servers]
++    readings: list[list[Reading]] = [[] for _ in servers]
++    for window in range(WINDOWS + 1):
++        if window:
++            sleep(WINDOW)
++        for server, found in zip(servers, readings, strict=True):
++            found.append(server.read())
++    for server, ran in zip(servers, alive, strict=True):
++        server.machine.succeed("systemctl is-system-running")
++        if server.alive() != ran:
++            message = f"{server.machine.name}: a service ended during the rest"
++            raise AssertionError(message)
++    return readings
++
++
++def rates(
++    readings: Mapping[str, Sequence[Reading]],
++    unit: str,
++    count: Callable[[Reading], float],
++    *,
++    times: float = 1,
++    least: float,
++) -> Measure:
++    return Measure(
++        unit=unit,
++        better="less",
++        least=least,
++        fixed=True,
++        samples={
++            name: [times * each for each in a_second(found, count)]
++            for name, found in readings.items()
++        },
++    )
++
++
++def written_to(which: str) -> Callable[[Reading], float]:
++    return lambda it: fmean(it.written[which])
++
++
++def measures_of(
++    readings: Mapping[str, Sequence[Reading]],
++) -> dict[str, Measure]:
++    sets = dict.fromkeys(
++        which for found in readings.values() for which in found[0].written
++    )
++    return {
++        PROCESSOR: replace(
++            rates(
++                readings,
++                "%",
++                lambda it: it.worked,
++                times=100,
++                least=PROCESSOR_LEAST,
++            ),
++            fixed=False,
++        ),
++        **{
++            label: Measure(
++                unit="MiB",
++                better="less",
++                fixed=True,
++                samples={
++                    name: [count(each) for each in found]
++                    for name, found in readings.items()
++                },
++            )
++            for label, count in (
++                (MEMORY, lambda it: it.memory),
++                (IN_USE, lambda it: it.in_use),
++            )
++        },
++        "Context switches": rates(
++            readings,
++            "a second",
++            lambda it: it.switches,
++            least=SWITCHES_LEAST,
++        ),
++        "Interrupts": rates(
++            readings,
++            "a second",
++            lambda it: it.interrupts,
++            least=SWITCHES_LEAST,
++        ),
++        **{
++            f"Written to each {which} disk": rates(
++                {
++                    name: found
++                    for name, found in readings.items()
++                    if which in found[0].written
++                },
++                "KiB an hour",
++                written_to(which),
++                times=HOUR,
++                least=WRITTEN_LEAST,
++            )
++            for which in sets
++        },
++    }
++
++
++def at_rest(cases: Cases) -> Results:
++    servers = [
++        server for columns in cases.values() for server in columns.values()
++    ]
++    readings = iter(rest(servers))
++    return {
++        f"{TITLE}{case}": {
++            **measures_of({name: next(readings) for name in columns}),
++            CLOSURE: Measure(
++                unit="MiB",
++                better="less",
++                fixed=True,
++                samples={
++                    name: [server.size()] for name, server in columns.items()
++                },
++            ),
++        }
++        for case, columns in cases.items()
++    }
+diff --git a/monados/roles/benchmark/server.py b/monados/roles/benchmark/server.py
+new file mode 100644
+index 000000000..7d69ec2ab
+--- /dev/null
++++ b/monados/roles/benchmark/server.py
+@@ -0,0 +1,183 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import json
++import shutil
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING
++
++import history
++import limits
++import rest
++import starts
++from history import Run
++from measures import report
++from rest import EQUAL, OURS, PLAIN, Measured
++from steps import (
++    ENROLLED,
++    PERSISTED,
++    STICK,
++    install_server,
++    start,
++)
++from upkeep import kept_up
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from rest import Cases
++    from steps import Server
++    from test_driver.driver import Driver
++    from test_driver.machine import QemuMachine
++
++PHASES: tuple[Callable[[Cases], history.Results], ...] = (
++    rest.at_rest,
++    kept_up,
++)
++LIMITS: tuple[Callable[[history.Results, Cases], list[str]], ...] = (
++    limits.past_limits,
++    starts.too_late,
++)
++ZRAM = "awk '/^SwapTotal:/ {print $2}' /proc/meminfo"
++
++
++@dataclass(frozen=True)
++class Plain:
++    script: str
++    stick: str
++    closure: str
++    system: str
++
++
++@dataclass(frozen=True)
++class Placed[Installed]:
++    machine: QemuMachine
++    address: str
++    installed: Installed
++
++
++@dataclass(frozen=True)
++class Case:
++    name: str
++    installer: QemuMachine
++    equal: Placed[Plain]
++    ours: Placed[Server]
++
++
++def onto_its_disks(closure: str, system: str) -> tuple[str, str]:
++    quiet = "--no-channel-copy --no-root-password"
++    return (
++        f"nix-store --load-db <{closure}/registration",
++        f"nixos-install --root /mnt --system {system} {quiet}",
++    )
++
++
++def move(source: Path, target: Path) -> None:
++    for image in source.glob("empty*.qcow2"):
++        image.replace(target / image.name)
++
++
++def install_plain(installer: QemuMachine, plain: Plain) -> None:
++    start(installer)
++    installer.succeed(
++        f"sgdisk --new=1:0:+1M --partition-guid=1:{plain.stick} {STICK}",
++        "udevadm settle",
++        f"dd if=/dev/urandom of={STICK}-part1 bs=1M count=1 status=none",
++        f"IN_DISKO_TEST=1 {plain.script}",
++        *onto_its_disks(plain.closure, plain.system),
++        "sync",
++    )
++    installer.shutdown()
++
++
++def install(case: Case, key: str) -> None:
++    install_plain(case.installer, case.equal.installed)
++    move(case.installer.state_dir, case.equal.machine.state_dir)
++    server = case.ours.installed
++    loads, copies = onto_its_disks(server.closure, server.first)
++    keys, _ = install_server(
++        case.installer,
++        server,
++        *PERSISTED,
++        f"install -m 0400 {key} /persist/keys/age.txt",
++        loads,
++        f"{copies} --no-bootloader",
++    )
++    ours = case.ours.machine
++    shutil.copyfile(keys / Path(ENROLLED).name, ours.efi_vars_path)
++    move(case.installer.state_dir, ours.state_dir)
++
++
++def has_the_time(machine: QemuMachine) -> None:
++    machine.wait_until_succeeds(
++        "timedatectl show --property=NTPSynchronized --value |"
++        " grep --quiet --line-regexp yes",
++        timeout=300,
++    )
++
++
++def measured(machine: QemuMachine, closure: str) -> Measured:
++    told = json.loads(machine.succeed("cat /etc/benchmark.json"))
++    told["zram"] = machine.succeed(ZRAM)
++    told["disks"] = {
++        which: machine.succeed(
++            f"realpath --relative-to=/dev {' '.join(held)}"
++        ).split()
++        for which, held in told["disks"].items()
++    }
++    return Measured(machine=machine, closure=closure, told=told)
++
++
++def all_started(
++    client: QemuMachine, cases: list[Case]
++) -> tuple[history.Results, dict[str, dict[str, Measured]]]:
++    results: history.Results = {}
++    servers: dict[str, dict[str, Measured]] = {}
++    for case in cases:
++        columns = {EQUAL: case.equal, OURS: case.ours}
++        results[f"{starts.TITLE}{case.name}"] = starts.started(
++            client,
++            {name: (it.machine, it.address) for name, it in columns.items()},
++        )
++        for column in columns.values():
++            has_the_time(column.machine)
++        servers[case.name] = {
++            name: measured(it.machine, it.installed.closure)
++            for name, it in columns.items()
++        }
++    return results, servers
++
++
++def main(
++    driver: Driver,
++    client: QemuMachine,
++    alone: Placed[str],
++    key: str,
++    cases: list[Case],
++) -> None:
++    for case in cases:
++        install(case, key)
++    start(client)
++    results, servers = all_started(client, cases)
++    start(alone.machine)
++    servers[cases[0].name][PLAIN] = measured(alone.machine, alone.installed)
++    for phase in PHASES:
++        results |= phase(servers)
++    told = {case: columns[OURS].told for case, columns in servers.items()}
++    versions = told[cases[0].name]["versions"]
++    history.record(
++        driver.out_dir,
++        "server",
++        report(results, versions),
++        Run(
++            versions=versions,
++            settings={
++                f"{rest.TITLE}{case}": said["settings"]
++                for case, said in told.items()
++            },
++            results=results,
++        ),
++        [each for limit in LIMITS for each in limit(results, servers)],
++    )
+diff --git a/monados/roles/benchmark/starts.py b/monados/roles/benchmark/starts.py
+new file mode 100644
+index 000000000..88574cc05
+--- /dev/null
++++ b/monados/roles/benchmark/starts.py
+@@ -0,0 +1,123 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++from dataclasses import dataclass
++from shlex import quote
++from time import monotonic
++from typing import TYPE_CHECKING
++
++from history import Measure
++from limits import START_LIMIT
++from rest import OURS
++from steps import PERSON, SSH
++from typed import at_login
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping, Sequence
++
++    from history import Results
++    from rest import Cases
++    from test_driver.machine import QemuMachine
++
++TITLE = "The start"
++TIMES = 5
++ANSWERS = 300
++WHOLE = "From power on to the end of the first login"
++FIRST = "The same, of the first start after the install"
++ASKS_AGAIN = "sysctl net.ipv4.neigh.eth1.retrans_time_ms=100"
++ROOT = "systemctl show --value --property=UserspaceTimestampMonotonic"
++
++
++@dataclass(frozen=True, kw_only=True)
++class Start:
++    kernel: float
++    root: float
++    entered: float
++    greeted: float
++
++    def parts(self) -> dict[str, float]:
++        return {
++            "Firmware and menu": self.kernel,
++            "Kernel, stick and LUKS": self.root - self.kernel,
++            "Services, until SSH runs a command": self.entered - self.root,
++            "The first login, its greeting included": self.greeted
++            - self.entered,
++            WHOLE: self.greeted,
++        }
++
++
++def until_it_lets_in(address: str) -> str:
++    port = f"timeout 0.2 bash -c 'exec 3<>/dev/tcp/{address}/22'"
++    asks = f"{SSH} -n {PERSON}@{address} true"
++    loop = f"until {port} && {asks}; do sleep 0.05; done 2>/dev/null"
++    return f"timeout {ANSWERS} sh -c {quote(loop)}"
++
++
++def start(machine: QemuMachine, client: QemuMachine, address: str) -> Start:
++    began = monotonic()
++    machine.start(allow_reboot=True)
++    client.succeed(until_it_lets_in(address))
++    entered = monotonic() - began
++    client.succeed(at_login(SSH, f"{PERSON}@{address}", "/run/heard"))
++    greeted = monotonic() - began
++    machine.wait_for_unit("multi-user.target")
++    root = int(machine.succeed(ROOT)) / 1e6
++    looked = monotonic() - began
++    kernel = looked - float(machine.succeed("cat /proc/uptime").split()[0])
++    return Start(
++        kernel=kernel, root=kernel + root, entered=entered, greeted=greeted
++    )
++
++
++def measures_of(starts: Mapping[str, Sequence[Start]]) -> dict[str, Measure]:
++    def measure(samples: dict[str, list[float]]) -> Measure:
++        return Measure(unit="s", better="less", samples=samples)
++
++    parts = {
++        name: [it.parts() for it in found] for name, found in starts.items()
++    }
++    return {
++        **{
++            part: measure(
++                {
++                    name: [it[part] for it in found[1:]]
++                    for name, found in parts.items()
++                }
++            )
++            for part in next(iter(parts.values()))[0]
++        },
++        FIRST: measure(
++            {name: [found[0][WHOLE]] for name, found in parts.items()}
++        ),
++    }
++
++
++def started(
++    client: QemuMachine, servers: Mapping[str, tuple[QemuMachine, str]]
++) -> dict[str, Measure]:
++    client.succeed(ASKS_AGAIN)
++    starts: dict[str, list[Start]] = {name: [] for name in servers}
++    for turn in range(TIMES + 1):
++        for name, (machine, address) in servers.items():
++            starts[name].append(start(machine, client, address))
++            machine.succeed("systemctl is-system-running --wait")
++            if turn < TIMES:
++                machine.shutdown()
++    return measures_of(starts)
++
++
++def too_late(results: Results, cases: Cases) -> list[str]:
++    worst = {
++        case: max(
++            sample
++            for label in (WHOLE, FIRST)
++            for sample in results[f"{TITLE}{case}"][label].samples[OURS]
++        )
++        for case in cases
++    }
++    return [
++        f"{TITLE}{case}: {took:.0f} s until the end of the first login"
++        for case, took in worst.items()
++        if took > START_LIMIT
++    ]
+diff --git a/monados/roles/benchmark/test_limits.py b/monados/roles/benchmark/test_limits.py
+new file mode 100644
+index 000000000..e5f76450f
+--- /dev/null
++++ b/monados/roles/benchmark/test_limits.py
+@@ -0,0 +1,185 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import importlib
++import sys
++import unittest
++from pathlib import Path
++from unittest import mock
++
++sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
++limits = importlib.import_module("limits")
++rest = importlib.import_module("rest")
++
++MORE_WORK = (
++    "At rest: the processor works 0.60% of one core, and 0.40% on Equal NixOS"
++)
++MORE_THAN_TODAY = "At rest: 137 MiB more than Equal NixOS are taken, past 136"
++MORE_MEMORY = (
++    "At rest: 113 MiB more than Equal NixOS are taken, and 144 more once"
++    " zram is at its cap: past 256"
++)
++
++
++def read(
++    uptime: float,
++    worked: float = 0,
++    memory: float = 0,
++    written: tuple[float, ...] = (0, 0),
++) -> rest.Reading:
++    return rest.Reading(
++        uptime=uptime,
++        worked=worked,
++        memory=memory,
++        in_use=0,
++        switches=uptime * 30,
++        interrupts=uptime * 20,
++        read={"large": [0, 0]},
++        written={"large": list(written)},
++    )
++
++
++def rested(shares: list[float], memory: float) -> list[rest.Reading]:
++    return [
++        read(100 * window, sum(shares[:window]), memory)
++        for window in range(len(shares) + 1)
++    ]
++
++
++def past(
++    equal: list[float],
++    ours: list[float],
++    more: float = 0,
++    plain: float | None = None,
++) -> list[str]:
++    readings = {
++        rest.EQUAL: rested(equal, 200),
++        rest.OURS: rested(ours, 200 + more),
++    }
++    if plain is not None:
++        readings[rest.PLAIN] = rested(equal, plain)
++    return limits.past("At rest", rest.measures_of(readings), 144)
++
++
++class PastLimitsTest(unittest.TestCase):
++    def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
++        self.assertEqual(past([0.4, 0.5], [0.4, 0.6], 112), [])
++
++    def test_a_server_that_rests_more_passes(self) -> None:
++        self.assertEqual(past([0.8, 0.9], [0.4, 0.5], -9), [])
++
++    def test_one_window_of_work_fails_though_plain_nixos_has_one_too(
++        self,
++    ) -> None:
++        busy = [0.3, 0.3, 0.3, 50]
++        self.assertEqual(
++            past(busy, busy),
++            [
++                (
++                    "At rest: the processor works 50.00% of one core in a"
++                    " window, past 1%"
++                )
++            ],
++        )
++
++    def test_more_work_than_plain_nixos_fails_in_the_same_windows_too(
++        self,
++    ) -> None:
++        for equal in ([0.4, 0.4, 0.4], [0.4, 0.4, 0.62]):
++            with self.subTest(equal=equal):
++                self.assertEqual(past(equal, [0.6] * 3), [MORE_WORK])
++
++    def test_less_than_a_fifth_of_a_percent_more_passes(self) -> None:
++        self.assertEqual(past([0.2, 0.2], [0.39, 0.39]), [])
++
++    def test_a_processor_that_did_nothing_was_not_measured(self) -> None:
++        self.assertEqual(
++            past([0.2, 0.2], [0, 0.2]),
++            ["At rest: the processor of monados did nothing in a window"],
++        )
++
++    def test_more_memory_than_the_servers_of_today_fails(self) -> None:
++        readings = {
++            rest.EQUAL: rested([0.5], 200),
++            rest.OURS: rested([0.5], 337),
++        }
++        self.assertEqual(
++            limits.past("At rest", rest.measures_of(readings), 67),
++            [MORE_THAN_TODAY],
++        )
++
++    def test_the_tables_of_zram_of_a_larger_machine_count(self) -> None:
++        self.assertEqual(past([0.5], [0.5], 113), [MORE_MEMORY])
++
++    def test_the_nixos_with_ssh_alone_is_a_limit_too(self) -> None:
++        self.assertEqual(
++            past([0.5], [0.5], 100, plain=187),
++            [MORE_MEMORY.replace(rest.EQUAL, rest.PLAIN)],
++        )
++
++    def test_more_memory_on_both_machines_at_once_fails(self) -> None:
++        def taken(more: float) -> list[str]:
++            readings = {
++                rest.EQUAL: rested([0.5], 200 + more),
++                rest.OURS: rested([0.5], 300 + more),
++            }
++            return limits.past("At rest", rest.measures_of(readings), 144)
++
++        first = {"At rest": 300}
++        with mock.patch.dict(limits.MEMORY_OF_THE_FIRST_GREEN_RUN, first):
++            self.assertEqual(
++                (taken(30), taken(100)),
++                (
++                    [],
++                    [
++                        (
++                            "At rest: 400 MiB are taken, past 330, the first"
++                            " green run and a tenth"
++                        )
++                    ],
++                ),
++            )
++
++    def test_the_page_names_each_rest_with_no_limit_of_its_own(self) -> None:
++        first = {"At rest": 300}
++        with mock.patch.dict(limits.MEMORY_OF_THE_FIRST_GREEN_RUN, first):
++            self.assertEqual(
++                limits.not_yet({"At rest": 0, "At rest, one": 0, "Scrub": 0}),
++                ["At rest, one: its memory has no limit of its own yet."],
++            )
++
++    def test_each_case_has_its_zram_and_its_cap(self) -> None:
++        readings = {
++            rest.EQUAL: rested([0.5], 200),
++            rest.OURS: rested([0.5], 313),
++        }
++        rested_so = {
++            f"At rest{case}": rest.measures_of(readings)
++            for case in ("", ", alone")
++        }
++        cases = {
++            case: {
++                rest.OURS: rest.Measured(
++                    machine=mock.Mock(),
++                    closure="",
++                    told={
++                        "settings": {"zramSwap": {"memoryMax": cap * 2**30}},
++                        "zram": zram,
++                    },
++                )
++            }
++            for case, cap, zram in (
++                ("", 16, "2097152\n"),
++                (", alone", 32, "1048576\n"),
++            )
++        }
++        self.assertEqual(
++            limits.past_limits(rested_so, cases),
++            [
++                (
++                    "At rest, alone: 113 MiB more than Equal NixOS are taken,"
++                    " and 149 more once zram is at its cap: past 256"
++                )
++            ],
++        )
+diff --git a/monados/roles/benchmark/test_measures.py b/monados/roles/benchmark/test_measures.py
+index 4ee054209..9d15e3271 100644
+--- a/monados/roles/benchmark/test_measures.py
++++ b/monados/roles/benchmark/test_measures.py
+@@ -3,391 +3,34 @@
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+ import importlib
+-import json
+-import os
+-import subprocess  # ruff: ignore[S404] # A test runs the command that the client gets.
+ import sys
+ import unittest
+ from pathlib import Path
+-from tempfile import TemporaryDirectory
+-from typing import ClassVar
+-from unittest import mock
+ 
+ sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
++history = importlib.import_module("history")
+ measures = importlib.import_module("measures")
+ 
+-SAID = """\
+-200.50 790.00
+-version 17
+-timestamp 4294892296
+-cpu0 0 0 0 0 0 0 1500000000 7 9
+-domain0 MC 3 0 0 0 0 0 0 0 0
+-cpu1 0 0 0 0 0 0 500000000 7 9
+-MemTotal:        2048000 kB
+-MemFree:         1024000 kB
+-MemAvailable:    1536000 kB
+-HugePages_Total:       0
+-              count:    1000
+-              count:    24
+-"""
+ 
+-MORE_WORK = (
+-    "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
+-)
+-LEGS = "journal_sectors:16072\n" * 8
+-HELD = 8 * 16072 / 2048
+-MORE_MEMORY = (
+-    "at rest 168 MiB more than plain NixOS are in use, 63 of them the journals"
+-    " of the disks: the rest is past 105"
+-)
+-MORE_ON_A_LARGER_MACHINE = (
+-    "at rest 113 MiB more than plain NixOS are in use, and 144 more on a"
+-    " machine with 32 GiB: past 256"
+-)
+-CAP = 16384
+-
+-
+-def rested(shares: list[float], memory: float) -> list[measures.Reading]:
+-    return [
+-        measures.Reading(
+-            uptime=100 * window,
+-            worked=sum(shares[:window]),
+-            memory=memory,
+-            ran=window,
+-        )
+-        for window in range(len(shares) + 1)
+-    ]
+-
+-
+-def found(
+-    plain: list[float], ours: list[float], more: float = 0
+-) -> dict[str, measures.Measure]:
+-    return measures.measures_of(
+-        {
+-            measures.PLAIN: rested(plain, 200),
+-            measures.OURS: rested(ours, 200 + more),
+-        }
+-    )
+-
+-
+-def in_bash(command: str) -> str:
+-    return subprocess.run(  # ruff: ignore[S603] # The command is of this repository.
+-        ["bash", "-euo", "pipefail", "-c", command],  # ruff: ignore[S607] # The machine of a test has Bash at no fixed path.
+-        capture_output=True,
+-        check=True,
+-        text=True,
+-        timeout=20,
+-    ).stdout
+-
+-
+-class ReadingTest(unittest.TestCase):
+-    def test_reads_the_work_of_every_processor_and_the_memory_in_use(
+-        self,
+-    ) -> None:
+-        self.assertEqual(
+-            measures.reading(SAID),
+-            measures.Reading(uptime=200.5, worked=2, memory=496, ran=18),
++class TableTest(unittest.TestCase):
++    def test_a_measure_that_a_column_lacks_is_a_dash(self) -> None:
++        time = history.Measure(
++            unit="s",
++            better="less",
++            samples={measures.EQUAL: [1], measures.OURS: [2]},
+         )
+-
+-    def test_the_work_is_a_share_of_one_core_window_by_window(self) -> None:
+-        readings = [
+-            measures.Reading(uptime=uptime, worked=worked, memory=0, ran=0)
+-            for uptime, worked in ((100, 1), (150, 1.5), (250, 3.5))
+-        ]
+-        self.assertEqual(measures.processor(readings), [1, 2])
+-
+-    def test_the_times_a_task_ran_are_a_minute_window_by_window(self) -> None:
+-        readings = [
+-            measures.Reading(uptime=uptime, worked=0, memory=0, ran=ran)
+-            for uptime, ran in ((100, 10), (130, 40), (250, 280))
+-        ]
+-        self.assertEqual(measures.tasks(readings), [60, 120])
+-
+-
+-class RestTest(unittest.TestCase):
+-    def test_reads_at_both_ends_of_each_window_of_the_rest(self) -> None:
+-        machine = mock.Mock()
+-        machine.succeed.return_value = SAID
+-        with mock.patch.object(measures, "sleep") as sleep:
+-            readings = measures.rest({measures.OURS: machine})
+-        self.assertEqual(
+-            sleep.mock_calls,
+-            [mock.call(wait) for wait in (180, 30, 30, 30, 30)],
+-        )
+-        self.assertEqual(
+-            readings, {measures.OURS: [measures.reading(SAID)] * 5}
++        counted = history.Measure(
++            unit="MiB", better="less", fixed=True, samples={measures.OURS: [3]}
+         )
+         self.assertEqual(
+-            machine.succeed.mock_calls,
+-            [mock.call(measures.TRUE_CLOCK)] + [mock.call(measures.READ)] * 5,
+-        )
+-
+-
+-class JournalsTest(unittest.TestCase):
+-    def test_the_journals_of_every_leg_count(self) -> None:
+-        machine = mock.Mock()
+-        machine.succeed.return_value = LEGS
+-        self.assertEqual(measures.journals(machine), HELD)
+-        machine.succeed.assert_called_once_with(measures.JOURNALS)
+-
+-
+-class BySshTest(unittest.TestCase):
+-    places: ClassVar = {
+-        measures.PLAIN: "alice@plain",
+-        measures.OURS: "alice@ours",
+-    }
+-
+-    def test_each_command_is_timed_by_the_client_and_the_first_ones_left_out(
+-        self,
+-    ) -> None:
+-        client = mock.Mock()
+-        client.succeed.side_effect = [
+-            f"{100 + turn}.000000 {100 + turn}.{turn:03}000\n"
+-            for turn in range(44)
+-        ]
+-        waits = measures.commands(client, "ssh", self.places)
+-        asked = [
+-            next(
+-                name
+-                for name, place in self.places.items()
+-                if f"ssh -n {place} true;" in call.args[0]
+-            )
+-            for call in client.succeed.mock_calls
+-        ]
+-        self.assertEqual(
+-            asked[:4],
+-            [measures.OURS, measures.PLAIN, measures.PLAIN, measures.OURS],
+-        )
+-        self.assertEqual(
+-            {name: len(found) for name, found in waits.items()},
+-            dict.fromkeys(self.places, 20),
+-        )
+-        self.assertEqual([round(found[0]) for found in waits.values()], [5, 4])
+-
+-    def test_a_first_command_counts_from_the_kernel_of_the_next_start(
+-        self,
+-    ) -> None:
+-        machine, client = mock.Mock(), mock.Mock()
+-        machine.succeed.return_value = "old\n"
+-        client.succeed.return_value = "new\n23.45 80.10\ntsc\n"
+-        self.assertEqual(
+-            measures.first_command(machine, client, "ssh", "alice@ours"), 23.45
+-        )
+-        self.assertEqual(
+-            [name for name, *_ in machine.mock_calls],
+-            ["wait_for_unit", "succeed", "reboot", "fail"],
+-        )
+-        asked = client.succeed.call_args.args[0]
+-        self.assertIn("ssh -n alice@ours", asked)
+-        self.assertIn("!= old*", asked)
+-
+-    def test_a_start_that_waits_for_a_late_disk_is_no_start(self) -> None:
+-        line = "monad-disks: waiting up to 90 seconds for by-id/disk-1."
+-        for said, ended in ((line, 0), ("monad-disks: all there", 1)):
+-            with TemporaryDirectory() as folder:
+-                dmesg = Path(folder, "dmesg")
+-                dmesg.write_text(
+-                    f"#!/bin/sh\necho '{said}'\n", encoding="utf-8"
+-                )
+-                dmesg.chmod(0o700)
+-                path = f"PATH={folder}:$PATH; {measures.WAITED} || exit 1"
+-                try:
+-                    in_bash(path)
+-                    found = 0
+-                except subprocess.CalledProcessError as error:
+-                    found = error.returncode
+-                self.assertEqual(found, ended)
+-
+-    def test_the_loop_waits_for_another_start(self) -> None:
+-        with TemporaryDirectory() as folder:
+-            ssh = Path(folder, "ssh")
+-            turns = Path(folder, "turns")
+-            ssh.write_text(
+-                "#!/bin/sh\n"
+-                f"echo turn >>{turns}\n"
+-                f"case $(wc -l <{turns}) in\n"
+-                "  1) echo old; echo 900.10 1.00 ;;\n"
+-                "  2) exit 255 ;;\n"
+-                "  3) exec sleep 60 ;;\n"
+-                "  *) echo new; echo 23.45 80.10; echo tsc ;;\n"
+-                "esac\n",
+-                encoding="utf-8",
+-            )
+-            ssh.chmod(0o700)
+-            machine, client = mock.Mock(), mock.Mock()
+-            machine.succeed.return_value = "old\n"
+-            client.succeed.side_effect = in_bash
+-            with mock.patch.object(measures, "STALLS", 1):
+-                found = measures.first_command(
+-                    machine, client, str(ssh), "alice@ours"
+-                )
+-            self.assertEqual(found, 23.45)
+-            self.assertEqual(turns.read_text(encoding="utf-8").count("turn"), 4)
+-
+-    def test_a_start_that_reads_another_clock_stops_the_run(self) -> None:
+-        machine, client = mock.Mock(), mock.Mock()
+-        machine.succeed.return_value = "old\n"
+-        client.succeed.return_value = "new\n23.45 80.10\nacpi_pm\n"
+-        said = ""
+-        try:
+-            measures.first_command(machine, client, "ssh", "alice@ours")
+-        except AssertionError as error:
+-            said = str(error)
+-        self.assertEqual(
+-            said, "after a restart alice@ours reads the time from acpi_pm"
+-        )
+-
+-    def test_a_command_refused_once_is_asked_again_and_its_wait_counts(
+-        self,
+-    ) -> None:
+-        with TemporaryDirectory() as folder:
+-            ssh, turns = Path(folder, "ssh"), Path(folder, "turns")
+-            ssh.write_text(
+-                "#!/bin/sh\n"
+-                f"echo turn >>{turns}\n"
+-                f"[ $(wc -l <{turns}) -gt 1 ] || exit 255\n",
+-                encoding="utf-8",
+-            )
+-            ssh.chmod(0o700)
+-            client = mock.Mock()
+-            client.succeed.side_effect = in_bash
+-            with (
+-                mock.patch.object(measures, "LEFT_OUT", 0),
+-                mock.patch.object(measures, "COMMANDS", 1),
+-            ):
+-                waits = measures.commands(
+-                    client, str(ssh), {measures.OURS: "alice@ours"}
+-                )
+-            self.assertGreater(waits[measures.OURS][0], 1000)
+-            self.assertEqual(turns.read_text(encoding="utf-8").count("turn"), 2)
+-
+-    def test_each_machine_starts_three_times(self) -> None:
+-        machines = {name: mock.Mock() for name in self.places}
+-        with mock.patch.object(
+-            measures, "first_command", side_effect=range(6)
+-        ) as first:
+-            found = measures.starts(machines, mock.Mock(), "ssh", self.places)
+-        self.assertEqual(
+-            found, {measures.PLAIN: [0, 1, 2], measures.OURS: [3, 4, 5]}
+-        )
+-        self.assertEqual(
+-            [call.args[3] for call in first.mock_calls],
+-            [place for place in self.places.values() for _ in range(3)],
+-        )
+-
+-
+-class PastLimitsTest(unittest.TestCase):
+-    def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 167), CAP, HELD),
+-            [],
+-        )
+-
+-    def test_a_server_that_rests_more_passes(self) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9), CAP, HELD),
+-            [],
+-        )
+-
+-    def test_a_core_kept_at_work_fails_though_plain_nixos_does_too(
+-        self,
+-    ) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([1.1, 1.2], [1.1, 1.2]), CAP, HELD),
+-            ["at rest the processor works 1.15% of one core, past 1%"],
+-        )
+-
+-    def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([0.4, 0.4], [0.6, 0.6]), CAP, HELD),
+-            [MORE_WORK],
+-        )
+-
+-    def test_less_than_a_fifth_of_a_percent_more_is_not_clear(self) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([0.2, 0.2], [0.39, 0.39]), CAP, HELD), []
+-        )
+-
+-    def test_more_memory_than_the_servers_of_today_fails(self) -> None:
+-        self.assertEqual(
+-            measures.past_limits(found([0.5], [0.5], 168), CAP, HELD),
+-            [MORE_MEMORY],
+-        )
+-
+-    def test_the_tables_of_zram_of_a_larger_machine_count(self) -> None:
+-        self.assertEqual(
++            measures.table("At rest", {"a": time, "b": counted})[2:-1],
+             [
+-                measures.past_limits(found([0.5], [0.5], more), 2 * CAP, HELD)
+-                for more in (112, 113)
++                (
++                    "| Measure | Equal NixOS | monados | Beyond Equal NixOS"
++                    " | What it is |"
++                ),
++                "| --- | --- | --- | --- | --- |",
++                "| a | 1.00 s | 2.00 s | +1.00 s | time |",
++                "| b | \N{EN DASH} | 3.00 MiB | \N{EN DASH} | counted |",
+             ],
+-            [[], [MORE_ON_A_LARGER_MACHINE]],
+         )
+-
+-
+-class RedTest(unittest.TestCase):
+-    def test_a_server_past_a_limit_turns_the_benchmark_red_once_recorded(
+-        self,
+-    ) -> None:
+-        plain, ours, client = mock.Mock(), mock.Mock(), mock.Mock()
+-        places = {measures.PLAIN: "alice@plain", measures.OURS: "alice@ours"}
+-        ours.succeed.side_effect = {
+-            measures.JOURNALS: LEGS,
+-            "cat /etc/benchmark.json": json.dumps(
+-                {
+-                    "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
+-                    "versions": dict.fromkeys(
+-                        measures.history.ALWAYS_IN_THE_RULER, "1"
+-                    ),
+-                }
+-            ),
+-        }.__getitem__
+-        said = {}
+-        for more in (167, 168):
+-            readings = {
+-                measures.PLAIN: rested([0.5], 200),
+-                measures.OURS: rested([0.5], 200 + more),
+-            }
+-            with (
+-                TemporaryDirectory() as folder,
+-                mock.patch.object(
+-                    measures, "rest", return_value=readings
+-                ) as rest,
+-                mock.patch.object(
+-                    measures,
+-                    "commands",
+-                    return_value={measures.PLAIN: [140], measures.OURS: [175]},
+-                ),
+-                mock.patch.object(
+-                    measures,
+-                    "starts",
+-                    return_value={measures.PLAIN: [9.5], measures.OURS: [24.5]},
+-                ),
+-                mock.patch.dict(os.environ, BENCHMARK_COMMIT="0" * 40),
+-            ):
+-                kept = Path(folder, "server.jsonl")
+-                kept.touch()
+-                try:
+-                    measures.at_rest(
+-                        mock.Mock(out_dir=Path(folder)),
+-                        {measures.PLAIN: plain, measures.OURS: ours},
+-                        client,
+-                        "ssh",
+-                        places,
+-                    )
+-                except AssertionError as error:
+-                    said[more] = str(error)
+-                (entry,) = kept.read_text(encoding="utf-8").splitlines()
+-                by_ssh = json.loads(entry)["results"][measures.BY_SSH]
+-                self.assertEqual(
+-                    {
+-                        label: measure["samples"][measures.OURS]
+-                        for label, measure in by_ssh.items()
+-                    },
+-                    {measures.FIRST: [24.5], measures.WARM: [175]},
+-                )
+-                page = Path(folder, "server.md").read_text(encoding="utf-8")
+-                self.assertIn("| 140 ms | 175 ms |", page)
+-                rest.assert_called_once_with(
+-                    {measures.PLAIN: plain, measures.OURS: ours}
+-                )
+-        self.assertEqual(said, {168: MORE_MEMORY})
+diff --git a/monados/roles/benchmark/test_rest.py b/monados/roles/benchmark/test_rest.py
+new file mode 100644
+index 000000000..c5fc02585
+--- /dev/null
++++ b/monados/roles/benchmark/test_rest.py
+@@ -0,0 +1,195 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import importlib
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from typing import TYPE_CHECKING
++from unittest import mock
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
++rest = importlib.import_module("rest")
++
++SAID = """\
++200.50 790.00
++version 17
++timestamp 4294892296
++cpu0 0 0 0 0 0 0 1500000000 7 9
++domain0 MC 3 0 0 0 0 0 0 0 0
++cpu1 0 0 0 0 0 0 500000000 7 9
++MemTotal:        2048000 kB
++MemFree:         1024000 kB
++MemAvailable:    1536000 kB
++Active(file):     100000 kB
++Inactive(file):   200000 kB
++KReclaimable:     204800 kB
++HugePages_Total:       0
++              count:    1000
++              count:    24
++intr 4000
++ctxt 9000
++disk fast 10 0 200 5 20 0 400 6 0 7 8
++disk large 10 0 20 5 20 0 40 6 0 7 8
++disk large 10 0 60 5 20 0 80 6 0 7 8
++"""
++DISKS = {"fast": ["nvme0n1"], "large": ["sda", "sdb"]}
++
++
++def read(
++    uptime: float,
++    worked: float = 0,
++    memory: float = 0,
++    written: tuple[float, ...] = (0, 0),
++) -> rest.Reading:
++    return rest.Reading(
++        uptime=uptime,
++        worked=worked,
++        memory=memory,
++        in_use=memory,
++        switches=uptime * 30,
++        interrupts=uptime * 20,
++        read={"large": [0, 0]},
++        written={"large": list(written)},
++    )
++
++
++def rested(shares: list[float], memory: float) -> list[rest.Reading]:
++    return [
++        read(100 * window, sum(shares[:window]), memory)
++        for window in range(len(shares) + 1)
++    ]
++
++
++def refused(does: Callable[[], object]) -> str:
++    try:
++        return f"not refused: {does()}"
++    except (AssertionError, ValueError) as error:
++        return str(error)
++
++
++class ReadingTest(unittest.TestCase):
++    def test_reads_the_work_the_memory_and_each_disk(self) -> None:
++        self.assertEqual(
++            rest.reading(SAID),
++            rest.Reading(
++                uptime=200.5,
++                worked=2,
++                memory=503.03125,
++                in_use=496,
++                switches=9000,
++                interrupts=4000,
++                read={"fast": [100], "large": [10, 30]},
++                written={"fast": [200], "large": [20, 40]},
++            ),
++        )
++
++    def test_another_form_of_schedstat_is_refused(self) -> None:
++        said = SAID.replace("version 17", "version 18")
++        self.assertEqual(
++            refused(lambda: rest.reading(said)),
++            "/proc/schedstat is not of version 17",
++        )
++
++    def test_asks_the_disks_of_a_set_at_once(self) -> None:
++        *_, fast, large = rest.asks(DISKS).split("; ")
++        stat = "/sys/class/block/{}/stat"
++        self.assertTrue(
++            fast.endswith(f"fast\", $0}}' {stat.format('nvme0n1')}")
++        )
++        self.assertTrue(
++            large.endswith(f"' {stat.format('sda')} {stat.format('sdb')}")
++        )
++
++    def test_the_work_is_a_share_of_one_core_window_by_window(self) -> None:
++        readings = [read(100, 1), read(150, 1.5), read(250, 3.5)]
++        worked = rest.measures_of({rest.OURS: readings})
++        self.assertEqual(worked[rest.PROCESSOR].samples, {rest.OURS: [1, 2]})
++
++    def test_what_is_written_is_that_of_one_disk_in_an_hour(self) -> None:
++        readings = [read(0), read(60, written=(10, 30))]
++        written = rest.measures_of({rest.OURS: readings})
++        self.assertEqual(
++            written["Written to each large disk"].samples,
++            {rest.OURS: [1200]},
++        )
++
++
++class RestTest(unittest.TestCase):
++    def setUp(self) -> None:
++        self.machine = mock.Mock()
++        self.machine.name = "monados"
++        self.pids = ["10\n20\n", "10\n20\n"]
++        self.machine.succeed.side_effect = lambda *asked: (
++            self.pids.pop(0) if asked[0].startswith("pgrep") else SAID
++        )
++        self.server = rest.Measured(
++            machine=self.machine,
++            closure="",
++            told={"disks": DISKS, "alive": ["^a", "^b"]},
++        )
++
++    def test_reads_at_both_ends_of_each_window_of_the_rest(self) -> None:
++        with mock.patch.object(rest, "sleep") as sleep:
++            readings = rest.rest([self.server])
++        self.assertEqual(
++            sleep.mock_calls,
++            [mock.call(wait) for wait in (180, 60, 60, 60, 60, 60)],
++        )
++        self.assertEqual(readings, [[rest.reading(SAID)] * 6])
++        alive = mock.call(*(f"pgrep --oldest --full '^{it}'" for it in "ab"))
++        self.assertEqual(
++            self.machine.succeed.mock_calls,
++            [
++                mock.call(rest.TRUE_CLOCK),
++                alive,
++                *[mock.call(rest.asks(DISKS))] * 6,
++                mock.call("systemctl is-system-running"),
++                alive,
++            ],
++        )
++
++    def test_a_service_that_ends_or_restarts_is_no_rest(self) -> None:
++        self.pids = ["10\n20\n", "10\n30\n"]
++        with mock.patch.object(rest, "sleep"):
++            said = refused(lambda: rest.rest([self.server]))
++        self.assertEqual(said, "monados: a service ended during the rest")
++
++    def test_each_server_has_its_own_readings_and_its_weight(self) -> None:
++        with tempfile.TemporaryDirectory() as closure:
++            Path(closure, "total-nar-size").write_text(
++                "3145728\n", encoding="utf-8"
++            )
++            server = rest.Measured(
++                machine=mock.Mock(), closure=closure, told={}
++            )
++            cases = {
++                "": {rest.EQUAL: server, rest.OURS: server},
++                ", alone": {rest.OURS: server},
++            }
++            rests = [rested([0.1], memory) for memory in (1, 2, 3)]
++            with mock.patch.object(rest, "rest", return_value=rests):
++                results = rest.at_rest(cases)
++        self.assertEqual(
++            {
++                title: [
++                    of[label].samples for label in (rest.MEMORY, rest.CLOSURE)
++                ]
++                for title, of in results.items()
++            },
++            {
++                "At rest": [
++                    {rest.EQUAL: [1, 1], rest.OURS: [2, 2]},
++                    {rest.EQUAL: [3], rest.OURS: [3]},
++                ],
++                "At rest, alone": [
++                    {rest.OURS: [3, 3]},
++                    {rest.OURS: [3]},
++                ],
++            },
++        )
+diff --git a/monados/roles/benchmark/test_server.py b/monados/roles/benchmark/test_server.py
+new file mode 100644
+index 000000000..e7851ef36
+--- /dev/null
++++ b/monados/roles/benchmark/test_server.py
+@@ -0,0 +1,72 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import importlib
++import os
++import sys
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from unittest import mock
++
++MODULE = Path(__file__).resolve().parents[2]
++for folder in ("benchmarks", "modules/boot/vm-test", "tests"):
++    sys.path.append(str(MODULE / folder))
++history = importlib.import_module("history")
++server = importlib.import_module("server")
++
++
++def measured(took: float) -> dict[str, dict[str, history.Measure]]:
++    seconds = history.Measure(
++        unit="s", better="less", samples={server.OURS: [took]}
++    )
++    parts = (server.starts.WHOLE, server.starts.FIRST)
++    return {"The start": dict.fromkeys(parts, seconds)}
++
++
++def ran(took: float) -> tuple[int, str]:
++    told = {
++        "settings": {},
++        "versions": dict.fromkeys(history.ALWAYS_IN_THE_RULER, "1"),
++    }
++    case = mock.Mock()
++    case.name = ""
++    servers = {"": {server.OURS: mock.Mock(told=told)}}
++    with (
++        TemporaryDirectory() as folder,
++        mock.patch.dict(os.environ, BENCHMARK_COMMIT="0" * 40),
++        mock.patch.multiple(
++            server,
++            LIMITS=(server.starts.too_late,),
++            PHASES=(),
++            all_started=mock.Mock(return_value=(measured(took), servers)),
++            install=mock.DEFAULT,
++            measured=mock.DEFAULT,
++            start=mock.DEFAULT,
++        ),
++    ):
++        kept = Path(folder, "server.jsonl")
++        kept.touch()
++        said = ""
++        try:
++            server.main(
++                mock.Mock(out_dir=Path(folder)), *[mock.Mock()] * 3, [case]
++            )
++        except AssertionError as error:
++            said = str(error)
++        return len(kept.read_text(encoding="utf-8").splitlines()), said
++
++
++class RedTest(unittest.TestCase):
++    def test_a_server_past_a_limit_turns_the_benchmark_red_once_recorded(
++        self,
++    ) -> None:
++        late = "The start: 121 s until the end of the first login"
++        self.assertEqual((ran(120), ran(121)), ((1, ""), (1, late)))
++
++    def test_every_limit_is_judged(self) -> None:
++        self.assertEqual(
++            server.LIMITS,
++            (server.limits.past_limits, server.starts.too_late),
++        )
+diff --git a/monados/roles/benchmark/test_starts.py b/monados/roles/benchmark/test_starts.py
+new file mode 100644
+index 000000000..93813d959
+--- /dev/null
++++ b/monados/roles/benchmark/test_starts.py
+@@ -0,0 +1,105 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import importlib
++import sys
++import unittest
++from pathlib import Path
++from unittest import mock
++
++MODULE = Path(__file__).resolve().parents[2]
++for folder in ("benchmarks", "modules/boot/vm-test", "tests"):
++    sys.path.append(str(MODULE / folder))
++rest = importlib.import_module("rest")
++starts = importlib.import_module("starts")
++
++PARTS = [
++    "Firmware and menu",
++    "Kernel, stick and LUKS",
++    "Services, until SSH runs a command",
++    "The first login, its greeting included",
++    starts.WHOLE,
++]
++
++
++def taken(greeted: float) -> starts.Start:
++    return starts.Start(kernel=10, root=22, entered=30, greeted=greeted)
++
++
++def found(*ours: float) -> dict[str, rest.Measure]:
++    return starts.measures_of(
++        {
++            rest.EQUAL: [taken(900), taken(900)],
++            rest.OURS: [taken(each) for each in ours],
++        }
++    )
++
++
++class StartTest(unittest.TestCase):
++    def test_each_part_is_told_from_outside_the_machine(self) -> None:
++        machine, client = mock.Mock(), mock.Mock()
++        machine.succeed.side_effect = ["12500000\n", "40.00 90.00\n"]
++        with mock.patch.object(
++            starts, "monotonic", side_effect=[1000, 1038, 1041.5, 1053]
++        ):
++            start = starts.start(machine, client, "192.0.2.11")
++        self.assertEqual(
++            start,
++            starts.Start(kernel=13, root=25.5, entered=38, greeted=41.5),
++        )
++        self.assertEqual(
++            list(start.parts().items()),
++            list(zip(PARTS, [13, 12.5, 12.5, 3.5, 41.5], strict=True)),
++        )
++
++    def test_asks_often_and_only_who_answers(self) -> None:
++        said = starts.until_it_lets_in("192.0.2.11")
++        self.assertIn("timeout 0.2 bash -c", said)
++        self.assertIn("/dev/tcp/192.0.2.11/22", said)
++        self.assertIn("-n alice@192.0.2.11 true; do sleep 0.05", said)
++
++    def test_each_server_starts_in_turn_and_stays_on_at_the_end(self) -> None:
++        order: list[str] = []
++        servers = {
++            name: (mock.Mock(**{"shutdown.side_effect": order.append}), name)
++            for name in (rest.EQUAL, rest.OURS)
++        }
++        for name, (machine, _) in servers.items():
++            machine.shutdown.side_effect = lambda name=name: order.append(
++                f"{name} off"
++            )
++
++        def start(_: object, __: object, name: str) -> starts.Start:
++            order.append(name)
++            return taken(len(order))
++
++        with mock.patch.object(starts, "start", side_effect=start):
++            measured = starts.started(mock.Mock(), servers)
++        each = [f"{name}{off}" for name in servers for off in ("", " off")]
++        self.assertEqual(order, each * starts.TIMES + list(servers))
++        self.assertEqual(
++            measured[starts.FIRST].samples,
++            {rest.EQUAL: [1], rest.OURS: [3]},
++        )
++        self.assertEqual(
++            measured[starts.WHOLE].samples,
++            {
++                rest.EQUAL: [5, 9, 13, 17, 21],
++                rest.OURS: [7, 11, 15, 19, 22],
++            },
++        )
++
++
++class TooLateTest(unittest.TestCase):
++    def test_every_start_ends_within_two_minutes(self) -> None:
++        for ours, late in (
++            ((120, 40, 40), []),
++            ((40, 40, 121), ["The start: 121 s"]),
++            ((121, 40, 40), ["The start: 121 s"]),
++        ):
++            with self.subTest(ours=ours):
++                self.assertEqual(
++                    starts.too_late({"The start": found(*ours)}, {"": {}}),
++                    [f"{it} until the end of the first login" for it in late],
++                )
+diff --git a/monados/roles/benchmark/test_upkeep.py b/monados/roles/benchmark/test_upkeep.py
+new file mode 100644
+index 000000000..916fe6bb1
+--- /dev/null
++++ b/monados/roles/benchmark/test_upkeep.py
+@@ -0,0 +1,102 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import importlib
++import sys
++import unittest
++from pathlib import Path
++from unittest import mock
++
++sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
++rest = importlib.import_module("rest")
++upkeep = importlib.import_module("upkeep")
++
++GIB = 2**20
++SCRUBS = ["/", "/persist/large"]
++CHECK = "monad-disks-md-check@md_system.timer"
++
++
++def read(uptime: float, worked: float, moved: float) -> rest.Reading:
++    return rest.Reading(
++        uptime=uptime,
++        worked=worked,
++        memory=0,
++        in_use=0,
++        switches=0,
++        interrupts=0,
++        read={"fast": [moved, moved], "large": [moved]},
++        written={"fast": [moved / 1024, 0]},
++    )
++
++
++def server(*checks: str) -> mock.Mock:
++    given = mock.Mock(told={"scrubs": SCRUBS, "checks": checks})
++    given.read.side_effect = [
++        *(read(10, 1, 0), read(30, 3, GIB)) * upkeep.ROUNDS,
++        *(read(50, 5, 2 * GIB), read(60, 6, 4 * GIB)) * upkeep.ROUNDS,
++    ]
++    given.machine.succeed.side_effect = lambda command, **_: (
++        "524288\n1572864\n" if command.startswith("df") else "8388608\n"
++    )
++    return given
++
++
++class KeptUpTest(unittest.TestCase):
++    def setUp(self) -> None:
++        self.equal, self.ours = server(), server(CHECK)
++        columns = {rest.EQUAL: self.equal, rest.OURS: self.ours}
++        self.found = upkeep.kept_up({"": columns})["The upkeep of a month"]
++
++    def test_a_scrub_is_shared_among_the_gib_in_use(self) -> None:
++        self.assertEqual(
++            {
++                label: of.samples[rest.EQUAL]
++                for label, of in self.found.items()
++                if label.startswith("Scrub")
++            },
++            {
++                "Scrub: read": [1.5] * upkeep.ROUNDS,
++                "Scrub: written": [0.5] * upkeep.ROUNDS,
++                "Scrub: processor": [1] * upkeep.ROUNDS,
++                "Scrub: time": [10] * upkeep.ROUNDS,
++            },
++        )
++
++    def test_a_check_is_shared_among_the_gib_of_its_array(self) -> None:
++        self.assertEqual(
++            {
++                label: of.samples
++                for label, of in self.found.items()
++                if label.startswith("Check")
++            },
++            {
++                "Check of the array: read": {rest.OURS: [1.5] * upkeep.ROUNDS},
++                "Check of the array: written": {
++                    rest.OURS: [0.5] * upkeep.ROUNDS
++                },
++                "Check of the array: processor": {
++                    rest.OURS: [0.25] * upkeep.ROUNDS
++                },
++                "Check of the array: time": {rest.OURS: [2.5] * upkeep.ROUNDS},
++            },
++        )
++
++    def test_the_units_of_the_server_itself_do_the_work(self) -> None:
++        starts = "systemctl start --wait "
++        self.assertEqual(
++            [
++                call.args[0].removeprefix(starts)
++                for call in self.ours.machine.succeed.mock_calls
++                if call.args[0].startswith(starts)
++            ],
++            [
++                *[f"$({upkeep.UNIT} {place})" for place in SCRUBS]
++                * upkeep.ROUNDS,
++                *["monad-disks-md-check@md_system.service"] * upkeep.ROUNDS,
++            ],
++        )
++
++    def test_a_server_ends_once_it_is_measured(self) -> None:
++        for each in (self.equal, self.ours):
++            each.machine.shutdown.assert_called_once_with()
+diff --git a/monados/roles/benchmark/upkeep.py b/monados/roles/benchmark/upkeep.py
+new file mode 100644
+index 000000000..b29a54fac
+--- /dev/null
++++ b/monados/roles/benchmark/upkeep.py
+@@ -0,0 +1,138 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from history import Measure
++from rest import EQUAL, OURS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping, Sequence
++
++    from history import Results
++    from rest import Cases, Measured, Reading
++
++TITLE = "The upkeep of a month"
++GIBIBYTE = 2**20
++LIMIT = 900
++DATA = 512
++ROUNDS = 3
++UNIT = "systemd-escape --path --template=btrfs-scrub@.service"
++
++
++@dataclass(frozen=True, kw_only=True)
++class Spent:
++    seconds: float
++    worked: float
++    read: float
++    written: float
++    held: float
++
++
++def moved(traffic: Mapping[str, list[float]]) -> float:
++    return sum(sum(disks) for disks in traffic.values())
++
++
++def spent(before: Reading, after: Reading, held: float) -> Spent:
++    return Spent(
++        seconds=after.uptime - before.uptime,
++        worked=after.worked - before.worked,
++        read=moved(after.read) - moved(before.read),
++        written=moved(after.written) - moved(before.written),
++        held=held,
++    )
++
++
++def fill(server: Measured) -> None:
++    for place in server.told["scrubs"]:
++        server.machine.succeed(
++            f"dd if=/dev/urandom of={place}/filled bs=1M count={DATA}"
++            " oflag=direct status=none"
++        )
++    server.machine.succeed("sync")
++
++
++def scrubbed(server: Measured) -> Spent:
++    places = " ".join(server.told["scrubs"])
++    held = server.machine.succeed(
++        f"df --block-size=1K --output=used {places} | tail --lines=+2"
++    ).split()
++    before = server.read()
++    for place in server.told["scrubs"]:
++        server.machine.succeed(
++            f"systemctl start --wait $({UNIT} {place})", timeout=LIMIT
++        )
++    return spent(before, server.read(), sum(map(int, held)))
++
++
++def checked(server: Measured, timer: str) -> Spent:
++    unit = timer.removesuffix(".timer")
++    array = unit.partition("@")[2]
++    sectors = server.machine.succeed(f"cat /sys/class/block/{array}/size")
++    before = server.read()
++    server.machine.succeed(
++        f"systemctl start --wait {unit}.service", timeout=LIMIT
++    )
++    return spent(before, server.read(), int(sectors) / 2)
++
++
++def shares(
++    name: str, done: Mapping[str, Sequence[Spent]]
++) -> dict[str, Measure]:
++    def share(
++        unit: str, amount: Callable[[Spent], float], *, fixed: bool
++    ) -> Measure:
++        return Measure(
++            unit=unit,
++            better="less",
++            fixed=fixed,
++            samples={
++                column: [amount(it) * GIBIBYTE / it.held for it in rounds]
++                for column, rounds in done.items()
++            },
++        )
++
++    return {
++        f"{name}: read": share(
++            "GiB a GiB",
++            lambda it: it.read / GIBIBYTE,
++            fixed=True,
++        ),
++        f"{name}: written": share(
++            "MiB a GiB",
++            lambda it: it.written / 1024,
++            fixed=True,
++        ),
++        f"{name}: processor": share(
++            "s a GiB",
++            lambda it: it.worked,
++            fixed=False,
++        ),
++        f"{name}: time": share(
++            "s a GiB",
++            lambda it: it.seconds,
++            fixed=False,
++        ),
++    }
++
++
++def kept_up(cases: Cases) -> Results:
++    results: Results = {}
++    for case, columns in cases.items():
++        scrubs: dict[str, list[Spent]] = {}
++        checks: dict[str, list[Spent]] = {}
++        for name in (EQUAL, OURS):
++            fill(columns[name])
++            scrubs[name] = [scrubbed(columns[name]) for _ in range(ROUNDS)]
++            for timer in columns[name].told["checks"]:
++                checks[name] = [
++                    checked(columns[name], timer) for _ in range(ROUNDS)
++                ]
++            columns[name].machine.shutdown()
++        results[f"{TITLE}{case}"] = {
++            **shares("Scrub", scrubs),
++            **(shares("Check of the array", checks) if checks else {}),
++        }
++    return results
+diff --git a/monados/scripts/measure b/monados/scripts/measure
+index b6841dac3..ac047f878 100755
+--- a/monados/scripts/measure
++++ b/monados/scripts/measure
+@@ -28,14 +28,15 @@ Benchmarks:
+                 30 minutes, 8 GiB of free memory, and room for the simulated
+                 disks in the temporary directory.
+   disks-server  The disks of a server, against disko with the same copies and
+-                against one disk. It takes about 35 minutes and 12 GiB. A loss
++                against one disk. It takes about 30 minutes and 12 GiB. A loss
+                 that nobody accepted, or past its limit, is out of it, once it
+-                is measured twice more: up to 92 minutes.
++                is measured twice more: up to 82 minutes.
+   memory        The compression of the memory, with a swap disk and without. It
+                 takes about 4 minutes and needs 2 GiB of free memory.
+   network       The network, by cable and by Wi-Fi. It takes about 25 minutes.
+-  server        A server at rest, by SSH and after a restart, against a plain
+-                NixOS. It takes about 17 minutes and 9 GiB of free memory.
++  server        Two servers at rest, their start and their monthly upkeep,
++                against a NixOS on the same disks and a plain one. It takes
++                about 60 minutes, 13 GiB of free memory and 20 GiB of disk.
+ 
+ Options:
+   --run FILE  Write the run to FILE too, for task history:add, or to FILE.red
+diff --git a/monados/tests/keys.nix b/monados/tests/keys.nix
+index 5f571ae22..ac77f3c2c 100644
+--- a/monados/tests/keys.nix
++++ b/monados/tests/keys.nix
+@@ -49,7 +49,7 @@ in
+       "./installer/program/internal/installation/rekey.go"
+       "./installer/program/internal/installation/rekey_test.go"
+       "./installer/vm-test/node.nix"
+-      "./modules/boot/vm-test/wide.nix"
++      "./modules/boot/vm-test/wide-nodes.nix"
+       "./modules/disks/layout-file.nix"
+       "./modules/disks/passphrase-test.nix"
+       "./modules/disks/program/cmd/monad-disks/close_test.go"
