@@ -9,12 +9,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 How `monad-disks-read` reads the fast data on md while they stay closed (ADR 0035), writes nothing on them, and opens them
 at the end (ADR 0146). In `program/internal/sets`: `opening.go`. What it reads, and the record: `read.md`.
 
-A `volume` says what is opened, where, and with which room. `look` opens each btrfs in the same way, in memory:
+A `volume` says what opens, where, with which room. `look` opens each btrfs in the same way, in memory:
 `look.md`.
 
 ## How it opens them
 
-btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologreplay` the scrub refuses. So, in this order:
+btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologreplay` the scrub refuses. So:
 
 | Step | What it does |
 | --- | --- |
@@ -26,7 +26,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 | `mount -o ro` at `/run/monad-disks-read` | in a mount namespace apart: no service sees it |
 
 - Each device is let go as the next one holds it (`--detach`, `remove --deferred`), so the last `umount`, or a kill, closes
-  all. Between two steps a kill can leave one, which would hold the data closed: the next opening, the start of the data,
+  all. A kill between two steps can leave one, which would hold them closed: the next opening, the start of the data,
   `join` and `replace` remove it first.
 - The names do not start by `fast-`: a udev rule takes those (`start.nix`).
 - `--disable-locks`: the unit cannot write `/run/cryptsetup`.
@@ -47,6 +47,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
   starts the services that needed them. It names both, as `replace` and the journal do: a mount starts no service, and a
   target starts again only what it wants itself (`transaction_drop_redundant`, systemd 262.2), while `local-fs.target`
   wants the mount. With a disk missing they stay closed: `halves.md`.
+- No disk out and nothing opened: the journal says why.
 - Data in use are read where they are mounted, and one unmounted meanwhile counts as not read.
 - A part, the add of a disk or the wait for a place that takes 30 minutes says so, and again each 30: a disk that gives no
   answer never keeps the other out in silence.
@@ -61,8 +62,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
   - Its service has no default dependencies: `multi-user.target` waits for one that has them, 180 seconds or more, a disk away. Logins do not wait.
 - `disks-places`: three fast disks, one old, with md at work; a mount that `default.target` does
   not want. `disks-halves`: an old disk back in both arrays.
-- By hand, in a VM: the copy that fills up, 560 MiB of memory with two writers on the system, a kill, a system
-  read-only.
+- By hand, in a VM: a full copy, 560 MiB of memory with two writers, a kill, a system read-only.
 
 ## Open points
 
