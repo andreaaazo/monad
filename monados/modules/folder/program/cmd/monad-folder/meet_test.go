@@ -30,6 +30,10 @@ const (
 // TestALookAsksForAVisit is the first look of a device whose folder holds another, one that
 // fails too, and the two units before a visit.
 func TestALookAsksForAVisit(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one, folder := trial.New(t), t.TempDir()
 	trial.Fill(t, one.Folder, map[string]string{
 		"devices/lap.json": `{ "meets": "` + lap + `", "person": "alice", "signs": "` + one.Key +
@@ -108,6 +112,10 @@ func TestALookAsksForAVisit(t *testing.T) {
 // TestAGuestCallsNobody is a card with a network, and a device that is not there: one that is
 // in looks for it.
 func TestAGuestCallsNobody(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	folder := t.TempDir()
 	log := filepath.Join(folder, "log")
 	trial.Fill(t, folder, map[string]string{

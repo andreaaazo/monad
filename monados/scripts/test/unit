@@ -135,7 +135,7 @@ trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [builds | nix | python]
+Usage: ${PROGRAM_NAME} [-h | --help] [builds | longest | nix | python]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark gets
@@ -168,7 +168,7 @@ change here. The tests in Python find in PATH the tools that flake.lock pins,
 with mise and the nix of this machine, and no other program. The Go tests of monados run in the builds, in a random order,
 with the Go that compiles its programs.
 
-It runs four parts at once. The tests in Nix are cut in pieces of at most
+It runs four parts at once. Each file of tests in Python is one. The tests in Nix are cut in pieces of at most
 ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
 no more memory. When a piece fails, each of its tests that did not pass runs
 again alone, once, within ${LARGEST_TEST} and ${AGAIN_FOR} s for all of them, and the log says so:
@@ -179,8 +179,9 @@ those of the parts that failed come last, then their names, the first to fail at
 the very end. A part that fails stops no other. Stopping this script stops every
 part, and shows the logs of those that had failed or still ran.
 
-CI runs it in three, each on a machine of its own: builds, nix, the tests in Nix,
-and python. With none of them it runs all three, as a PC does. It ends with the
+CI runs it in four, each on a machine of its own: longest, the first build of the
+list, which fills the processors of one by itself, builds, all the others, nix, the
+tests in Nix, and python. With none of them it runs all four, as a PC does. It ends with the
 three longest parts, stopped too; in GitHub Actions, past ${BUDGET} s, a warning on the page
 of the run names them.
 
@@ -220,7 +221,7 @@ parse_arguments() {
         usage_error "unknown option: ${1}"
         ;;
 
-      builds | nix | python)
+      builds | longest | nix | python)
         [[ -z ${only} ]] \
           || usage_error "unexpected argument: ${1}"
         only=${1}
@@ -365,7 +366,7 @@ main() {
   fi
   readonly listed size
 
-  if [[ -z ${only} || ${only} == builds ]]; then
+  if [[ -z ${only} || ${only} == builds || ${only} == longest ]]; then
     local listed_builds build is_whole=true
     listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || {
       is_whole=false
@@ -378,6 +379,17 @@ main() {
     if [[ ${is_whole} != true ]] || ((${#builds[@]} == 0)); then
       start 'lib.builds: the list of the builds is empty, or one of its faults does not evaluate: nix says above which' false
     fi
+    case ${only} in
+      builds)
+        builds=("${builds[@]:1}")
+        ;;
+
+      longest)
+        builds=("${builds[@]:0:1}")
+        ;;
+
+      *) ;;
+    esac
     for build in "${builds[@]}"; do
       start "${build}" \
         "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
@@ -398,16 +410,12 @@ main() {
     machine_curl=$(type -P curl) || machine_curl=''
     readonly machine_curl
 
-    local -A listed_suites=()
-    local test suite
+    local test
     while IFS='' read -r test; do
-      suite=${test%/*}
-      [[ -z ${listed_suites[${suite}]-} ]] || continue
-      listed_suites[${suite}]=true
-      start "${suite}: a test in Python failed" \
+      start "${test}: a test in Python failed" \
         env "${OFFLINE[@]}" "PATH=${tools}" "MACHINE_CURL=${machine_curl}" \
         "${python}/bin/python3" -I -B -m unittest discover \
-        --start-directory "${ROOT_DIR}/${suite}"
+        --start-directory "${ROOT_DIR}/${test%/*}" --pattern "${test##*/}"
     done <<<"${tests}"
   fi
 
