@@ -14,8 +14,8 @@ What a cloud server may keep in use with nobody in it: `LIMIT` of `tests/rest.py
   180 seconds, and goes: no login is counted. It reads before any other step: a build would wake `nix-daemon`.
 - In use: what a program could not have, by the count and the command of `task bench:server`
   (`claude_docs/code/roles/server.md`); unit tests compare both.
-- Green or red, it logs the figure, the kinds of memory and the five largest programs: a growth of `Slab` or `Percpu` is the
-  kernel's, of `AnonPages` a program's.
+- Green or red, the job says the figure, the kinds of memory and the five largest programs: a growth of `Slab` or `Percpu` is
+  the kernel's, of `AnonPages` a program's. The log of a green machine is not shown: `scripts/test/host` prints that line.
 - 277 MiB: the worst of six readings in CI on 2027-01-01, 268.8 to 270.2, and a margin of 7, five times what they lie apart.
   The trial of the role read 259, on two processors and fewer cards: its `Slab` was 55, and here it is 66.
 - A nixpkgs update may trip it: see what grew, then take it away or write the new limit.
