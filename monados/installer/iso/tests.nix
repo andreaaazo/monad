@@ -1038,11 +1038,18 @@ in
     expected = false;
   };
 
+  testCarriesOfGnupgWhatItCallsAlone = {
+    expr = lib.filter (lib.hasPrefix "gnupg") (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = [ "gnupg-programs" ];
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
     expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
         packages.installer.age
-        iso.pkgs.gnupg
+        packages.installer.gnupg
         iso.pkgs.sbctl
       ]
     );

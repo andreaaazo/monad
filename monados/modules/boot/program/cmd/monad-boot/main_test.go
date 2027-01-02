@@ -538,14 +538,39 @@ func TestTheVersionThatStartedNeedsNoRecord(t *testing.T) {
 	}
 }
 
+func TestAGuardThatHasNotLookedYetWritesNothingAndSaysWhatComesNext(t *testing.T) {
+	t.Parallel()
+
+	const early = prefix + "nothing was written: the guard of the start has not looked yet: it " +
+		"does within a second, or once the update that runs has ended. Then type the same " +
+		"command again, over a new connection from another machine.\n"
+
+	host, since := serves(t, tried, "", tried)
+	host.sessions = sees(session{client, since + 1})
+	wrote := recording(&host)
+
+	err := os.Truncate(filepath.Join(host.root, state, guards), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	replies(t, host, exitRefused, early, word, tried)
+	replies(t, host, exitRefused, prefix+tried+undone, stay)
+	replies(t, host, 0, prefix+tried+undone, shows)
+
+	if *wrote != "" {
+		t.Errorf("before the guard looked it wrote %s", *wrote)
+	}
+}
+
 func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 	t.Parallel()
 
 	facts := unread()
 	maps.Copy(facts, map[string]func(host *server) error{
 		blind: folds(guards),
-		"read what the guard saw: EOF": func(host *server) error {
-			return os.Truncate(filepath.Join(host.root, state, guards), 0)
+		"read what the guard saw: expected integer": func(host *server) error {
+			return os.WriteFile(filepath.Join(host.root, state, guards), []byte("x"), 0o600)
 		},
 		"read the addresses of the server: no disk ": func(host *server) error {
 			host.addresses = func() ([]net.Addr, error) { return nil, errFull }

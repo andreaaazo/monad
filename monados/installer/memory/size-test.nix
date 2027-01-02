@@ -34,8 +34,8 @@ pkgs.runCommand "test-installer-memory"
       "$NIX_ATTRS_JSON_FILE" >given
     size=$(jq 'map(.narSize) | add' given)
     echo "The installation adds $size bytes to the memory of the server."
-    if ((size > 70 << 20)); then
-      echo "Past 70 MiB, something new comes with the script of the format or the installer. The heaviest:"
+    if ((size > 54 << 20)); then
+      echo "Past 54 MiB, something new comes with the script of the format or the installer. The heaviest:"
       jq --raw-output 'sort_by(-.narSize)[:5][] | "\(.narSize) \(.path)"' given
       exit 1
     fi

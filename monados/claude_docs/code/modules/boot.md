@@ -18,6 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `server.nix`, `align.nix`, `confirm.nix`, `login.nix`, `mirror*`, `hook.nix`, `unused.nix` | `claude_docs/code/modules/boot/server.md` |
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md`, `way-back.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
+| `grub.nix`, `gnupg.nix` | `claude_docs/code/modules/boot/carried.md` |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth: `boot/splash.md` |
@@ -39,8 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
   (`mirroredBoots`); the keys need persistence on.
-- NixOS's themes, until ours is approved. `font` from
-  our GRUB: NixOS's adds 36 MiB.
+- NixOS's themes, until ours is approved.
 
 ## The seal
 

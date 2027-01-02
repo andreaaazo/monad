@@ -155,12 +155,13 @@ SERVICES = {
     "services": (
         (
             "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
-            " systemd-networkd.service systemd-oomd.service"
+            " systemd-networkd.service"
             " systemd-resolved.service fstrim.timer nh-clean.timer"
             " | sort --unique"
         ),
         "active",
     ),
+    "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
@@ -185,7 +186,7 @@ LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
+            " -- '-((grub|llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
             "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
         ),
@@ -203,12 +204,11 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
-            "|shader-slang|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
+            "|ostree|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
-    "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
     "disks": (

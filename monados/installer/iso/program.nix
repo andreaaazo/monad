@@ -68,7 +68,7 @@ in
     systemPackages = [
       installer
       installer.age
-      pkgs.gnupg
+      installer.gnupg
       pkgs.mkpasswd
       pkgs.nixos-facter
       pkgs.sbctl

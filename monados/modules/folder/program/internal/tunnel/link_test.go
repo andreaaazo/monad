@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,goconst,maintidx // Names and fixtures are the specification.
+//nolint:goconst,maintidx // Names and fixtures are the specification.
 package tunnel_test
 
 import (

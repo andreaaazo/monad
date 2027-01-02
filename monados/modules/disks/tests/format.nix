@@ -201,6 +201,7 @@ in
       in
       lib.mapAttrs (_: script) {
         member = system.content.preCreateHook;
+        fast = partnered.config.disko.devices.mdadm.fast.content.preCreateHook;
         array = devices.mdadm.system.preCreateHook;
         remount = devices.mdadm.system.preMountHook;
         recovery = devices.mdadm.system.content.preCreateHook;
@@ -214,6 +215,19 @@ in
           [ -e /tmp/recovery ] || [ -n "''${MONAD_RECOVERY_KEPT+x}" ] || (set +x && umask 077 && head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -s -d - | tr -d '\n' > /tmp/recovery.new && mv /tmp/recovery.new /tmp/recovery)
           grep -Eqx '([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}' /tmp/recovery
         '';
+        room = set: legs: ''
+          if ! cryptsetup isLuks /dev/md/${set}; then
+            array=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md
+            held=$(cat "$array/component_size")
+            size=$held
+            for leg in ${legs}; do
+              leg=$(basename "$(realpath "$leg")")
+              fits=$((($(cat "/sys/class/block/$leg/size") - $(cat "$array/dev-$leg/offset")) / 2 - 65536))
+              [ "$size" -le "$fits" ] || size=$fits
+            done
+            [ "$size" = "$held" ] || mdadm --grow /dev/md/${set} --size="$size"
+          fi
+        '';
       in
       lib.mapAttrs (_: script) {
         member = ''
@@ -226,7 +240,7 @@ in
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-b-part2 --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
+            integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/nvme-b-part2 --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
           fi
         '';
@@ -244,6 +258,7 @@ in
         '';
         recovery = ''
           monad-disk-readable "$device"
+          ${room "system" "/dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1"}
           ${recovery}
         '';
         shown = ''
@@ -251,6 +266,12 @@ in
             (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
             [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
           fi
+        '';
+        fast = ''
+          monad-disk-readable "$device"
+          ${room "fast" "/dev/mapper/integrity-fast-0"}
+          [ -e /tmp/fast.key ] || (umask 077 && dd if=/dev/urandom of=/tmp/fast.key bs=64 count=1 status=none)
+          ${recovery}
         '';
         data = ''
           monad-disk-readable "$device"
@@ -291,6 +312,43 @@ in
       options = false;
       chattr = false;
     });
+  };
+
+  testReadsWithNoQueueOfItsOwnOnlyOverAMirror = {
+    expr =
+      let
+        queues =
+          machine:
+          let
+            inherit (machine.config.disko) devices;
+            encrypted =
+              lib.mapAttrs (_: array: array.content) devices.mdadm
+              // lib.mapAttrs (_: disk: disk.content.partitions.data.content) devices.disk;
+          in
+          lib.mapAttrs (_: luks: luks.extraOpenArgs) (
+            lib.filterAttrs (_: content: content.type or null == "luks") encrypted
+          );
+      in
+      {
+        pair = queues (server { });
+        alone = queues alone;
+        partnered = { inherit (queues partnered) system fast; };
+      };
+    expected = {
+      pair = {
+        system = [ "--perf-no_read_workqueue" ];
+        disk-0 = [ ];
+        disk-1 = [ ];
+      };
+      alone = {
+        system = [ "--perf-no_read_workqueue" ];
+        fast = [ "--perf-no_read_workqueue" ];
+      };
+      partnered = {
+        system = [ "--perf-no_read_workqueue" ];
+        fast = [ "--perf-no_read_workqueue" ];
+      };
+    };
   };
 
   testFormatsWhatAServerNeeds = {

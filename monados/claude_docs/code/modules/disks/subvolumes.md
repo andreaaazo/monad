@@ -23,7 +23,7 @@ sudo umount /run/disk
 
 - The name and the disk are those of the layout: `/dev/mapper/bulk`, or a leg of a server's data, for
   what is there. The mount options come with the version.
-- The third line is for a kind that the layout does not compress (`properties` of `layout.nix`).
+- The third line is for a kind that the layout does not compress (`properties` of `workstation.nix`).
   For `@vms` it is `chattr +C`, in `nix shell nixpkgs#e2fsprogs`, as no machine has it: both hold for
   the files written after.
 - What its folder held before stays below the mount, hidden: move it first.

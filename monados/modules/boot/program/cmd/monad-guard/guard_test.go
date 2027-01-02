@@ -385,7 +385,7 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 func TestTheGuardReadsWhatTheDisksTookWithTheirLockInHand(t *testing.T) {
 	t.Parallel()
 
-	server := &machine{proc: t.TempDir(), limit: interval}
+	server := &machine{proc: t.TempDir(), limit: interval, rest: time.Sleep}
 	runs(second)(t, server.proc)
 	write(t, server.proc, writePath, "")
 	write(t, server.proc, waitsPath, "")
@@ -481,6 +481,33 @@ func TestTheLocksOfAServerAtRestAreReadTwiceAMinute(t *testing.T) {
 				if looks < 19 || looks > 21 {
 					t.Errorf("at rest the locks are read %d times in 10 minutes, not 20", looks)
 				}
+			})
+		})
+	}
+}
+
+func TestASwitchInTheFirstSecondFindsWhatTheGuardSaw(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		saw    func(*testing.T, string)
+		begins time.Duration
+	}{
+		"begun after the guard":  {sees(before), time.Second},
+		"begun before the guard": {unseen, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				watched(t, "", []event{
+					{runs(before), 0},
+					{switches, test.begins},
+					{test.saw, time.Second + 100*time.Millisecond},
+					{runs(second), 3 * time.Second},
+					{test.saw, 9 * time.Second},
+					{ends, 10 * time.Second},
+					{sees(second), 10*time.Second + 200*time.Millisecond},
+				}, nil)
 			})
 		})
 	}
@@ -1088,6 +1115,7 @@ func trial(t *testing.T, base string) (server *machine, said *[]string, asked *r
 		base:  base,
 		proc:  t.TempDir(),
 		limit: 10 * time.Minute,
+		rest:  time.Sleep,
 	}, said, asked
 }
 
@@ -1215,6 +1243,15 @@ func sees(version string) func(*testing.T, string) {
 		if seen != version || err != nil {
 			t.Errorf("the guard sees %s, not %s: %v", seen, version, err)
 		}
+	}
+}
+
+func unseen(t *testing.T, proc string) {
+	t.Helper()
+
+	seen, _, err := running.Watched(filepath.Join(proc, rootFolder))
+	if !errors.Is(err, running.ErrUnseen) {
+		t.Errorf("before it looks the guard sees %q: %v", seen, err)
 	}
 }
 
