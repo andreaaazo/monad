@@ -605,7 +605,7 @@ def expect_in_from_one_version_to_another(
     kept = (
         "cd /sys/fs/cgroup/system.slice;"
         " for each in dbus-broker sshd systemd-journald systemd-logind;"
-        " do cat $each.service/memory.min 2>/dev/null || echo 0; done"
+        " do cat $each.service/memory.min; done"
         " | paste --serial --delimiters=,"
     )
     other.succeed(

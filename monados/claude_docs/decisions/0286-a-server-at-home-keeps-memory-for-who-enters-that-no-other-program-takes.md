@@ -59,6 +59,7 @@ A hard disk, two pairs, before > after: seconds with nobody let in; last column,
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A session, or a visit of `monad-folder`, uses the 96 MiB of the sessions | sshd is outside | none: a limit |
+| sshd restarted by an update has less cover until it is read again: its files count as of `system.slice` | – | none: a limit |
 | A switch back hurts who is in | a drop-in, which nothing stops | the test of `ssh`: back and forth, a session open, no line of the journal lost |
 
 ## Confirmation
