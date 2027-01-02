@@ -90,6 +90,10 @@ type entry struct {
 //
 //nolint:paralleltest // It sets PATH.
 func TestANewDeviceComesInOnAYes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	lap := one.lap("lap")
 	said := presents(t, lap)
@@ -149,6 +153,10 @@ func TestANewDeviceComesInOnAYes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAKeyThatIsInAsksAgain(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	lap := one.lap("lap")
 	one.answers(gave(presents(t, lap)), gave(presents(t, lap)))
@@ -176,6 +184,10 @@ func TestAKeyThatIsInAsksAgain(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysThatTwoAnswer(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	one.answers(gave(presents(t, one.lap("lap"))))
 	trial.Fill(t, filepath.Dir(one.log), map[string]string{"second": "fe80::2\n"})
@@ -189,6 +201,10 @@ func TestSaysThatTwoAnswer(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestNobodyComesInWithoutAYes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	said := presents(t, one.lap("lap"))
 	for _, story := range []struct {
@@ -233,6 +249,10 @@ func TestNobodyComesInWithoutAYes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestADeviceThatDoesNotHearIsToldAgain(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	said := presents(t, one.lap("lap"))
 	one.answers(gave(said), `{ "why": "nobody" }`)
@@ -250,6 +270,10 @@ func TestADeviceThatDoesNotHearIsToldAgain(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestLooksForNobodyWhenItCannotLetIn(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	one.desk.Git("switch", "--quiet", "--create", "try")
 	one.answers()
@@ -272,6 +296,10 @@ func TestLooksForNobodyWhenItCannotLetIn(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestOneIsOpenAtATime(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	release, err := place.Alone(one.given.Enter.Held)
 	if err != nil {
@@ -291,6 +319,10 @@ func TestOneIsOpenAtATime(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatWasFoundBeforeASleepIsNotTaken(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	said := presents(t, one.lap("lap"))
 	for uptime, want := range map[string]error{"163.75 9.00\n": errSlept, "101.25 9.00\n": errNo} {
@@ -326,6 +358,10 @@ func TestAStopAtTheQuestionLetsNobodyIn(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAfterTheYesWaitsForTheChange(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := begins(t)
 	said := presents(t, one.lap("lap"))
 	one.answers(gave(said), gave(said))

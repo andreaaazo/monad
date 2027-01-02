@@ -8,9 +8,9 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 
-def main(machine: QemuMachine, person: str, cores: int) -> None:
+def main(machine: QemuMachine, person: str, cores: int, seeds: str) -> None:
     stories = (
-        f"MONAD_STORIES=1-40 stories -test.parallel {cores}"
+        f"MONAD_STORIES={seeds} stories -test.parallel {cores}"
         " -test.timeout 18m -test.v"
         ' -test.run "^(TestNoStoryLosesAWord|TestNoThiefStays)$"'
     )

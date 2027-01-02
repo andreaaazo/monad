@@ -52,7 +52,7 @@ const (
 // other devices have, and its lock is one that the thief did not write. Short of a yes nothing is
 // opened and no server is touched.
 //
-//nolint:paralleltest // It sets PATH.
+//nolint:paralleltest,tparallel // Each road sets PATH, in a process of its own.
 func TestEachRoadOutOfAPutOut(t *testing.T) {
 	const (
 		ages    = "2026-12-30\n"
@@ -362,6 +362,10 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
+			if !apart(t) {
+				return
+			}
+
 			one := theft(t, story.before, story.files)
 			if story.offline {
 				one.finds("")
@@ -454,6 +458,10 @@ func TestWhoseAKeyIs(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestTypedAgainItIsTheSameTree(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, nil)
 	trial.Fill(t, one.desk.State+"/..", nil)
 	if err := os.WriteFile(one.plan+".left", nil, files); err != nil {
@@ -487,6 +495,10 @@ func TestTypedAgainItIsTheSameTree(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAtEachQuestionOpensNothing(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	answers := []string{yes, "2026-12-30", "1", yes, yes}
 	for count := range answers {
 		one := theft(t, nil, nil)
@@ -519,6 +531,10 @@ func TestAStopAtEachQuestionOpensNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestOneThatAnotherPutOutEndsHere(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	bed := trial.New(t)
 	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: bed.Key}).Content()
 	if err != nil {
@@ -548,6 +564,10 @@ func TestOneThatAnotherPutOutEndsHere(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestALookThatSignsMeanwhileChangesNothing(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, nil)
 	one.desk.Write("hosts/vader/door.nix", "{ }\n")
 	var printed bytes.Buffer
@@ -577,6 +597,10 @@ func TestALookThatSignsMeanwhileChangesNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAQuestionWaitsForItsOwner(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, nil)
 	object := func(name string) string {
 		return filepath.Join(one.desk.State, "history", "objects", name[:2], name[2:])
@@ -621,6 +645,10 @@ func TestAQuestionWaitsForItsOwner(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatIsClosedStaysClosed(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const (
 		other = "people/bob/mail.sops.json"
 		again = `{"work":"ENC[7]","sops":{"mac":"ENC[9]"}}`
@@ -651,6 +679,10 @@ func TestWhatIsClosedStaysClosed(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestANewValueStaysNew(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const fresh = `{"work":"ENC[7]","sops":{"mac":"ENC[8]"}}`
 
 	one := theft(t, nil, nil)
@@ -690,6 +722,10 @@ func TestANewValueStaysNew(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestASecretThatComesMeanwhileStopsNothing(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const (
 		comes = "people/alice/new.sops.json"
 		goes  = "people/alice/old.sops.json"
@@ -723,6 +759,10 @@ func TestASecretThatComesMeanwhileStopsNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	wrote := map[string]string{"flake.nix": "{ evil = 1; }\n", "zeta": "evil\n"}
 	for at := range 300 {
 		wrote[fmt.Sprintf("docs/%03d.md", at)] = "evil\n"
@@ -750,6 +790,10 @@ func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestANameThatIsNoTextGoes(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	const odd = "phone\xff"
 
 	one := theft(t, nil, map[string]string{odd: "evil\n"})
@@ -772,6 +816,10 @@ func TestANameThatIsNoTextGoes(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysWhoseChangeCameMeanwhile(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	sofa := trial.New(t)
 	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: sofa.Key}).Content()
 	if err != nil {
@@ -797,6 +845,10 @@ func TestSaysWhoseChangeCameMeanwhile(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAThiefWritesNothingMoreOnceItIsOut(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, map[string]string{"flake.nix": "WITHLAP\n"})
 	tries := func() { one.meets(one.stolen, "lap", map[string]string{"notes": one.thieved + "\n"}) }
 	tries()
@@ -821,6 +873,10 @@ func TestAThiefWritesNothingMoreOnceItIsOut(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestNobodyBuildsWhatAThiefWrote(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	for _, flake := range []string{"WITHLAP\n", "{ }\n"} {
 		one := theft(t, nil, map[string]string{"flake.nix": flake})
 		one.desk.Write(alice, strings.Replace(one.desk.Read(alice), "Al", "Alice", 1))
@@ -839,6 +895,10 @@ func TestNobodyBuildsWhatAThiefWrote(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestNamesWhoHoldsItsKeyWithNoDay(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, nil)
 	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: one.stolen.Key}).Content()
 	if err != nil {
@@ -866,6 +926,10 @@ func TestNamesWhoHoldsItsKeyWithNoDay(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestTheWordsOfAThiefAreAQuote(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, map[string]string{ghost: `{"a":"SAYS"}`})
 	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.says": ""})
 	printed, err := one.puts("lap", "yes\nnever\n")
@@ -883,6 +947,10 @@ func TestTheWordsOfAThiefAreAQuote(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestANixThatTheKernelEndsIsAReason(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	for file, number := range map[string]string{"flake.nix": "1", ghost: "3"} {
 		one := theft(t, nil, map[string]string{file: `{"a":"GREEDY"}`})
 		_, err := one.puts("lap", "yes\n2026-12-30\nno\n")
@@ -904,6 +972,10 @@ func TestANixThatTheKernelEndsIsAReason(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestTheKeyOfAPersonIsNotOfTheDevice(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	second := trial.New(t).Key
 	file, err := (&device.Device{Meets: lap, Person: "alice", Signs: second}).Content()
 	if err != nil {
@@ -925,6 +997,10 @@ func TestTheKeyOfAPersonIsNotOfTheDevice(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAKeyThatShowsOnlyInTheTreeGoesToo(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, map[string]string{
 		bob: `{"sshKeys":{"mine":"ssh lapA","TRAPPED":"ssh bobB"}}`, "trap": "1\n",
 	})
@@ -940,6 +1016,10 @@ func TestAKeyThatShowsOnlyInTheTreeGoesToo(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatNixCannotSayIsNobodysFault(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.away": ""})
 	_, err := one.puts("lap", "yes\nnever\n")
@@ -956,6 +1036,10 @@ func TestWhatNixCannotSayIsNobodysFault(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysNothingOfTheOthersWithNoNetwork(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: trial.New(t).Key}).Content()
 	if err != nil {
 		t.Fatal(err)
@@ -975,6 +1059,10 @@ func TestSaysNothingOfTheOthersWithNoNetwork(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysWhoStillHasItIn(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: trial.New(t).Key}).Content()
 	if err != nil {
 		t.Fatal(err)
@@ -1004,6 +1092,10 @@ func TestSaysWhoStillHasItIn(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestOneCommandAtATime(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, nil)
 	release, err := place.Alone(one.given.Enter.Held)
 	if err != nil {
@@ -1022,6 +1114,10 @@ func TestOneCommandAtATime(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatOnlyThisMachineHadIsKeptApart(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := theft(t, nil, nil)
 	one.desk.Write("hosts/vader/host.nix", served+" ")
 	printed, err := one.puts("lap", "yes\n2026-12-30\n3\nyes\nyes\n")
@@ -1037,6 +1133,10 @@ func TestWhatOnlyThisMachineHadIsKeptApart(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStickGoesWithoutAQuestion(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one := departs(t, map[string]string{stick: ofStick, alice: `{ }`, bob: `{ }`})
 	one.desk.Write("notes", "half a word\n")
 	printed, err := one.puts("stick-1", "yes\n")
