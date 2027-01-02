@@ -12,7 +12,6 @@ from steps import (
     FAULTS,
     GRUB_ERROR,
     PERSISTED,
-    REBOOTS,
     REFUSED,
     UNWRITTEN,
     back,
@@ -20,11 +19,11 @@ from steps import (
     enter,
     goes_back,
     greets,
-    hear,
     install_server,
     keep,
     mounted,
     on_trial,
+    restarts_by_panic,
     special,
     starts,
     stays,
@@ -169,7 +168,7 @@ def restarted(
     machine.succeed("test -e /persist/newer")
     on_trial(machine, client, special(machine, server, "panics"))
     machine.reboot()
-    hear(machine, REBOOTS, 90)
+    restarts_by_panic(machine, 90)
     back(machine, server, "first", "a panic in the initrd of a trial")
     greets(machine, client, "sudo journalctl --identifier=monad-guard")
     on_trial(machine, client, special(machine, server, "stuck"))
