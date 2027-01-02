@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0253. The journal of each leg of a server with two fast disks is 8 MiB
 
-- Status: Accepted
+- Status: Superseded by 0287
 - Date: 2027-01-01
 - Area: `modules/disks`
 - Decided by: the session `manager-monados`, on the delegation of the user
