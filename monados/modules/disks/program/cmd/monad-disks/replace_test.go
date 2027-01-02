@@ -136,6 +136,17 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	})
 }
 
+func TestReplaceGoesOnForAVersionThatTheDeadDiskAloneHeld(t *testing.T) {
+	t.Parallel()
+
+	whole, _, steps := attempt(t, mirror(nil))
+
+	code, text, seen := attempt(t, mirror(map[string]string{leftWord: isLeft}))
+	if whole != 0 || code != 0 || !slices.Equal(seen, steps) {
+		t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, steps)
+	}
+}
+
 func TestReplaceStrikesWhatWasWrittenDownInThePlaceOfTheDeadDisk(t *testing.T) {
 	t.Parallel()
 

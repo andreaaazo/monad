@@ -10,6 +10,7 @@ package sets
 
 import (
 	"cmp"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -184,6 +185,7 @@ type server struct {
 	failure  error
 	files    fs.FS
 	layout   *Layout
+	update   func() string
 	namer    Namer
 	aside    map[string]string
 	opened   map[string]string
@@ -246,18 +248,18 @@ func NameDevice(mount, device string) (name string, size int) {
 }
 
 // ReadAll gives the sets, then the key stick, which opens the system at a start and holds no data.
-func ReadAll(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
-	found, readErr := Read(files, namer, layout, now)
-	stick, stickErr := readStick(files, layout, now)
+func ReadAll(ctx context.Context, host *Host, layout *Layout) ([]Set, error) {
+	found, readErr := Read(ctx, host, layout)
+	stick, stickErr := readStick(host.Files, layout, host.Now())
 
 	return append(found, stick), cmp.Or(readErr, stickErr)
 }
 
 // Read compares each declared set with what the kernel says in files, and with the results
 // of its scrub and of its check.
-func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
-	machine, first := look(files, namer), layout.Sets[system]
-	machine.layout = layout
+func Read(ctx context.Context, host *Host, layout *Layout) ([]Set, error) {
+	machine, first, now := look(host.Files, host.Namer), layout.Sets[system], host.Now()
+	host.lays(ctx, machine, layout)
 	machine.sift(layout)
 	for device, start := range machine.silent {
 		if start == leftOut && machine.back(device, &first) {

@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"log"
 	"os"
 	"os/exec"
@@ -36,7 +35,6 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
-	boots     = "run/booted-system/sw/bin/monad-boot"
 	broke     = "%s: %w"
 	checkName = "check-array"
 	endName   = "end-check"
@@ -58,8 +56,6 @@ const (
 	onTrial     = "an update is not over: the server may start another version, in the middle " +
 		"of the copy or after it. Type the command that monad-boot names above, and this one " +
 		"again once nothing is left"
-	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
-		"Restart the server, then type this command again"
 	readName     = "read-disks"
 	recordName   = "record-scrub"
 	replaced     = " took the place of the disk it replaces.\n"
@@ -343,7 +339,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 			stickName: device + sticking,
 		}[words[0]], exitWhole
 	}
-	text, code = status(host, sets.Read)
+	text, code = status(ctx, host, sets.Read)
 	text += unread + warned
 	if changeErr != nil {
 		return prefix + changeErr.Error() + "\n" + text, exitSoftware
@@ -476,7 +472,7 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 	case slices.Equal(words, []string{"--help"}):
 		return usage, exitWhole
 	case slices.Equal(words, []string{"status"}):
-		return status(host, sets.ReadAll)
+		return status(ctx, host, sets.ReadAll)
 	case len(words) >= replaceWords && words[0] == missingName:
 		return missing(host, words[1], words[2:])
 	case !fits(words):
@@ -491,16 +487,10 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 }
 
 func stays(ctx context.Context, host *sets.Host) error {
-	if _, findErr := fs.Stat(host.Files, boots); errors.Is(findErr, fs.ErrNotExist) {
-		return nil
-	}
-	_, trialErr := host.Read(ctx, "", "/"+boots, "stays")
-	why, exit := sets.RefusalError(""), &exec.ExitError{}
-	if errors.As(trialErr, &exit) {
-		why = map[int]sets.RefusalError{exitRefused: onTrial, exitUsage: tooOld}[exit.ExitCode()]
-	}
-	if why != "" {
-		return fmt.Errorf("no disk can enter now: %w", why)
+	_, trialErr := host.Read(ctx, "", sets.StartProgram, "stays")
+	exit := &exec.ExitError{}
+	if errors.As(trialErr, &exit) && exit.ExitCode() == exitRefused {
+		return fmt.Errorf("no disk can enter now: %w", sets.RefusalError(onTrial))
 	}
 	if trialErr != nil {
 		return fmt.Errorf("find whether the version that runs stays: %w", trialErr)
@@ -531,13 +521,14 @@ func secludes(words []string) error {
 }
 
 func status(
-	host *sets.Host, read func(fs.FS, sets.Namer, *sets.Layout, time.Time) ([]sets.Set, error),
+	ctx context.Context, host *sets.Host,
+	read func(context.Context, *sets.Host, *sets.Layout) ([]sets.Set, error),
 ) (text string, code int) {
 	layout, layoutErr := sets.Declared(host.Files)
 	if layoutErr != nil {
 		return prefix + layoutErr.Error() + "\n", exitConfig
 	}
-	found, readErr := read(host.Files, host.Namer, layout, host.Now())
+	found, readErr := read(ctx, host, layout)
 	if readErr != nil {
 		return prefix + readErr.Error() + "\n", exitSoftware
 	}
@@ -569,6 +560,7 @@ func thisServer() *sets.Host {
 		Hide:    sets.Hide,
 		Ask:     said.ask(os.Stdin),
 		Hand:    hand(os.Stdin, os.Stdout, os.Stderr),
+		Left:    quiet(io.Discard),
 		Now:     time.Now,
 		Probe:   quiet(said, sets.WrongKey),
 		Read:    quiet(said),

@@ -14,7 +14,7 @@ The next command to type after a switch or a restart of a server, for a person a
 | --- | --- |
 | `program/cmd/monad-boot/next.go` | `next`: of each state, its word and its text |
 | `program/internal/running/` | what the guard and the mirror wrote of this start |
-| `login.nix`, `confirm.nix` | who enters reads it; who tests a version |
+| `login.nix`, `confirm.nix` | who enters reads it; who tests a version, and `monad.boot.program` |
 | `greeting.nix` | `stays`, for who enters: `claude_docs/code/modules/login.md` |
 
 ## For a person
@@ -52,8 +52,8 @@ The next command to type after a switch or a restart of a server, for a person a
 | confirmed; gone back | `nothing` | `nothing` |
 
 - In the third and the fourth, others read `nothing` where an update is open: harmless, as a restart keeps the version that runs.
-- Who asks takes the program of its own version, so the word is no published interface: the one that started may be older, and answer 64.
-  `stays` is one, with its exits.
+- Who asks takes the program of its own version, by `monad.boot.program`, so the word is no published interface: the one that started may be
+  older, and answer 64. `stays` is one, with its exits.
 
 ## A write that was cut
 
@@ -69,7 +69,7 @@ The next command to type after a switch or a restart of a server, for a person a
 ## Tests
 
 - `next_test.go`: each state, as root and not, and each fact that does not read.
-- nix-unit: the names above.
+- nix-unit: the names above; the program that `monad-boot` asks for the disks in use.
 - `update-restarted`: the command, each time, and none after a power cut right after the confirmation.
 
 ## Open points

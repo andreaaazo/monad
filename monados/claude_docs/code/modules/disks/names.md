@@ -35,10 +35,11 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
   2. the disk was silent at the start: `status` says to ask it again, as a restart may not end while it is mute.
      `return-disks` asks it, with no leg to add too, then says the next step; with no leg to ask, it goes on to 3;
   3. an update is open: `monad-boot status` gives its command; what 4 and 5 wait for comes before its restart, never a
-     dead disk, as `replace` waits for the update. `status`, as nobody, reads the roots (`boot/server.md`), never the
-     profile, which a refused `nh os switch` moves. None is open when every `newest-<serial>` names what runs, held by a
-     slot, `-a` or `-b`, or, with no record, when it started. An older entry of the menu is open; another version that
-     waits on trial is not: 5 starts it;
+     dead disk, as `replace` waits for the update. What starts the server says so, in one word (`../boot/next.md`, ADR 0275): `monad.disks.startProgram`, which
+     `/etc/monad-disks/start-program` links, as a path in `layout.json` or in PAM would change both with the disks. Any but
+     `nothing` is open, a `restart` too, as its command says which. It is asked once a run, within a second, and only when
+     a restart is the next step. No answer counts as open, and the line says why: an absent program is never "nothing to
+     say";
   4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, as a bad block on the only copy has no
      mend. A btrfs that lost a disk in use closes at a restart;
   5. a restart, once what each one waits for holds, as a silent disk (`start.md`).
@@ -56,7 +57,6 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## Open points
 
-- Renamed in `boot`, `newest-*`, `-a` and `-b` turn no test red: next, this program asks `monad-boot left-to-type` (`../boot/next.md`).
 - A disk whose every leg is closed is asked by nobody: its restart may not end.
 - A read error of a disk with no leg to add counts as an answer.
 - A btrfs mounted `degraded` counts its missing disk as another fault.

@@ -187,7 +187,7 @@ func (host *Host) renewal(
 	if refusal != nil {
 		return nil, refusal
 	}
-	machine.layout = layout
+	host.lays(ctx, machine, layout)
 
 	return &renewal{
 		Host: host, layout: layout, machine: machine, held: held, single: nil, dead: asked.Old,

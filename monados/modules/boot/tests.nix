@@ -16,6 +16,7 @@ let
   server = changes: {
     settings = lib.recursiveUpdate {
       monad.boot.server = {
+        disksProgram = null;
         menu = 30;
         partitions = [ "/boot" ];
       };
@@ -595,6 +596,58 @@ in
         "printf '%s\\n' \"\${trial}\" >\"\${MONAD_STATE}/waits\""
       ];
     };
+  };
+
+  testRefusesAServerThatDoesNotSayWhoKnowsItsDisks = {
+    expr =
+      (machine {
+        settings.monad.boot.server = {
+          menu = 30;
+          partitions = [ "/boot" ];
+        };
+      }).config.monad.boot.server.disksProgram;
+    expectedError.msg = "monad.boot.server.disksProgram' was accessed but has no value defined";
+  };
+
+  testAsksTheDisksOnlyOfTheProgramThatItIsGiven = {
+    expr =
+      map
+        (
+          disksProgram:
+          let
+            inherit
+              ((machine (server {
+                monad.boot.server = { inherit disksProgram; };
+              })).config
+              )
+              environment
+              monad
+              ;
+            confirm = lib.findFirst (
+              one: lib.getName one == "monad-boot"
+            ) null environment.systemPackages;
+          in
+          {
+            asks = lib.filter (lib.hasPrefix "MONAD_DISKS=") (
+              lib.splitString "\n" confirm.text
+            );
+            itself = monad.boot.program == lib.getExe confirm;
+          }
+        )
+        [
+          null
+          "/the/disks"
+        ];
+    expected = [
+      {
+        asks = [ "MONAD_DISKS=''" ];
+        itself = true;
+      }
+      {
+        asks = [ "MONAD_DISKS=/the/disks" ];
+        itself = true;
+      }
+    ];
   };
 
   testLetsOnlyRootHoldASwitch = {

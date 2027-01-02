@@ -11,8 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -122,9 +120,7 @@ func TestStatusOffersNoNewDiskWhileACopyWaits(t *testing.T) {
 		stopped := map[string]string{
 			layout: lookable(declared), record: written12, "proc/self/mountinfo": mounted("/"),
 		}
-		text, _ := run(t.Context(), []string{"status"}, &sets.Host{
-			Files: server(t, stopped, lost...), Namer: named, Now: today,
-		}, 1000)
+		text, _ := run(t.Context(), []string{"status"}, hosted(server(t, stopped, lost...)), 1000)
 		if strings.Contains(text, "fast: not whole\n  "+asksHow+"\n") != waits ||
 			strings.Contains(text, offers) == waits || !strings.Contains(text, connects) {
 			t.Errorf("run() with %s = %q, want a new disk only with no copy", record, text)
@@ -148,9 +144,12 @@ func TestStatusKeepsADiskSetAsideWhileACopyWaits(t *testing.T) {
 			asideDisks: "integrity-fast-0" + wroteOn + "integrity-system-0" + wroteOn,
 		}
 		for _, gone := range []string{fast + "dev-dm-4/", fast} {
-			text, _ := run(t.Context(), []string{"status"}, &sets.Host{
-				Files: server(t, aside, system+"dev-dm-0/", gone), Namer: named, Now: today,
-			}, 1000)
+			text, _ := run(
+				t.Context(),
+				[]string{"status"},
+				hosted(server(t, aside, system+"dev-dm-0/", gone)),
+				1000,
+			)
 			if strings.Contains(text, "run sudo monad-disks keep /disk/b") == waits ||
 				gone != fast && (strings.Contains(text, leaves) != waits ||
 					strings.Contains(text, taken) == waits) {

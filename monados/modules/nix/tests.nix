@@ -108,6 +108,7 @@ in
       settings = {
         fileSystems."/boot".device = lib.mkForce "/dev/disk/by-id/nvme-example-part1";
         monad.boot.server = {
+          disksProgram = null;
           menu = 2;
           partitions = [ "/boot" ];
         };

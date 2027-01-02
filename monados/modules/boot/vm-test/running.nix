@@ -47,7 +47,10 @@ in
           '';
       third.configuration = {
         boot.loader.grub.enable = false;
-        monad.boot.enable = lib.mkForce false;
+        monad = {
+          boot.enable = lib.mkForce false;
+          disks.startProgram = "/run/booted-system/sw/bin/monad-boot";
+        };
         systemd.services = {
           broken.enable = lib.mkForce false;
           slow = {

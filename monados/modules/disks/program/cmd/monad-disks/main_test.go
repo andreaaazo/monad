@@ -7,6 +7,7 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
@@ -238,7 +240,7 @@ system: whole
 `,
 		},
 		"an array that did not start, with a version on trial": {
-			files: map[string]string{trialRuns: "->/nix/store/new"},
+			files: map[string]string{leftWord: isLeft},
 			gone:  []string{fast + "degraded"},
 			want: `fast: not whole
   md_fast does not run` + allBack + keeps + `
@@ -293,7 +295,7 @@ system: not whole
 		"a btrfs closed, for a disk that is missing, with a version on trial": {
 			files: map[string]string{
 				"proc/self/mountinfo": mounted("/", "/persist/fast"),
-				trialRuns:             "->/nix/store/new",
+				leftWord:              isLeft,
 			},
 			gone: []string{"disk/c", btrfs + "devices/"},
 			want: `fast: whole
@@ -458,7 +460,7 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` +
 		},
 		"a disk set aside, with another one missing and a version on trial": {
 			files: map[string]string{
-				asideDisks: "integrity-system-0" + wroteOn, trialRuns: "->/nix/store/new",
+				asideDisks: "integrity-system-0" + wroteOn, leftWord: isLeft,
 			},
 			gone: []string{"disk/d", system + "dev-dm-0/"},
 			want: `fast: whole
@@ -1089,11 +1091,14 @@ func TestTheKernelAnswersWithTheWholeSize(t *testing.T) {
 func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
 	t.Helper()
 
-	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Now: today, Run: nil}
-	found, status := run(t.Context(), strings.Fields(arguments), host, 1000)
+	found, status := run(t.Context(), strings.Fields(arguments), hosted(files), 1000)
 	if status != code || unscrubbed(found) != want {
 		t.Errorf("run(%s) = %d, %q, want %d, %q", arguments, status, found, code, want)
 	}
+}
+
+func hosted(files fs.FS) *sets.Host {
+	return &sets.Host{Files: files, Left: wordIn(files), Namer: named, Now: today}
 }
 
 func unheld(scrub, mount string) string {
@@ -1137,6 +1142,20 @@ func onArrays(mounts string) map[string]string {
 	}
 
 	return files
+}
+
+// wordIn answers as what starts the server: with the word that a file of the test holds, which
+// fails when there is none.
+func wordIn(files fs.FS) sets.Runner {
+	return func(ctx context.Context, _ string, words ...string) (string, error) {
+		if end, limited := ctx.Deadline(); !limited || time.Until(end) > time.Second ||
+			!slices.Equal(words, []string{"/" + boots, "left-to-type"}) {
+			return "", errStep
+		}
+		word, readErr := fs.ReadFile(files, leftWord)
+
+		return string(word), readErr
+	}
 }
 
 func place(t *testing.T, name, content string) {
@@ -1183,10 +1202,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		btrfs + "allocation/metadata/raid1":   folder,
 		btrfs + "allocation/system/raid1":     folder,
 		btrfs + "exclusive_operation":         "none",
-		lastWritten:                           "->/nix/store/a-server",
-		bootRoots + "0-a":                     "->/nix/store/a-server",
-		startedFrom:                           "->/nix/store/a-server",
-		"run/current-system":                  "->/nix/store/a-server",
+		leftWord:                              "nothing",
 		plugged:                               "PARTN=1\nPARTUUID=5d4b",
 	}
 	for _, name := range []string{"fast", "large", "md_fast", "md_system", "stick", "system"} {
@@ -1235,11 +1251,6 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 	mounts := cmp.Or(changed["proc/self/mountinfo"], files["proc/self/mountinfo"])
 	maps.Copy(files, onArrays(mounts))
 	maps.Copy(files, changed)
-	if slices.ContainsFunc(slices.Collect(maps.Keys(changed)), func(name string) bool {
-		return strings.HasPrefix(name, startedFrom+"/")
-	}) {
-		delete(files, startedFrom)
-	}
 
 	root := t.TempDir()
 	for name, content := range files {

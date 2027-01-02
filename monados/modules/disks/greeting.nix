@@ -4,8 +4,8 @@
 
 {
   coreutils,
-  monad-boot ? "/run/current-system/sw/bin/monad-boot",
   monad-disks,
+  startProgram ? "/etc/monad-disks/start-program",
   util-linux,
   writeShellApplication,
 }:
@@ -38,8 +38,8 @@ writeShellApplication {
       IFS= read -r -d "" -t 3 -u "$answer" code && IFS= read -r -d "" -t 3 -u "$answer" said
     }
 
-    hear ${monad-boot} stays || true
-    waits=$code typed=$said
+    hear ${startProgram} left-to-type || true
+    left="$code $said"
     hear setpriv --reuid=nobody --regid=nogroup --clear-groups monad-disks status || unknown
 
     faults="" red="" shown=""
@@ -68,12 +68,10 @@ writeShellApplication {
     esac
 
     step=$restart
-    case $waits in
-      0 | 64 | 127) ;;
-      65)
-        step="after the command above, $restart"
-        [[ $typed != *"sudo systemctl reboot"* ]] || step="the restart above is enough"
-        ;;
+    case $left in
+      "0 nothing") ;;
+      "0 restart") step="the restart above is enough" ;;
+      "0 command") step="after the command above, $restart" ;;
       *) step="once sudo monad-boot status says that this version stays, $restart" ;;
     esac
     faults=''${faults//"$restart"/"$step"}
