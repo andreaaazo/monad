@@ -136,13 +136,20 @@ func (todo *job) stoppedMembers(ctx context.Context) []string {
 		folder := path.Dir(member)
 		array := path.Base(path.Dir(path.Dir(folder)))
 		state := todo.readNow(ctx, member)
-		if strings.Contains(state, "faulty") ||
-			strings.Contains(state, "in_sync") && !todo.reads(ctx, array) {
+		isIn := strings.Contains(state, inSync)
+		if isIn && !todo.reads(ctx, array) || isOut(state) {
 			links = append(links, todo.linkOf(ctx, folder))
 		}
 	}
 
 	return links
+}
+
+// isOut says that md left a disk out. The kernel calls a sound one faulty too, until md has noted
+// on it the blocks that do not read: it is then in_sync or spare as well (md.c, state_show, 6.18).
+func isOut(state string) bool {
+	return strings.Contains(state, "faulty") && !strings.Contains(state, inSync) &&
+		!strings.Contains(state, spareOne)
 }
 
 func (todo *job) linkOf(ctx context.Context, member string) string {

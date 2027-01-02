@@ -979,11 +979,16 @@ func (machine *server) work(folder, array string) []string {
 	return faults
 }
 
+// broken says why a disk is out of its array. The kernel calls a sound one faulty too, until md has
+// noted on it the blocks that do not read: it is then in_sync or spare as well, which one that is
+// out never is (md.c, state_show, 6.18).
 func broken(state string) string {
+	words := strings.Split(state, ",")
 	switch {
 	case state == "":
 		return " is not in its array"
-	case strings.Contains(state, faulty):
+	case slices.Contains(words, faulty) && !slices.Contains(words, inSync) &&
+		!slices.Contains(words, "spare"):
 		return " is faulty"
 	default:
 		return ""

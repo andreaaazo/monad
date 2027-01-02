@@ -405,29 +405,34 @@ func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
 func TestTheClosedDataSayWhyADiskThatCameBackOpensNone(t *testing.T) {
 	t.Parallel()
 
-	for why, after := range map[string]map[string]string{
-		"":                                     nil,
-		"integrity-fast-1 is faulty":           {fast + "dev-dm-5/state": "faulty,blocked"},
-		"integrity-fast-1 is not in its array": {fast + "dev-dm-5/state": ""},
-		"they are open in /persist/fast": {
-			"proc/self/mountinfo": mounted("/", "/persist/fast"),
+	noted := fast + "dev-dm-5/state"
+	for why, afters := range map[string][]map[string]string{
+		"": {nil, {noted: "faulty,blocked,spare"}, {noted: "faulty,in_sync,blocked"}},
+		"integrity-fast-1 is faulty": {
+			{noted: "faulty,blocked"}, {noted: "faulty"}, {noted: "faulty,write_mostly"},
 		},
-		"it does not run": {fast + "degraded": ""},
+		"integrity-fast-1 is not in its array": {{noted: ""}},
+		"they are open in /persist/fast": {
+			{"proc/self/mountinfo": mounted("/", "/persist/fast")},
+		},
+		"it does not run": {{fast + "degraded": ""}},
 	} {
-		t.Run(why, func(t *testing.T) {
-			t.Parallel()
+		for _, after := range afters {
+			t.Run(why+after[noted], func(t *testing.T) {
+				t.Parallel()
 
-			synctest.Test(t, func(t *testing.T) {
-				back := toOpen()
-				maps.Copy(back.effects[addOld], after)
-				_, _, seen := attempt(t, back)
-				said := "the data of md_fast stay as they are: " + why
-				opens, says := slices.Contains(seen, opensAll), slices.Contains(seen, said)
-				if opens != (why == "") || says == opens {
-					t.Errorf("run() does %q, want it to open the data, or say %q", seen, why)
-				}
+				synctest.Test(t, func(t *testing.T) {
+					back := toOpen()
+					maps.Copy(back.effects[addOld], after)
+					_, _, seen := attempt(t, back)
+					said := "the data of md_fast stay as they are: " + why
+					opens, says := slices.Contains(seen, opensAll), slices.Contains(seen, said)
+					if opens != (why == "") || says == opens {
+						t.Errorf("run() does %q, want it to open the data, or say %q", seen, why)
+					}
+				})
 			})
-		})
+		}
 	}
 }
 
