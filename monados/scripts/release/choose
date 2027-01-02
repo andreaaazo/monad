@@ -11,6 +11,7 @@ readonly MEASURED='Benchmark (disks-server) / Measure'
 readonly JUDGED='Speed judged'
 readonly PAST='Speed past the common limits'
 readonly RUNS=200
+readonly PAGE=30
 readonly TRIES=3
 readonly PAUSE=5
 readonly PATIENCE=60
@@ -83,7 +84,7 @@ speed_of() {
   local -r run=${1}
 
   ask "the jobs of the run ${run}" \
-    api --paginate "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=all&per_page=100" \
+    api --paginate "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=all&per_page=${PAGE}" \
     --jq '.jobs[] | "\(.run_attempt) \(.name): \(.conclusion)"'
 
   local jobs job
