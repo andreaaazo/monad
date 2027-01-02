@@ -51,6 +51,10 @@ type unreadEnd struct {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	if story := os.Getenv(unreadStory); story != "" {
 		goesUnread(t, story)
 
