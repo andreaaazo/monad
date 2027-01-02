@@ -32,7 +32,8 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 | A service beside the monthly scrub keeps | 17% of its work | all, at half of the disk's speed (#862) | not measured | | 1 pair | the scrub, twice as long | every block read each month | 53183327320 |
 | Enter with disk, build and memory scarce, a hard disk | 9.1, 8.4 s at worst | not touched | not measured | none | 1 pair | no build ends in 250 s | nobody refused | 53146982116 |
 | A service leaks 50 MiB/s, a hard disk: nobody gets in for | 68, 103 s | **31, 40** (#913) | not measured | -54%, -61% | 2 pairs; 37, 40 in two more | **past the 20 s of ADR 0252** | the kernel ends the leak alone | 53161049657, 53194286719 |
-| The same with memory kept for who enters | 34, 38 s | **22**, 18: NOT IN MAIN | not measured | -36%, -54% | 2 pairs | **24, 35 s with data that do not shrink**; 25 to 50 MiB at rest | the same | 53217713692 |
+| The same with memory kept for who enters | 34, 38 s | **22**, 18 (#956) | not measured | -36%, -54% | 2 pairs | 25 to 50 MiB at rest | the same | 53217713692 |
+| The same, data that do not shrink | 49, 55 s | **24, 35** (#956) | not measured | -50%, -37% | 2 pairs | **past the 20 s** | the same | the same |
 | The image that installs it | 2268 MiB | 2038 (#778, #779) | not measured | -10% | a size | firmware 400, NVIDIA 339 | installed from it, both times | 53164750986 |
 
 ## Measured with a command, or computed
@@ -43,8 +44,7 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 | To download when our programs alone change, AMD | 810 MiB | 122 (#793, #799) | not measured | -85% | Nix's plan, no transfer | Python 54, Go 48 | it builds what no cache has | `2027-01-01-what-the-servers-ship.md` |
 | With a new kernel and firmware | 1152 MiB | 1067 | not measured | -7% | one move | firmware 660 | the same | the same |
 | Free room that such an update needs | not measured | 5.0 GiB of files | not measured | | btrfs takes 1.6 less (computed) | the version before stays | the way back | `space.md` |
-| Memory past plain, zram full, a hard disk as partner: two disks; eight | 379; 806 MiB | **266; 354** (#921) | the limit, 256 | -30%; -56% | computed | 64 MiB for each hard disk in use | a file written as fast as before | ADR 0287 |
-| The same, eight fast hard disks | 676 MiB | **676** | the same | none | computed | with 8 MiB programs were written at 0.60 (53219529146) | the same | the same |
+| Memory past plain, zram full: a hard disk as partner, two disks, eight; eight fast hard disks | 379, 806; 676 MiB | **266, 354; 676** (#921) | the limit, 256 | -30%, -56%; none | computed | 64 MiB for each hard disk in use: with 8, programs are written at 0.60 (53219529146) | files written as fast as before | ADR 0287 |
 | The guard sees a switch that ended | 0.05 to 0.93 s | 0.01 (#908) | none has one | | 12 trials | 47 lines | the looks of each second stay | ADR 0285 |
 
 ## Still to measure

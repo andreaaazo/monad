@@ -18,7 +18,7 @@ past a limit.
 
 | Scenario | Before | After | Reference | Change | Uncertainty | Residual cost | Guarantee kept | Proof |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Memory in use, at rest | 287 MiB | 259 (#598, #738, #752) | equal 229, plain 219 | -10% | 6 of 6 pairs, 287-288, 258-260 | 30: resolved 9, zram 8, guard 7, chronyd 7 | NTS, DNS over TLS, the way back | 53190121447 |
+| Memory in use, at rest | 287 MiB | 259 (#598, #738, #752) | equal 229, plain 219 | -10% | 6 of 6 pairs, 287-288, 258-260 | 30: resolved 9, zram 8, guard 7, chronyd 7 | NTS, the way back; held by a test, 277 on its machine (#849) | 53190121447 |
 | The same, 4 GiB | 377 MiB | 350 (the same) | equal 309, plain 300 | -7% | 3 of 3 pairs | 41 | the same | 53190130175 |
 | Processor at rest, of a core | 0.29% | 0.23% (#738) | equal 0.20, plain 0.20 | -16% | 5 of 6 pairs | the guard, 0.05 | it looks each second | 53190121447 |
 | Wakeups a minute, at rest | 5130; 3472 | 3530 (#738); 2654 (#852) | plain 1950; 1935 | -31%; -24% | 3 pairs; 2 pairs | the guard, all that is above plain | the same | 53153799828, 53165224495 |
