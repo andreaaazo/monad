@@ -147,6 +147,12 @@ Not to be set beside the 260.1 above: that machine has 2 processors, no virtio g
 | --- | --- | --- | --- |
 | 1 | 270.2 | 164725068771 | 724 |
 | 2 | 268.8 | 164743058175 | 731 |
+| 3 | 269.9 | 164753155741 | 735 |
+| 4 | 269.2 | 164766295454 | 603 |
+| 5 | 269.0 | 164773249273 | 590 |
+| 6 | 270.1 | 164778887615 | 594 |
+
+The six are of main before #897, #908, #909, #913 and #915. On main of a707c8d40 the job passed under 277, and did not say its figure (164805556566).
 
 ## Measures worth keeping as a benchmark of the project
 

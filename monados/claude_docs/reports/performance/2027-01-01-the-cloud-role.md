@@ -66,12 +66,12 @@ Weights: gain 3, security, readability, characteristics 2, effort 1.
 
 | Option | Sees 26 MiB more of | When | Minutes |
 | --- | --- | --- | --- |
-| Status quo: `bench:server`, 136 over plain | ours | after the merge | 0 |
+| Status quo: `bench:server`, the gap from plain | ours | after the merge | 0 |
 | The same, and an absolute limit | ours, NixOS's | after | 0 |
 | **In `test:host`** | ours, NixOS's | before | 3.3 |
 
 - Runner-up, an absolute limit in `bench:server`: free, but `main` is already red when it speaks, as today for six runs.
-- Limit: the worst of six readings there, and 7 MiB. They say 270: the kernel holds more there, with four processors.
+- Limit: 277 MiB, the worst of six readings there, 268.8 to 270.2, and 7. The kernel holds more there, with four processors.
 - Two-way, S: `core/vm-test/`, `tests/rest.py`.
 
 ## Next
