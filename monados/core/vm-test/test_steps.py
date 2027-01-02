@@ -18,6 +18,7 @@ from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tests"))
 
+import rest
 import steps
 
 if TYPE_CHECKING:
@@ -188,12 +189,19 @@ class OverSsh(unittest.TestCase):
                     ],
                 )
 
-    def test_a_machine_that_dies_ends_a_read_before_its_limit(self) -> None:
+    def seconds_of(self, option: str) -> int:
         self.read("host-name", "hostname")
         command = " ".join(self.run.call_args.args[0])
-        [silence] = re.findall(r"-o ServerAliveInterval=(\d+) ", command)
-        self.assertLess(0, int(silence))
-        self.assertLess(int(silence) * 4, steps.ANSWER.seconds / 2)
+        [seconds] = re.findall(rf"-o {option}=([1-9]\d*) ", command)
+        return int(seconds)
+
+    def test_a_machine_that_dies_ends_a_read_before_its_limit(self) -> None:
+        silence = self.seconds_of("ServerAliveInterval")
+        self.assertLess(silence * 4, steps.ANSWER.seconds / 2)
+
+    def test_nobody_is_left_in_when_the_memory_at_rest_is_read(self) -> None:
+        idle = self.seconds_of("ControlPersist")
+        self.assertLess(idle, rest.SETTLES / 10)
 
 
 class Comparing(unittest.TestCase):

@@ -63,14 +63,14 @@ let
     "systemd-tpm2-setup.service"
   ];
 
-  memory = toString (
-    if options.monad.disks.virtual.isDefined then 2048 else 4096
-  );
+  isCloud = options.monad.disks.virtual.isDefined;
+
+  memory = toString (if isCloud then 2048 else 4096);
 in
 {
   name = "host";
 
-  globalTimeout = 16 * 60;
+  globalTimeout = (if isCloud then 22 else 16) * 60;
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [

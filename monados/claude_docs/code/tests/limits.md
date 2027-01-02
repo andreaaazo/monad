@@ -20,11 +20,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `over_ssh` of `core/vm-test/steps.py` names each read in the log as it begins, then with its seconds: a red of `lando`
   stood mute for 317 s.
-- One connection carries every read of a start. A login took 0.15 s of the 0.16 of a short read, for 121 reads, and the
-  slowest runner seen was 12 times slower or more. So a new login is tried once a start, not at each read.
+- One connection carries reads in a row. A login took 0.15 s of the 0.16 of a short read, for 121 reads, and the slowest
+  runner seen was 12 times slower or more. So a new login is tried once or twice a start, not at each read.
+- `ControlPersist` lets it go after 5 idle seconds: nobody may be in when the memory at rest is read
+  (`claude_docs/code/tests/rest.md`).
 - `ServerAliveInterval` ends in 20 s a read on a machine that is gone. Without it, one caught by the power cut waited
   the 180 s of `ANSWER`: in 12 of 15 runs of `lando` and `r2d2` in CI, by their length.
-- So `lando` takes 335 s on a PC, from 484. On that runner, where 950 did not end it, 560 to 660 (reckoned).
+- The cloud has 22 minutes, the others 16: with the 200 s of the rest, `lando` is reckoned at 760 to 860 s on that
+  runner, and at 535 on a PC. The job after a merge, 60 minutes for all, allows no more.
 
 ## Open points
 
