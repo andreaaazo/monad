@@ -11,7 +11,6 @@ What the review of 2027-01-01 found in more than one slice (`claude_docs/reports
 
 | Finding | Today | What it takes |
 | --- | --- | --- |
-| S4, one more word | `monad-disks` judges an open update by the roots that `boot` writes, typed again (`disks/names.md`) | `monad-boot left-to-type`, increment 1 of `claude_docs/reports/designs/2027-01-01-what-disks-and-boot-offer.md`: written and read by two critics, its machines not run; after the release |
 | S12, the rest | `systemd-oomd` watches nothing, and the weekly `fstrim` trims nothing in the cloud (`memory.md`, `roles/cloud.md`) | a measure first, then a line and its test on each role |
 | S15 | disko's `checkScripts` is off, so no ShellCheck reads the Bash that formats; `modules/disks/script.nix` passes it on already | turn it on, read what it says |
 | E5 | which layout a machine has is guessed by `isDefined`, in 29 places, tests aside | one tagged union in `disks`; first count what it takes away |

@@ -180,6 +180,22 @@ absolute path not in the Nix store *(read only)*
 
 
 
+## monad\.boot\.program
+
+
+
+The command ` monad-boot ` of this version, for what asks it whether an update is open, as ` monad.disks.startProgram ` does: ` left-to-type ` answers any account with ` nothing `, ` restart ` or ` command `, what an update still asks for\. Set with ` server `\.
+
+
+
+*Type:*
+absolute path *(read only)*
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
 ## monad\.boot\.server
 
 
@@ -214,6 +230,22 @@ null or absolute path
 ```nix
 null
 ```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.server\.disksProgram
+
+
+
+Program that names the disks in use which a version does not declare, as ` monad.disks.program ` does, asked before each write\. Null, as in the cloud, says that the server has no sets of disks, and no version lacks one\.
+
+
+
+*Type:*
+null or absolute path
 
 *Declared by:*
  - [modules/boot/options\.nix](../modules/boot/options.nix)
@@ -671,6 +703,27 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
+## monad\.disks\.program
+
+
+
+The command ` monad-disks ` of this version, for what asks it which disks in use another version does not declare, as ` monad.boot.server.disksProgram ` does\. Null without ` server `, whose disks alone are in sets\.
+
+
+
+*Type:*
+null or absolute path *(read only)*
+
+
+
+*Default:*
+` monad-disks ` of ` modules/disks/program ` with ` server `, else null
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.readable
 
 
@@ -972,6 +1025,22 @@ Mount point of the EFI system partition of each disk that starts the machine, in
 
 *Type:*
 non-empty (list of absolute path) *(read only)*
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.startProgram
+
+
+
+Program of what starts a server, as ` monad.boot.program `, which says whether an update is open\. Asked ` left-to-type `, it answers any account with one word: with any but ` nothing `, and when it does not answer, ` monad-disks status ` names no restart before its command\. Asked ` stays ` by root, it fails with 65 while a restart may start another version, and then no disk enters; when no disk that is here would start another, one enters, as it may be the only way on\. A server that declares ` server ` and sets none does not build\.
+
+
+
+*Type:*
+absolute path
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -2082,8 +2151,6 @@ list of (one of “ai”, “data”, “gaming”, “vms”), each at most onc
 
 ## monad\.host\.role\.workstation\.disks\.main\.type
 
-
-
 Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
@@ -2145,6 +2212,8 @@ one of “fast”, “saving”
 
 
 ## monad\.host\.stateVersion
+
+
 
 NixOS release of the first install\. Never change it\.
 
