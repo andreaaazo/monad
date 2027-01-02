@@ -14,7 +14,8 @@ The last version written becomes the only one that starts.
 - `monad-boot retire` keeps only the version that runs. It refuses (65) while an update is open, with its
   next command (`trial.md`), and after one that did not stay once restarted: the last version written is then the one
   from before. To give that update up, `confirm` of the one that runs comes first.
-- It refuses too while a version older than the last one written runs: that one may be the only one that works.
+- It refuses too while a version older than the last one written runs: that one may be the only one that works; and after a
+  write that did not end (`next.md`).
 - Where no start runs, as in the chroot of the installer, `/run/booted-system` is missing and nothing is asked.
 - Then `mirror.sh` looks for the disks that hold the last version whole, each file read: with none, nothing changes.
 - Any other disk is left out, as at a switch: not mounted, not whole for md, or without that version whole, as one that

@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  choose,
-  config,
-  lib,
-  ...
-}:
+{ choose, config, ... }:
 let
   cores = 4;
 
@@ -27,10 +22,7 @@ in
   qemu.forceAccel = true;
 
   nodes.machine = { pkgs, ... }: {
-    boot = {
-      kernelParams = lib.mkAfter [ "clocksource=tsc" ];
-      tmp.useTmpfs = true;
-    };
+    boot.tmp.useTmpfs = true;
     environment.systemPackages = [
       (pkgs.callPackage ../program/stories.nix {
         age = pkgs.callPackage ../age.nix { };

@@ -519,6 +519,9 @@ in
       disks = server.monad.disks.server;
       followsTheLoad =
         server.boot.kernelPackages.kernel.configfile.structuredConfig.CPU_FREQ_DEFAULT_GOV_SCHEDUTIL.tristate;
+      asksTheStart = server.monad.disks.startProgram == server.monad.boot.program;
+      asksTheDisks =
+        server.monad.boot.server.disksProgram == server.monad.disks.program;
       notes = server.monad.disks.startNotes;
       readsOfAPerson = server.monad.nix.part.fields;
       rests = server.monad.power.server.enable;
@@ -526,6 +529,8 @@ in
     };
     expected = {
       inherit (settings) disks;
+      asksTheDisks = true;
+      asksTheStart = true;
       choice = "/run/monad-disks-start";
       clients = "wired";
       notes = "/run/monad-boot-start/notes";
@@ -659,6 +664,7 @@ in
     expr = {
       inherit (cloud.monad.boot.server)
         choice
+        disksProgram
         menu
         minutes
         partitions
@@ -682,6 +688,7 @@ in
     };
     expected = {
       choice = "/run/monad-disks-start";
+      disksProgram = null;
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;
@@ -1001,6 +1008,7 @@ in
         "dbus-"
         "fstab"
         "monad-disks/layout.json"
+        "monad-disks/start-program"
         "systemd/system"
         "systemd/user"
         "terminfo"

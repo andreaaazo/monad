@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -26,6 +25,8 @@ const (
 	unsure = prefix + "whether %s declares each disk in use is not known, and this does not " +
 		"stop it: %v. Before a restart, compare its disks with those of monad-disks status.\n"
 )
+
+var errUnnamed = errors.New("MONAD_DISKS does not say which program knows the disks in use")
 
 func (server server) declares(version string) error {
 	missing, err := server.missing(version)
@@ -78,17 +79,17 @@ func (server server) without(disks []string) error {
 	return nil
 }
 
-func lacks(root string) func(version string, known []string) ([]string, error) {
-	program := filepath.Join(root, bootedLink, "sw", "bin", "monad-disks")
+func lacks(version string, known []string) ([]string, error) {
+	program, named := os.LookupEnv("MONAD_DISKS")
 
-	return func(version string, known []string) ([]string, error) {
-		_, err := os.Stat(program)
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-
-		text, err := ask(program, append([]string{"missing-from", version}, known...)...)
-
-		return strings.Fields(string(text)), err
+	switch {
+	case !named:
+		return nil, errUnnamed
+	case program == "":
+		return nil, nil
 	}
+
+	text, err := ask(program, append([]string{"missing-from", version}, known...)...)
+
+	return strings.Fields(string(text)), err
 }

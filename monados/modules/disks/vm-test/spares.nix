@@ -64,8 +64,13 @@ in
       boot.swraid.mdadmConf = lib.mkForce boot.swraid.mdadmConf;
 
       environment = {
-        etc."monad-disks/layout.json" = {
-          inherit (environment.etc."monad-disks/layout.json") text;
+        etc = {
+          "monad-disks/layout.json" = {
+            inherit (environment.etc."monad-disks/layout.json") text;
+          };
+          "monad-disks/start-program" = {
+            inherit (environment.etc."monad-disks/start-program") source;
+          };
         };
         systemPackages = [ (pkgs.callPackage ../program { }) ];
       };

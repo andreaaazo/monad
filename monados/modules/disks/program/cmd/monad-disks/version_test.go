@@ -11,8 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -55,10 +53,7 @@ func TestARecordSaysItsVersion(t *testing.T) {
 
 			says := func(record string) string {
 				files := test.holds(record)
-				host := &sets.Host{
-					Files: files, Namer: named, Ask: nil, Claim: nil, Now: today, Run: nil,
-				}
-				text, _ := run(t.Context(), []string{"status"}, host, 1000)
+				text, _ := run(t.Context(), []string{"status"}, hosted(files), 1000)
 
 				return text
 			}

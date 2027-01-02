@@ -95,6 +95,7 @@ type Host struct {
 	Empty   func() error
 	Hand    Hander
 	Hide    Hider
+	Left    Runner
 	Now     func() time.Time
 	Probe   Runner
 	Read    Runner

@@ -351,6 +351,26 @@ in
     ];
   };
 
+  testNamesItsProgramOnlyWithSetsOfDisks = {
+    expr =
+      map (built: lib.mapNullable baseNameOf built.config.monad.disks.program)
+        [
+          alone
+          (machine { host = cloudHost { }; })
+          (machine { })
+        ];
+    expected = [
+      "monad-disks"
+      null
+      null
+    ];
+  };
+
+  testRefusesAServerThatIsNotToldWhatStartsIt = {
+    expr = (machine { }).config.monad.disks.startProgram;
+    expectedError.msg = "monad.disks.startProgram' was accessed but has no value defined";
+  };
+
   testRefusesOtherStartPartitionsOfAServer = {
     expr =
       (machine {
