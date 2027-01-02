@@ -61,9 +61,9 @@ Why: ADRs 0150, 0206, 0262. What they cost: `login/cost.md`.
   `not known`.
 - It asks each program for two seconds, and leaves after three one that does not stop, as on a mute disk (state `D`):
   its pipe is not that of `pam_exec`, which waits for whoever holds it. Six seconds at worst.
-- `monad-boot stays` ends 65 while a command is left to type. A restart asked by a disk then waits for
-  it, or is that same one when the command is a restart. 0, 64 and 127 leave the restart as it is; any
-  other code asks to look at `monad-boot status` first.
+- A restart asked by a disk follows the word of `monad-boot left-to-type`, asked as root (`boot/next.md`): with
+  `nothing` it stays as it is, with `command` it comes after the one above, with `restart` it is that same one. Any other
+  answer, or none, asks to look at `monad-boot status` first.
 - The status asks for a restart (`disks/names.md`) in words that the test holds to those the greeting completes.
 - `ssh HOST COMMAND` and `scp` show none of it (`installer-server`).
 

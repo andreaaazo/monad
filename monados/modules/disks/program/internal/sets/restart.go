@@ -6,25 +6,56 @@
 package sets
 
 import (
+	"context"
+	"fmt"
 	"io/fs"
 	"maps"
 	"path"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 )
+
+// StartProgram is what the configuration gives to ask whether an update of the server is open.
+const StartProgram = "/etc/monad-disks/start-program"
 
 const (
 	firstLook = "first give look --write its answer, as fast says"
 	hangs     = ", which may not end while its disk gives no answer"
+	isOpen    = "first end the update, as a restart now may drop the version that runs: sudo " +
+		"monad-boot status names the command to type"
 	meanwhile = "mend, or wait for, each other fault that monad-disks status names, or copy " +
 		"the data elsewhere, "
-	onTrial = "first end the update, as a restart now may drop the version that runs: sudo " +
-		"monad-boot status names the command to type"
-	roots    = "nix/var/nix/gcroots/monad-boot"
+	promptly = time.Second
 	shut     = " is not open"
-	unsettle = "first mend, or wait for, each other fault that monad-disks status names, or " +
+	wordless = "first run sudo monad-boot status, and do what it says, as a restart now may drop " +
+		"the version that runs: whether an update is open is not known here (%v)"
+	startAgain = "restart"
+	unsettle   = "first mend, or wait for, each other fault that monad-disks status names, or " +
 		"copy the data elsewhere, as a restart now may close more of it"
 )
+
+// lays gives machine the layout, by which it says what opens a leg again, and the word of what
+// starts the server, without which it names no restart. It asks for the word once, and only when a
+// restart is the next thing to say: a word that does not come counts as an update that is open.
+func (host *Host) lays(ctx context.Context, machine *server, layout *Layout) {
+	machine.layout, machine.update = layout, sync.OnceValue(func() string {
+		short, stops := context.WithTimeout(ctx, promptly)
+		defer stops()
+		said, failure := host.Left(short, "", StartProgram, "left-to-type")
+		switch word := strings.TrimSpace(said); {
+		case failure != nil:
+			return fmt.Sprintf(wordless, failure)
+		case word == "nothing":
+			return ""
+		case word == startAgain, word == "command":
+			return isOpen
+		default:
+			return fmt.Sprintf(wordless, fmt.Sprintf("the answer was %q", word))
+		}
+	})
+}
 
 func (run *returning) shut(legs []*part) {
 	if slices.ContainsFunc(legs, func(each *part) bool { return run.aside[each.Name] != "" }) {
@@ -70,7 +101,7 @@ func (machine *server) copied(set *declared, held member) bool {
 }
 
 func (machine *server) ends(own string) string {
-	told, waits := onTrial, []string(nil)
+	told, waits := machine.update(), []string(nil)
 	if slices.ContainsFunc(slices.Collect(maps.Values(machine.layout.Sets)),
 		func(set declared) bool { return machine.short(slices.Concat(set.Members, set.Spares)) }) {
 		waits = append(waits, "each disk that is missing is connected, unless it is dead")
@@ -110,19 +141,6 @@ func (machine *server) excused(name string, held member, missing bool) bool {
 	}
 }
 
-func (machine *server) onTrial() bool {
-	running, _ := machine.target("/run/current-system")
-	last, slots := machine.written()
-	if last == nil {
-		started, _ := machine.target("/run/booted-system")
-
-		return running != started
-	}
-
-	return !slices.Equal(slices.Compact(last), []string{running}) ||
-		!slices.Contains(slots, running)
-}
-
 func (machine *server) partitioned(held member) bool {
 	disk, _ := machine.target(held.Disk)
 	folder, number := path.Join(blocks, disk), strings.TrimPrefix(held.Partition, held.Disk+"-part")
@@ -141,7 +159,7 @@ func (machine *server) regroup(short bool) string {
 	switch {
 	case machine.undecided():
 		return firstLook
-	case machine.onTrial():
+	case machine.update() != "":
 		return machine.ends("")
 	case short && settled:
 		return plug + machine.restart("")
@@ -184,7 +202,7 @@ func (machine *server) rest(name string, missing bool) bool {
 
 func (machine *server) restarts(own string) string {
 	switch {
-	case machine.onTrial():
+	case machine.update() != "":
 		return machine.ends(own)
 	case !machine.settled(false):
 		return unsettle
@@ -225,20 +243,4 @@ func (machine *server) undecided() bool {
 	return machine.asked != nil && slices.ContainsFunc(sets, func(set declared) bool {
 		return set.Read.Key != "" && machine.runs(set.Array)
 	})
-}
-
-func (machine *server) written() (last, slots []string) {
-	if !machine.exists(roots) {
-		return nil, nil
-	}
-	for _, root := range machine.children(roots) {
-		held, _ := machine.target(path.Join(roots, root.Name()))
-		if kind, name, _ := strings.Cut(root.Name(), "-"); kind == "newest" {
-			last = append(last, held)
-		} else if name == "a" || name == "b" {
-			slots = append(slots, held)
-		}
-	}
-
-	return last, slots
 }

@@ -121,7 +121,7 @@ func (host *Host) judges(
 	if waitErr := host.waits(layout); waitErr != nil {
 		return nil, nil, refuse("%v", waitErr)
 	}
-	run = host.returning(layout, nil)
+	run = host.returning(ctx, layout, nil)
 	if len(run.machine.lookedAt()) > 0 {
 		return nil, nil, refuse("look is open: copy out what you need. " + endLook)
 	}
@@ -193,7 +193,7 @@ func (run *returning) beside(
 }
 
 func (run *returning) confirm(ctx context.Context, layout *Layout, left []rival) error {
-	found, readErr := Read(run.Files, run.Namer, layout, run.Now())
+	found, readErr := Read(ctx, run.Host, layout)
 	if readErr != nil {
 		return readErr
 	}
@@ -274,7 +274,7 @@ func (run *returning) number(ctx context.Context, layout *Layout, word string) e
 	if _, writeErr := run.Run(ctx, word, tee, "/"+reasonFile); writeErr != nil {
 		return writeErr
 	}
-	restart := []string{systemctl, "restart"}
+	restart := []string{systemctl, startAgain}
 	for place := range layout.Disks {
 		if run.machine.mounted(layout.Disks[place].Start) != nil {
 			restart = append(restart, fmt.Sprintf(numbers, place))

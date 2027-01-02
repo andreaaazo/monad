@@ -46,7 +46,12 @@ would pass 15 minutes (ADR 0140).
 ## Traps
 
 - The driver adds `panic=1` and `boot.panic_on_fail` to the line of each machine, after ours, so the last one counts: a panic restarts even with
-  our words gone. `ownWords` of `faults.nix` takes the driver's off the version that panics, and the test waits for our 10 seconds.
+  our words gone. `ownWords` of `faults.nix` takes the driver's off the version that panics, and `restarts_by_panic` counts our 10 seconds
+  on the clock of the PC, from the panic to the firmware, and forgives one to a line heard late. A firmware that took 8 would hide the
+  driver's 1: that of CI takes 6 at most (log).
+- No line of a panic is sure, so the step hears the first of four. Until the other processors stop, what systemd writes mixes with the kernel's,
+  letter by letter (trial). After, a processor stopped with the lock of the console keeps it, and only `Rebooting in 10 seconds` is not written
+  past it (`kernel/panic.c`, 6.18.71; inferred from a log of CI). `end Kernel panic` is neither mixed nor lost: written last, past the lock.
 - QEMU's `megasas` says it takes writes with FUA and refuses them (`DID_BAD_TARGET`; `dd oflag=direct,sync` on the bare
   disk, trial): dm-integrity could not format. `dpofua=off` makes the kernel flush instead. Its `Unit Not Ready` is noise.
 - Each start leaves out the six spares of `md_system`, whole, and `monad-disks-return` adds them back (ADR 0124): a

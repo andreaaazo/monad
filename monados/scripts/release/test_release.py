@@ -45,6 +45,7 @@ MOVE = (
 OLD, GREEN, FORK, RED, UNCHECKED, SIDE, NEWEST = (
     letter * 40 for letter in "abcdef0"
 )
+LONGEST_PAGE = 30
 MEASURED = "Benchmark (disks-server) / Measure"
 JUDGED = "Speed judged"
 PAST = "Speed past the common limits"
@@ -173,6 +174,8 @@ class GitHub(UnixStreamServer):
         commit = self.runs["monados.yml"][number]["head_sha"]
         if commit == self.silent:
             return 500, {"message": "Server Error"}
+        if int(query["per_page"]) > LONGEST_PAGE:
+            return 502, {"message": "Server Error"}
         attempts = enumerate(self.attempts.get(commit, ("judged",)), 1)
         newest_first = sorted(attempts, reverse=True)
         return 200, {

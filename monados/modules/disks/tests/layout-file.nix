@@ -115,6 +115,13 @@ in
     };
   };
 
+  testGivesTheProgramWhatStartsTheServer = {
+    expr =
+      baseNameOf
+        alone.config.environment.etc."monad-disks/start-program".source;
+    expected = "monad-boot";
+  };
+
   testGivesTheProgramTheDiskOfEachMember = {
     expr = {
       members = map (held: "${held.name} ${held.disk} ${baseNameOf held.partition}") (

@@ -18,6 +18,7 @@ let
     name = "monad-boot";
     passthru = { inherit mirror; };
     inheritPath = false;
+    runtimeEnv.MONAD_DISKS = toString cfg.server.disksProgram;
     runtimeInputs = [
       mirror
       config.systemd.package
@@ -43,6 +44,8 @@ in
       sessionVariables.NH_CONTINUE_ON_ACTIVATION_FAILURE = "1";
       systemPackages = [ confirm ];
     };
+
+    monad.boot.program = lib.getExe confirm;
 
     system.activationScripts.monad-boot = ''
       if [[ ''${NIXOS_ACTION-} == test && ! /run/current-system -ef $systemConfig ]]; then

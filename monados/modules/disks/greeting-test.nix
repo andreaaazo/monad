@@ -10,7 +10,7 @@ let
   '';
 
   greeting = pkgs.callPackage ./greeting.nix {
-    monad-boot = "./monad-boot";
+    startProgram = "./monad-boot";
     monad-disks = pkgs.writeShellScriptBin "monad-disks" ''
       echo "$*" >> asked
       printf '%s' "$DISKS"
@@ -25,8 +25,8 @@ let
   };
 
   boot = pkgs.writeShellScript "monad-boot" ''
-    [[ $* == stays ]] || exit 1
-    printf '%s' "$BOOT" >&2
+    [[ $* == left-to-type ]] || exit 1
+    printf '%s' "$BOOT"
     [[ $LEFT != hangs && $LEFT != stuck ]] || exec ${hang} "$LEFT"
     exit "$LEFT"
   '';
@@ -39,8 +39,6 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     shut=$'fast: not whole\n  connect each disk that is missing, then run sudo systemctl reboot\nsystem: whole\n'
     unknown=$'disks: not known, for their state did not read. To look, run monad-disks status\n'
     late=$'disks: whole, but a read or the try of the key stick is late: run monad-disks status to see which\n'
-    type=$'monad-boot: type:\n  sudo monad-boot confirm it\n'
-    restart=$'monad-boot: when the server can restart, type:\n  sudo systemctl reboot\n'
     export BOOT CODE DISKS LEFT
 
     says() {
@@ -61,19 +59,20 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
         $'fast: not whole\n  connect each disk that is missing, then '"$1"$'\n'
     }
 
+    unheard="once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
     given 127 "" 0 "$whole"
     says "no monad-boot" $'disks: whole\n'
     CODE=1 DISKS=$shut
-    asks "run sudo systemctl reboot"
+    asks "$unheard"
 
     cp ${boot} monad-boot
-    given 0 "" 0 "$whole"
+    given 0 nothing 0 "$whole"
     says "whole disks" $'disks: whole\n'
     [[ $(<asked) == $'--reuid=nobody --regid=nogroup --clear-groups\nstatus' ]] || {
       echo "it asked: $(<asked)" >&2
       exit 1
     }
-    given 65 "$type" 0 "$whole"
+    given 0 command 0 "$whole"
     says "whole disks and a command left to type" $'disks: whole\n'
     given 0 "" 1 "$faults"
     says "a set that is not whole" "$shown"
@@ -93,20 +92,18 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 0 "" 1 "$gave"$'\n  the last check ended 3 days ago\n'"$faults"
     says "a disk that gave bad blocks, and a set that is not whole" "$gave"$'\n'"$shown"
 
-    given 0 "" 1 "$shut"
+    given 0 nothing 1 "$shut"
     asks "run sudo systemctl reboot"
-    given 0 "$type" 1 "$shut"
-    asks "run sudo systemctl reboot"
-    given 64 "Usage" 1 "$shut"
-    asks "run sudo systemctl reboot"
-    given 65 "$type" 1 "$shut"
+    given 0 command 1 "$shut"
     asks "after the command above, run sudo systemctl reboot"
     DISKS=''${shut%system*}''${shut%system*}
     says "two sets that ask for a restart" "''${DISKS//run sudo/after the command above, run sudo}"
-    given 65 "$restart" 1 "$shut"
+    given 0 restart 1 "$shut"
     asks "the restart above is enough"
-    given 70 "monad-boot: an error" 1 "$shut"
-    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
+    for word in "0 " "0 anything" "64 Usage" "65 nothing" "70 nothing" "70 monad-boot: an error"; do
+      given "''${word%% *}" "''${word#* }" 1 "$shut"
+      asks "$unheard"
+    done
 
     for state in "0|" "0|Usage: monad-disks status" "0|$faults" "1|" "1|$whole" "1|$gave" "2|$whole" "2|$gave" \
       "3|$faults" "70|monad-disks: read the kernel" "70|$whole" "78|monad-disks: read the layout" "127|" \
@@ -114,7 +111,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       given 0 "" "''${state%%|*}" "''${state#*|}"
       says "a state that ends $CODE with '$DISKS'" "$unknown"
     done
-    given hangs "$type" 0 "$whole"
+    given hangs nothing 0 "$whole"
     says "whole disks and a monad-boot that hangs" $'disks: whole\n'
     if pgrep --full 'sleep 20'; then
       echo "a program that hangs outlives the greeting" >&2
@@ -123,8 +120,8 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
 
     given 0 "" stuck "$whole"
     says "disks that cannot be stopped" "$unknown"
-    given stuck "$type" 1 "$shut"
-    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
+    given stuck nothing 1 "$shut"
+    asks "$unheard"
 
     cd ${./program/internal/sets}
     if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go stick.go |

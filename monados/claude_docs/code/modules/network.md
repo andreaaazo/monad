@@ -100,8 +100,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - By Wi-Fi: NixOS with iwd and networkd, `saving`, which shows the cost of the privacy, and
   `fast`, the gain of the speed.
-- Each has three simulated radios (`mac80211_hwsim`), two in a network namespace with
-  their access points; the network card of QEMU is off, so the packets cross the radio.
+- Each has three simulated radios, two in a network namespace with their access points; the
+  network card of QEMU is off, so the packets cross the radio.
 
   | Measure by Wi-Fi | Setting |
   | --- | --- |
@@ -111,17 +111,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | host name, MAC, DHCPv6 identifier | `Anonymize`, `SendHostname`, `AddressRandomization`, `DUIDType` |
   | names, to any port 53 | Quad9 over TLS |
   | MAC of the last network in the link-local address | `IPv6LinkLocalAddressGenerationMode` |
-  | another link-local address on another network | none yet: an open point below |
   | time to get an address, network away for a minute, moving to another access point | the basic measures of a Wi-Fi |
 
 - The signal of an access point is `rx_rssi` in the debugfs of its radio. After each
   move the first is restarted and the second stopped: one that still believes the machine
   connected refuses it for a second.
-- Not measured: the highest speed, that of the simulator (about 250 Mbit/s), and the send
-  buffer over Wi-Fi.
-- `DefaultInterface = "mac80211_hwsim"` is only in the benchmark: that driver turns the
-  power saving off, and iwd would create the interface again and lose the value the
-  benchmark sets.
+- Not measured: the highest speed, the simulator's, and the send buffer over Wi-Fi.
+- `DefaultInterface = "mac80211_hwsim"` keeps the interface, whose power saving iwd would
+  lose. iwd starts after the radios, in the VM test too: one with P2P, met before its
+  interface, gets no station (`manager.c`, 3.12). No real driver of iwd's list is so.
 - The limits: `LIMITS` of `measures.py`, the power saving, off for `fast` alone, the false
   clock refused, and the privacy of the table; each seen to fail without its rule, but
   five that guard none, at twice the worst of 83 runs: an address, a silence, a name, the
@@ -134,7 +132,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A lost ping, where 10 of 40 may be lost during an upload, a machine that does not
   come back within 10 minutes, or a refused upload fails the run; on the slow line, the
   third refusal: the server of iperf3 is closed between two tests.
-- A silence counts to the end of the ping, whose errors are no reply.
 
 ## When another setting is worth it
 
@@ -166,9 +163,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - A real Wi-Fi card, IPv6 by it and the login page of a public network are not tested.
-- The battery `saving` gains and the latency of `fast` need a real card: the simulated one
-  sleeps between packets, which a real driver may not do.
+- The battery `saving` gains and the latency of `fast` need a real card, whose driver may
+  not sleep between packets.
 - A PC with no `wifi`, which no role allows, is a server.
+- A card that comes while iwd runs may need `systemctl restart iwd`, if the kernel names it
+  just before iwd does (`manager.c`; not seen in 36 rounds).
 - By Wi-Fi the link-local address is the same on each network until a restart: no mode gives another (trial). On a card
   outside `mac80211`, as Broadcom's, `eui64` did: iwd turns it off for a new MAC.
 - The VPN slice is not started: no provider is chosen, and its key needs a place
