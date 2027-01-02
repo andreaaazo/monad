@@ -59,6 +59,7 @@ type machine struct {
 	say     func(message string)
 	restart func() error
 	force   func()
+	rest    func(pause time.Duration)
 	end     func(process string) error
 	run     func(version string, limit time.Duration) error
 	base    string
@@ -103,14 +104,18 @@ func (server *machine) first() string {
 	return ""
 }
 
-func (server *machine) goBack(why, stays string, lock *os.File) {
+func (server *machine) goBack(seen *running.Record, why, stays string, lock *os.File) {
 	root := filepath.Join(server.proc, rootFolder)
 
 	taken, err := running.Kept(root)
-	if len(taken) > 0 {
-		stays = taken[len(taken)-1]
+
+	for _, version := range taken {
+		if seen.Saw(version) {
+			stays = version
+		}
 	}
 
+	seen.Forget(stays, server.running())
 	server.say(fmt.Sprintf("%s: the server goes back to %s, and does not restart.", why, stays))
 
 	err = errors.Join(err, server.endSwitch(), running.Return(root, stays))
@@ -267,7 +272,7 @@ func (server *machine) wait(
 	written, rested, pause := time.Now(), time.Now(), interval
 
 	for {
-		time.Sleep(pause)
+		server.rest(pause)
 
 		lock, free := server.lock()
 
@@ -316,6 +321,10 @@ func (server *machine) watch() {
 
 	defer runtime.KeepAlive(seen)
 
+	if server.switching() == "" {
+		server.record(seen.See(first))
+	}
+
 	for {
 		why, lock := server.wait(seen, first, stays)
 		if !server.inPlace {
@@ -325,7 +334,7 @@ func (server *machine) watch() {
 			return
 		}
 
-		server.goBack(why, stays, lock)
+		server.goBack(seen, why, stays, lock)
 	}
 }
 

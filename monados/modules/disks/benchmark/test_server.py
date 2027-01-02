@@ -11,12 +11,23 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 from unittest import mock
 
-from fake_runs import EPYC, LAYOUTS, MINUS, OURS, RUN, UNSEEN, XEON, table
+from fake_runs import (
+    EPYC,
+    LAYOUTS,
+    MINUS,
+    OURS,
+    RUN,
+    UNSEEN,
+    XEON,
+    judged_as_in_2026,
+    table,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
+clock = importlib.import_module("clock")
 history = importlib.import_module("history")
 limits = importlib.import_module("limits")
 losses = importlib.import_module("losses")
@@ -24,7 +35,15 @@ measures = importlib.import_module("measures")
 server = importlib.import_module("server")
 
 SPEED = {"bytes": 209715200, "operations": 120}
+IN_TURN = [
+    *("one", "plain", "ours", "alone"),
+    *("alone", "ours", "plain", "one"),
+    *("one", "plain", "ours", "alone"),
+]
 HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
+MACHINES = (
+    Path(server.__file__).with_name("server.nix").read_text(encoding="utf-8")
+)
 
 
 class Taken(NamedTuple):
@@ -96,9 +115,12 @@ def kept_in_turn(key: str, *shares: float) -> list[tuple[str, bool]]:
 
 
 BUYS_SPACE = [("Two NVMe", "random write", 0.75, "it buys space")]
-WRITES = "Two NVMe: 4 KiB random writes, "
+RANDOM_WRITES = limits.ALL_MEASURES["random write"][0]
+WRITES = f"Two NVMe: {RANDOM_WRITES}, "
+WAIT = limits.ALL_MEASURES["latency"][0]
 
 
+@judged_as_in_2026
 class MeasuredAgain(unittest.TestCase):
     def test_a_loss_must_come_back_once_in_two_more_measures(self) -> None:
         for key in ("random write", "large read", "write cpu", "latency"):
@@ -148,12 +170,12 @@ class MeasuredAgain(unittest.TestCase):
             "ours": [2680.0] * 3 + after["ours"],
         }
         title = "Two NVMe, the fast data"
-        loss = f"4 KiB random writes, {MINUS}19%: nobody accepted it"
+        loss = f"{RANDOM_WRITES}, {MINUS}19%: nobody accepted it"
         self.assertEqual(
             measured_again(title, "random write", speeds),
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3
-                + ["plain", "ours"] * 6,
+                order=IN_TURN
+                + ["plain", "ours", "ours", "plain", "plain", "ours"] * 2,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[],
                 against=f"not clear (of {MINUS}19%, not clear, not clear)",
@@ -177,13 +199,16 @@ class MeasuredAgain(unittest.TestCase):
         slow = {**OURS, "large read": 60.0, "random write": 60.0}
 
         def taken(
-            _machine: object, layouts: dict[str, Any], _held: object
+            _machine: object,
+            layouts: dict[str, Any],
+            _held: object,
+            rounds: int = 3,
         ) -> dict[str, list[dict[str, float]]]:
             return {
                 f"{name}.{area}": [
                     slow if (name, area) == ("ours", "large") else OURS
                 ]
-                * 3
+                * rounds
                 for name in layouts
                 for area in areas
             }
@@ -197,30 +222,78 @@ class MeasuredAgain(unittest.TestCase):
                 {"title": a, "columns": ["one.fast", f"plain.{a}", f"ours.{a}"]}
                 for a in areas
             ],
-            "held": {},
         }
         limits = [("large", "large read", 0.5, "it buys space")]
-        with (
-            mock.patch.object(losses, "LIMITS", limits),
-            mock.patch.object(losses, "SMALLEST_GAINS", {}),
-            mock.patch.object(server, "run_layouts", side_effect=taken) as ran,
-        ):
-            runs = server.measure_layouts(mock.Mock(), data, EPYC)
-        self.assertEqual(
-            {column: len(rounds) for column, rounds in runs.items()},
-            {
-                "one.fast": 3,
-                "one.large": 3,
-                "plain.fast": 9,
-                "plain.large": 9,
-                "ours.fast": 9,
-                "ours.large": 9,
-            },
-        )
-        self.assertEqual(
-            [list(call.args[1]) for call in ran.call_args_list],
-            [["one", "plain", "ours"], ["plain", "ours"], ["plain", "ours"]],
-        )
+        for held, unmeasured in (({"a": SPEED}, []), ({}, [list(LAYOUTS)])):
+            with (
+                self.subTest(held=held),
+                mock.patch.object(losses, "LIMITS", limits),
+                mock.patch.object(losses, "SMALLEST_GAINS", {}),
+                mock.patch.object(
+                    server, "run_layouts", side_effect=taken
+                ) as ran,
+            ):
+                runs = server.measure_layouts(
+                    mock.Mock(), data | {"held": held}, EPYC
+                )
+            self.assertEqual(
+                {column: len(rounds) for column, rounds in runs.items()},
+                {
+                    "one.fast": 3,
+                    "one.large": 3,
+                    "plain.fast": 9,
+                    "plain.large": 9,
+                    "ours.fast": 9,
+                    "ours.large": 9,
+                },
+            )
+            self.assertEqual(
+                [list(call.args[1]) for call in ran.call_args_list],
+                [
+                    *unmeasured,
+                    ["one", "plain", "ours"],
+                    *[["plain", "ours"]] * 2,
+                ],
+            )
+
+    def test_a_round_is_thrown_away_first_where_no_disk_is_held(
+        self,
+    ) -> None:
+        layouts = {
+            name: {"name": name, "areas": {"fast": True}}
+            for name in ("one", "plain", "ours")
+        }
+        for held, unmeasured in (({}, 1), ({"a": SPEED}, 0)):
+            order: list[str] = []
+
+            def found(
+                _machine: object,
+                layout: dict[str, Any],
+                _held: object,
+                done: list[str] = order,
+            ) -> dict[str, dict[str, int]]:
+                done.append(layout["name"])
+                return {"fast": {"turn": len(done)}}
+
+            with (
+                self.subTest(held=held),
+                mock.patch.object(
+                    server, "format_and_measure", side_effect=found
+                ),
+            ):
+                runs = server.measure_layouts(
+                    mock.Mock(),
+                    {"layouts": layouts, "tables": [], "held": held},
+                    EPYC,
+                )
+                once = list(layouts)
+                self.assertEqual(
+                    order, once * unmeasured + once + once[::-1] + once
+                )
+                first = len(once) * unmeasured
+                self.assertEqual(
+                    [run["turn"] - first for run in runs["one.fast"]], [1, 6, 7]
+                )
 
     def test_an_accepted_loss_is_measured_once_by_the_median_of_its_rounds(
         self,
@@ -236,7 +309,7 @@ class MeasuredAgain(unittest.TestCase):
         self.assertEqual(
             taken,
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3,
+                order=IN_TURN,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[(f"{WRITES}{MINUS}20%: it buys space", False)],
                 against=f"{MINUS}20%",
@@ -268,6 +341,30 @@ def throttled(disk: str, speed: int, operations: int) -> str:
 
 
 class Held(unittest.TestCase):
+    def test_the_memory_is_touched_before_any_layout_writes_on_it(
+        self,
+    ) -> None:
+        steps: list[str] = []
+        machine = mock.Mock()
+        machine.succeed.side_effect = lambda *said: (
+            steps.extend(said)
+            or '{"passphrase": "/key", "programs": "/programs", "stick": "a"}'
+        )
+        server.start(machine)
+        self.assertEqual(
+            steps[-3:],
+            [
+                "mount -t tmpfs -o size=100% tmpfs /run/data",
+                (
+                    "dd if=/dev/zero of=/run/data/touched bs=1M"
+                    " count=$(awk '/^MemAvailable/"
+                    "{print int($2 / 1024) - 512}' /proc/meminfo);"
+                    " rm /run/data/touched"
+                ),
+                "cp --archive /programs /run/data/programs",
+            ],
+        )
+
     def test_each_disk_is_free_while_it_is_prepared_and_held_after(
         self,
     ) -> None:
@@ -351,6 +448,34 @@ class Held(unittest.TestCase):
             )
 
 
+class Started(unittest.TestCase):
+    def test_the_clock_is_the_true_one_before_all_else(self) -> None:
+        machine = mock.Mock()
+        machine.succeed.side_effect = lambda *_: (
+            '{"passphrase": "/key", "programs": "/programs", "stick": "a"}'
+        )
+        server.start(machine)
+        self.assertEqual(
+            [name for name, *_ in machine.mock_calls][:3],
+            ["start", "wait_for_unit", "succeed"],
+        )
+        self.assertEqual(
+            machine.succeed.call_args_list[0], mock.call(clock.TRUE_CLOCK)
+        )
+
+    def test_an_hdd_says_its_blocks_are_larger_than_those_of_an_nvme(
+        self,
+    ) -> None:
+        for said in (
+            "blocks = {\n    nvme = 512;\n    hdd = 4096;\n  };",
+            "physical_block_size = toString blocks.hdd;",
+            " bs=${toString blocks.nvme} ",
+        ):
+            self.assertEqual(MACHINES.count(said), 1, said)
+        for said in ("its blocks are of 512 bytes,", "HDD of 4096: plain"):
+            self.assertIn(said, server.INTRODUCTION)
+
+
 def page_of(
     columns: Sequence[str],
     runs: dict[str, list[dict[str, float]]],
@@ -423,6 +548,41 @@ class Page(unittest.TestCase):
             f"| {MINUS}25% | 150% |\n",
             page_of(tuple(runs), runs),
         )
+
+    def test_each_table_says_once_what_ours_adds(self) -> None:
+        self.assertEqual(
+            sorted(title for title, _ in limits.COMPARED),
+            sorted(re.findall(r'\(table\s+"([^"]+)"', MACHINES)),
+        )
+        self.assertLessEqual(
+            {title for title, _ in limits.NOTES},
+            {title for title, _ in limits.COMPARED},
+        )
+
+    def test_a_note_is_beside_its_table_alone(self) -> None:
+        runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}
+        found = server.measures_of(table(*runs), LAYOUTS, runs)
+        with (
+            mock.patch.object(server, "COMPARED", [("A", "It adds a copy.")]),
+            mock.patch.object(server, "NOTES", [("A", "Low."), ("A", "Held.")]),
+        ):
+            shown = "\n".join(server.shown("A", found))
+            other = "\n".join(server.shown("B", found))
+        self.assertIn("## A\n\nIt adds a copy.\n\n| Measure |", shown)
+        self.assertTrue(shown.endswith(" |\n\n- Low.\n- Held.\n"))
+        self.assertIn("## B\n\n| Measure |", other)
+        self.assertTrue(other.endswith(" |\n"))
+
+    def test_the_rows_that_only_show_the_simulated_disk_say_so(self) -> None:
+        (large,) = (text for name, text in limits.NOTES if name == limits.LARGE)
+        request, disk = (
+            text for name, text in limits.NOTES if name == limits.PARTNER
+        )
+        for key in ("large read", "random write", "latency"):
+            self.assertIn(limits.ALL_MEASURES[key][0], large)
+        self.assertTrue(large.endswith(f"{limits.THE_DISK}."))
+        self.assertTrue(request.startswith(f"{RANDOM_WRITES}: plain NixOS"))
+        self.assertTrue(disk.startswith("One HDD: "))
 
     def test_a_gain_is_shown(self) -> None:
         speeds = {"one": 100.0, "plain": 100.0, "ours": 200.0}
@@ -513,11 +673,15 @@ class Page(unittest.TestCase):
                 f"- {call.args[0]}"
                 for call in steps.logger.log.call_args_list[:-1]
             ],
-            re.findall(r"^- .*", record.call_args.args[2], re.MULTILINE),
+            re.findall(
+                r"^- .*",
+                record.call_args.args[2].partition("\n## Losses\n")[2],
+                re.MULTILINE,
+            ),
         )
         for title in titles:
-            self.assertIn(f"- {title}: 4 KiB read", record.call_args.args[2])
-            self.assertEqual(f"{title}: 4 KiB read" in said, title != "Second")
+            self.assertIn(f"- {title}: {WAIT}", record.call_args.args[2])
+            self.assertEqual(f"{title}: {WAIT}" in said, title != "Second")
         self.assertIn(HELD_AT, record.call_args.args[2])
         self.assertEqual(
             [
@@ -540,7 +704,7 @@ class Page(unittest.TestCase):
         )
 
     def test_a_run_with_only_accepted_or_unjudged_losses_passes(self) -> None:
-        loss = "Two NVMe: 4 KiB read, median wait, +100%"
+        loss = f"Two NVMe: {WAIT}, +100%"
         speed = "of the speed of plain NixOS"
         own_and_common = (
             ", that of its generation, which lost more,"

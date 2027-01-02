@@ -29,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `monados/turn`, a number in a block of GRUB, not signed. No file, or one GRUB cannot read, is 0. The highest
   starts. Who can write the partition can also delete its files: no signature needed.
 - It counts only where GRUB's key signed `boot.cfg`, or the `parameters` of a slot: so not on a disk of another
-  monadOS, yet on a damaged half, or the older would start alone (ADR 0144, driver 1).
+  monadOS, yet on a damaged half, or the older would start alone (ADR 0144).
 - `monad-boot-align-<n>` writes it, once md holds the store on its disk, so never on the half left out, and before
   the versions, so it makes `monados/` on a blank disk. One
   number per word of `/run/monad-disks-start`:
@@ -51,13 +51,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests
 
+- `tests.nix`: the kernel's line, which older versions read.
 - `test-seal`: each number, a clock at zero, a partition that cannot be written, a disk missing, a switch, disks that
   die in turn, a blank disk.
 - `boot-halves`, real GRUB: the half that ran last, twice, the second with a clock at zero; the other disk by hand,
   its copy damaged, which the unit names; a power cut after a switch there; the first one dead, then back; each copy
   of the disks in turn damaged; each slot of the newest half damaged: the menu waits. The second machine holds
   a disk of another monadOS. `no-kvmclock`, or the initrd takes the host's time. Without a disk, two QEMU wait
-  side by side; disk 1 starts once 0 waits, so last.
+  side by side; disk 1 starts last.
 
 ## Open points
 
@@ -69,4 +70,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A clock once far ahead leaves a number no time passes: the order holds, but each start with a disk away warns.
 - A half with `boot.cfg` and both `parameters` damaged does not count. With Secure Boot off the firmware may start
   the GRUB of another monadOS (trial).
-- No test holds the order of two versions with one number, nor `start_disk` with no copy left: tried in QEMU.
+- No test holds the order of two versions with one number, nor `start_disk` with no copy left.

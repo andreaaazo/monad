@@ -46,10 +46,32 @@ let
         echo "$last" >>"$TMPDIR/.named"
         exec ${pkgs.coreutils}/bin/mv "$@"
       '')
-      (pkgs.writeShellScriptBin "sync" ''
-        if [[ $1 == --file-system && -e $TMPDIR/.named ]]; then
-          ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$TMPDIR/.named"
+      (pkgs.writeShellScriptBin "ln" ''
+        if [[ ''${!#} == "''${UNLINKED:-}" ]]; then
+          echo "ln: ''${!#}: Input/output error" >&2
+          exit 1
         fi
+        exec ${pkgs.coreutils}/bin/ln "$@"
+      '')
+      (pkgs.writeShellScriptBin "rm" ''
+        ${pkgs.coreutils}/bin/rm "$@" || exit
+        echo "''${!#}" >>"$TMPDIR/.gone"
+      '')
+      (pkgs.writeShellScriptBin "sync" ''
+        if [[ $1 == --file-system && -n ''${LOST:-} && $LOST == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$LOST" "$TMPDIR/.gone"; then
+          echo "sync: ''${!#}: Input/output error" >&2
+          exit 1
+        fi
+        if [[ $1 == --file-system && -n ''${UNENDED:-} && $UNENDED == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$UNENDED" "$TMPDIR/.named"; then
+          exit 1
+        fi
+        for changed in "$TMPDIR/.named" "$TMPDIR/.gone"; do
+          if [[ $1 == --file-system && -e $changed ]]; then
+            ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$changed"
+          fi
+        done
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
         if [[ -n ''${UNSYNCED:-} && -n $(${lib.getExe' pkgs.findutils "find"} roots -name '?-?' -lname "*/$UNSYNCED") ]]; then exit 1; fi
@@ -187,15 +209,21 @@ let
 
   otherGrub =
     name: change:
-    pkgs.runCommand "grub-${name}" { nativeBuildInputs = [ flip ]; } ''
-      mkdir --parents "$out/lib/grub"
-      cp --recursive --no-preserve=mode ${pkgs.grub2}/lib/grub/i386-pc "$out/lib/grub"
-      cd "$out/lib/grub/i386-pc"
-      ${change}
-    '';
+    pkgs.runCommand "grub-${name}"
+      {
+        inherit (pkgs.grub2) version;
+        nativeBuildInputs = [ flip ];
+      }
+      ''
+        mkdir --parents "$out/lib/grub"
+        cp --recursive --no-preserve=mode ${pkgs.grub2}/lib/grub/i386-pc "$out/lib/grub"
+        cd "$out/lib/grub/i386-pc"
+        ${change}
+      '';
 
   largeCore = pkgs.symlinkJoin {
     name = "large-core";
+    inherit (pkgs.grub2_efi) version;
     paths = [
       (pkgs.writeShellScriptBin "grub-mkimage" ''
         ${lib.getExe' pkgs.grub2_efi "grub-mkimage"} "$@"

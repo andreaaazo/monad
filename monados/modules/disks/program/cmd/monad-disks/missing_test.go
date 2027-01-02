@@ -17,6 +17,33 @@ const (
 	earlier = "nix/store/a-before"
 )
 
+const recorded = `{"disks": [{"device": "/disk/a"}, {"device": "/disk/b"}, {"device": "/disk/c"},
+	{"device": "/disk/d"}], "sets": {
+		"fast": {"array": "md_fast", "members": [
+			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"}]},
+		"large": {"members": [
+			{"name": "large-2", "disk": "/disk/c", "partition": "/disk/c-part3"}]},
+		"system": {"array": "md_system", "members": [
+			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
+		], "spares": [
+			{"name": "integrity-system-3", "disk": "/disk/d", "partition": "/disk/d-part2"}]}}}`
+
+func TestTheLayoutOfAnotherVersionIsReadAsItWasRecorded(t *testing.T) {
+	t.Parallel()
+
+	files := opened(map[string]string{
+		newFast + "state": "in_sync", "disk/e-part3": "->../dev/sde3",
+		"nix/store/recorded/" + layout: recorded,
+		"nix/store/now/" + layout:      copied(),
+	})
+	for asked, want := range map[string]string{
+		"/nix/store/gone /nix/store/recorded": "/disk/a\n/disk/b\n/disk/c\n/disk/d\n",
+		"/nix/store/recorded /nix/store/now":  "/disk/e\n",
+	} {
+		answers(t, "missing-from "+asked, server(t, files), 0, want)
+	}
+}
+
 func TestAVersionLacksOnlyADiskInUse(t *testing.T) {
 	t.Parallel()
 

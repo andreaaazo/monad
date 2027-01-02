@@ -28,14 +28,17 @@ machine build its microcode, 609 MiB to download for 0.3.
   mistake, never green by mistake.
 - It asks `nix` alone: the tests run with no `nix-store` in their path.
 - Seen red with the microcode as it was, with a compiler back in `monad-disks`, and with a new file that asks for gcc.
-- `kitty`, `mesa` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is compiled for them.
+- `kitty`, `mesa`, `plymouth` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is
+  compiled for them.
+- `CARRIED`, `grub-i386-pc` and `unicode.pf2` are the parts of GRUB and GnuPG that the start calls
+  (`claude_docs/code/modules/boot/carried.md`): nothing is compiled, but a new version of both downloads them whole, 58 MiB unpacked.
 - `bluez` is compiled on each workstation for the fixes of security that nixpkgs lacks (`modules/bluetooth/fixes.nix`): it leaves the
   list with them.
 
 ## Not seen
 
 - How large a download is: it needs the network. What `TOOLS` held on 2027-01-01, in MiB to download (narinfo of `cache.nixos.org`): `linux-firmware`
-  609, `linux^modules` 128, `python3` 54, `go` 48, `grub` 5, the others together under 2.
+  609, `linux^modules` 128, `python3` 54, `go` 48, `grub` 5, `gnupg` 3, the others together under 2.
 - A large download that a cache has and the machine keeps, as the kernel.
 - A file of NixOS that a workstation has too, and that asks for more there: its name is unlisted, and a workstation has no `TOOLS`.
 - What nixpkgs holds and its cache does not, as an unfree package or one whose build failed there.

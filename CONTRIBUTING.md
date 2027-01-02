@@ -235,7 +235,7 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 9 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge that changes more than `armorer/`, about 45 minutes, up to 85
+2. **monadOS**: after a merge that changes more than `armorer/`, about 50 minutes, up to 110
    when `disks-server` measures a loss again. In virtual machines it tests the slices, the
    hosts and an installation from the ISO, and runs the benchmarks. Nothing is published
    unless `monadOS Gate` is green.
@@ -479,7 +479,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped |
 | Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect, or says that NixOS loses nothing: look in `monados/modules/audio/benchmark/`, then in what nixpkgs changed |
 | Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward |
-| Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
+| Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/workstation.nix` lost |
 | Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed; its page only lists a slow disk. With no entry yet it stays green: a warning, its log's end in the summary |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or what NixOS no longer does: look in `monados/modules/memory/benchmark/`, then in what nixpkgs changed, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value, or what NixOS passes too: look in `monados/modules/network/`, its `benchmark/` for NixOS, or in the packages updated, for what moved it |
@@ -488,7 +488,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Speed past the common limits, in the monadOS workflow | nothing: it only tells that `disks-server` lost more than the common limits, within those of its processor | it turns nothing red. The run closes no issue, and moves `stable` only with no red of `disks-server` since the last Speed judged |
 | Ask for limits, in the monadOS workflow | its log | it turns nothing red, and the next run that is not judged asks again. The issue it opens: "A Processor with No Limits", below |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
-| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
+| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "GitHub did not answer": only start it again. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. "`main` no longer holds these": wait for a newer green commit. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | List the pairs, in the monadOS Compare workflow | `task compare:run -- --list <benchmark> <base> <head> <pairs>` in `monados/` | the message names the input to correct. "No commit of this clone": push the branch that holds it, and start it again |
@@ -533,11 +533,13 @@ GitHub picks the processor of each run. On one whose generation has fewer than t
 neither `stable` nor the issue of a red. At the third, an issue lists the runs:
 
 1. Wait until a later commit of `main` is green with Speed judged green, and no monadOS
-   issue is open: a slowdown merged while these ran would set their limits.
-2. Take the `run.json` of the first three:
-   `gh run download <run> --name <artifact of the issue>`.
+   issue is open: a slowdown merged while these ran would set their limits. While `runs.csv`
+   holds no run, none is judged: start monadOS Compare instead, with one commit as both, take each
+   `base.json` and `head.json`, and write in `LIMITS` too what they give, as the tests of step 4 ask.
+2. Take the `run.json` of the first three that have, in `versions`, the `measures` of the last one, as
+   another measured otherwise: `gh run download <run> --name <artifact of the issue>`.
 3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
-   <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
+   <processor> plain` and `… monados`, with `.<pair>` after the digits when a commit has several, and the medians of the samples of Plain NixOS and of
    monados.
 4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `limits.py`, beside that file.
 5. Open a pull request that closes the issue.

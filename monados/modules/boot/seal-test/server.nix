@@ -37,11 +37,12 @@
     local -r wanted=$1
     local status=0
     shift
-    rm --force "$TMPDIR/.named"
+    rm --force "$TMPDIR/.named" "$TMPDIR/.gone"
     timeout 60 ${lib.getExe mirror} --roots roots "$@" 2>"$TMPDIR/mirror.log" || status=$?
     equal "the exit status of the mirror for $*" "$status" "$wanted"
     if ((status == 0)); then
       equal "what a power cut after the mirror for $* would undo" "$(cat "$TMPDIR/.named" 2>/dev/null)" ""
+      equal "the roots that a power cut after the mirror for $* would bring back" "$(sed --quiet '/^roots[/]/p' "$TMPDIR/.gone")" ""
     fi
   }
   mirror() {

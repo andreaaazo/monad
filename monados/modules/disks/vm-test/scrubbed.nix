@@ -7,7 +7,7 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 5120;
+    a = 5184;
     b = 7336;
     c = 6656;
     d = 6656;
@@ -17,6 +17,16 @@ let
     device = "/dev/disk/by-id/virtio-${serial}";
     inherit type set;
   };
+
+  unread = "95536";
+
+  nvme =
+    disk: fault:
+    lib.concatStringsSep " " [
+      "-blockdev driver=blkdebug,node-name=${disk}-file,image.driver=file,image.filename=${disk}.raw${fault}"
+      "-blockdev driver=raw,node-name=${disk},file=${disk}-file"
+      "-device nvme,serial=${disk},drive=${disk}"
+    ];
 in
 {
   name = "disks-scrubbed";
@@ -30,7 +40,7 @@ in
   nodes = {
     installer = servers.installer sizes;
 
-    monados = {
+    monados = { pkgs, ... }: {
       imports = [
         (servers.server sizes {
           disks = [
@@ -47,7 +57,14 @@ in
         })
       ];
 
+      environment.systemPackages = [ pkgs.cryptsetup ];
+
       services.btrfs.autoScrub.limit = "16M";
+
+      virtualisation.qemu.options = [
+        (nvme "unread-a" "")
+        (nvme "unread-b" ",inject-error.0.event=none,inject-error.0.iotype=read,inject-error.0.errno=5,inject-error.0.sector=${unread}")
+      ];
     };
   };
 
@@ -61,6 +78,7 @@ in
             "${nodes.monados.system.build.formatScript}",
         ),
         "${servers.stick}",
+        ${unread},
     )
   '';
 }

@@ -5,6 +5,7 @@
 {
   imports = [
     ./commands.nix
+    ./cursor.nix
     ./devices.nix
     ./drivers.nix
     ./names.nix

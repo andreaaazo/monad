@@ -216,6 +216,11 @@ let
     script = server.system.build.diskoScript;
   };
 
+  blocks = {
+    nvme = 512;
+    hdd = 4096;
+  };
+
   measured = memory: spinning: layouts: tables: { config, pkgs, ... }: {
     boot = {
       kernelModules = [ "dm_integrity" ];
@@ -272,7 +277,7 @@ let
 
   inMemory = names: {
     boot = {
-      extraModprobeConfig = "options null_blk nr_devices=${toString (lib.length names)} gb=9 bs=512 memory_backed=1 discard=1 queue_mode=2 irqmode=0 submit_queues=4 hw_queue_depth=128";
+      extraModprobeConfig = "options null_blk nr_devices=${toString (lib.length names)} gb=9 bs=${toString blocks.nvme} memory_backed=1 discard=1 queue_mode=2 irqmode=0 submit_queues=4 hw_queue_depth=128";
       kernelModules = [ "null_blk" ];
     };
 
@@ -299,6 +304,7 @@ let
       };
       deviceExtraOpts = {
         id = name;
+        physical_block_size = toString blocks.hdd;
         serial = lib.removePrefix "virtio-" name;
       };
     };
@@ -307,12 +313,13 @@ in
 {
   name = "disks-server";
 
-  globalTimeout = 85 * 60;
+  globalTimeout = 105 * 60;
 
   qemu.forceAccel = true;
 
   extraPythonPackages = python: [
     (python.callPackage ../../../tests/python.nix { } [
+      ../../../benchmarks/clock.py
       ../../../benchmarks/history.py
       ./limits.py
       ./losses.py

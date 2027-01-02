@@ -7,6 +7,8 @@ package history_test
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
@@ -286,6 +288,135 @@ func TestSaysWhatMakesAFolderTooLarge(t *testing.T) {
 	refuses(", the largest in photos")
 }
 
+// TestCountsWhatTheHistoryHolds is a file that nothing makes smaller, given in two versions and
+// then
+// deleted: both count, and each change adds what it brought.
+func TestCountsWhatTheHistoryHolds(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	before := 0
+	for version, isNew := range []bool{true, true, false} {
+		device.Delete("noise")
+		if isNew {
+			device.Write("noise", noise(t))
+		}
+		change := sign(t, kept, "version "+strconv.Itoa(version))
+		_, err := kept.IsPast(t.Context())
+		content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
+		var known struct {
+			Change string `json:"change"`
+			Kept   int    `json:"since"`
+		}
+		failed := errors.Join(err, readErr, json.Unmarshal(content, &known))
+		if failed != nil || known.Change != change {
+			t.Fatalf("after %s it knows %s: %v", change, content, failed)
+		}
+		count := known.Kept
+		if grew := count - before; grew < 1 || isNew != (grew > 2<<20) {
+			t.Errorf("version %d adds %d bytes", version, grew)
+		}
+		before = count
+	}
+}
+
+// TestCountsAgainWhatItDoesNotKnow is what was known of a change that is not here, of one that the
+// history no longer goes on from, or of none that reads: all of it is counted.
+func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("noise", noise(t))
+	change := sign(t, kept, "one")
+	other := device.Git("commit-tree", "-m", "another", change+"^{tree}")
+	place := filepath.Join(device.State, "history")
+	for _, known := range []string{
+		`{"change":"` + strings.Repeat("a", 64) + `","since":1}`,
+		`{"change":"` + other + `","since":1}`, "", "{}", "torn {",
+	} {
+		trial.Fill(t, place, map[string]string{"past.json": known})
+		if _, err := kept.IsPast(t.Context()); err != nil {
+			t.Errorf("after %q: %v", known, err)
+		}
+		content, err := os.ReadFile(filepath.Join(place, "past.json"))
+		var now struct {
+			Change string `json:"change"`
+			Kept   int    `json:"since"`
+		}
+		if failed := errors.Join(err, json.Unmarshal(content, &now)); failed != nil ||
+			now.Change != change || now.Kept < 2<<20 {
+			t.Errorf("after %q it knows %s: %v", known, content, failed)
+		}
+	}
+	trial.Fill(t, place, map[string]string{
+		"past.json": `{"change":"` + change + `","packed":1,"with":{"a":1}}`,
+	})
+	device.Write("notes", "more\n")
+	sign(t, kept, "two")
+	_, err := kept.IsPast(t.Context())
+	content, readErr := os.ReadFile(filepath.Join(place, "past.json"))
+	if failed := errors.Join(err, readErr); failed != nil ||
+		!strings.Contains(string(content), `"with":null`) {
+		t.Errorf("after one more it knows %s: %v", content, failed)
+	}
+}
+
+// TestWhatWaitsIsWeighedOnce is two commits by hand of one large file that the others have, near
+// the
+// limit: what the pack holds with each set of their objects is kept, until there are many.
+func TestWhatWaitsIsWeighedOnce(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("log", noise(t))
+	change := sign(t, kept, "one")
+	with := make([]string, 0, 30)
+	for at := range cap(with) {
+		with = append(with, strconv.Quote(strconv.Itoa(at))+":1")
+	}
+	trial.Fill(t, filepath.Join(device.State, "history"), map[string]string{
+		"past.json": `{"change":"` + change + `","packed":266338304,"with":{` +
+			strings.Join(with, ",") + `}}`,
+	})
+	for _, subject := range []string{"two", "three"} {
+		device.Write("log", noise(t))
+		device.Git("add", "--force", "log")
+		device.Git("commit", "--quiet", "--message", subject)
+	}
+	_, leftErr := kept.Left(t.Context())
+	_, why, err := kept.Heavy(t.Context(), tips(t, kept))
+	content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
+	var known struct {
+		With map[string]int `json:"with"`
+	}
+	failed := errors.Join(leftErr, why, err, readErr, json.Unmarshal(content, &known))
+	if failed != nil || len(known.With) != 3 {
+		t.Fatalf("it knows %s: %v", content, failed)
+	}
+	for objects, size := range known.With {
+		if most := (len(strings.Fields(objects)) + 1) * 2 << 20; size < most || size > most+10_000 {
+			t.Errorf("with %s the pack holds %d bytes", objects, size)
+		}
+	}
+}
+
+// TestAFolderWithNoHistoryYetTakesNoMoreThanACopy is the first look at one with a file that a state
+// may
+// hold and a copy may not: it stays.
+func TestAFolderWithNoHistoryYetTakesNoMoreThanACopy(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("film", "")
+	if err := os.Truncate(filepath.Join(device.Folder, "film"), 256<<20-1000); err != nil {
+		t.Fatal(err)
+	}
+	left, err := kept.Left(t.Context())
+	if err != nil || !slices.Equal(left.Large, []string{"film"}) {
+		t.Errorf("there stays %+v: %v", left, err)
+	}
+}
+
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
 func TestRefusesALinkBesideTheStore(t *testing.T) {
 	t.Parallel()
@@ -484,7 +615,8 @@ func TestGitObeysNobodyElse(t *testing.T) {
 	}
 	place := filepath.Join(device.State, "history")
 	want := "-c core.autocrlf=false -c core.fsync=all -c core.hooksPath=/dev/null " +
-		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.email=desk -c user.name=desk " +
+		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c pack.threads=1 " +
+		"-c pack.windowMemory=1g -c user.email=desk -c user.name=desk " +
 		"-c user.signingKey=key::" + device.Key + " branch --show-current\n" +
 		device.Folder + "\n" +
 		"GIT_ATTR_NOSYSTEM=1\nGIT_CONFIG_GLOBAL=/dev/null\nGIT_CONFIG_SYSTEM=/dev/null\n" +
@@ -1040,6 +1172,18 @@ func here(t *testing.T, kept *history.History) string {
 	}
 
 	return tree
+}
+
+// noise is 2 MiB that nothing makes smaller.
+func noise(t *testing.T) string {
+	t.Helper()
+
+	made := make([]byte, 2<<20)
+	if _, err := rand.Read(made); err != nil {
+		t.Fatal(err)
+	}
+
+	return string(made)
 }
 
 func open(t *testing.T, device *trial.Device) (*history.History, error) {

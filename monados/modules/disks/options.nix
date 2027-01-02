@@ -173,7 +173,7 @@ let
       };
       size = lib.mkOption {
         type = types.ints.positive;
-        description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy.";
+        description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB. It is at least that of `data-<n>` on the fast disk, or the format may stop. The rest of the partner is its own `data-<n>`. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy.";
       };
     };
   };
@@ -234,7 +234,7 @@ let
 in
 {
   options.monad.disks = {
-    enable = lib.mkEnableOption "the disk layout, built by disko";
+    enable = lib.mkEnableOption "the disk layout, built by disko. No layout has a bcache: a disk that says it is part of one is not joined by itself";
     main = lib.mkOption {
       type = disk (types.listOf kind);
       description = "System disk.";

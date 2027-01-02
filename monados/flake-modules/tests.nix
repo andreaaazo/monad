@@ -55,6 +55,11 @@ in
         file = ../modules/boot/greeting-test.nix;
       };
 
+      test-disk-clear = {
+        fault = "a stop after the first wipe says that nothing was erased, or one before it wipes";
+        file = ../modules/disks/clear-test.nix;
+      };
+
       test-disk-readable = {
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;

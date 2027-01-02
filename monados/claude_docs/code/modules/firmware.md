@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the two switches |
 | `unused.nix` | the firmware no PC uses, left out |
+| `camera.nix` | what NixOS adds for a laptop's camera, off |
 | `server.nix` | the firmware a server does not use, left out |
 | `tests.nix` | the unit tests |
 | `drivers-test.nix` | the check that no other driver asks for what goes: `claude_docs/code/modules/firmware/drivers.md` |
@@ -33,6 +34,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (810 before, 201 after, plan of `r2d2`). One that brings it, as each new `stdenv`, downloads it all the same, for our cut.
 - The links that pointed into those folders go too, or the build of the system would
   find them broken.
+- `camera.nix` turns off what NixOS adds for the one webcam on Intel's IPU6 that it knows, `8086:9A19:17AA:508B`: a driver outside Linux,
+  Intel's image libraries, a relay and rules. `ipu6-camera-bins` and `ivsc-firmware` are unfree, and with them the system did not
+  evaluate. Its firmware in `linux-firmware` stays. `headless` turns it off too: its test runs without this slice.
+- Rejected: allowing it, as nixpkgs warns, perhaps stale, that with the driver outside Linux a kernel from 6.16 on may not suspend;
+  keeping its two free rules, which hide its raw nodes: no real laptop showed a need; a warning, which each switch would repeat.
 
 ## On a server
 
@@ -58,4 +64,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- That webcam may work through PipeWire without it (pinned outputs): no real one was tried.
 - No server with a real card of each kind was tried.
