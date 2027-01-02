@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:goconst,gosec // Names and fixtures are the specification.
 package main
 
 import (
@@ -28,6 +28,10 @@ const (
 // TestADeviceAloneAsksForItsServer is the look of a PC that meets no other, then the round
 // that finds nobody at the address.
 func TestADeviceAloneAsksForItsServer(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	one, folder := trial.New(t), t.TempDir()
 	content, err := (&device.Device{Address: "127.0.0.1", Identity: one.Key}).Content()
 	if err != nil {

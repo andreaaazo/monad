@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // The offer stays explicit; group names the field.
+//nolint:wrapcheck // group names the field.
 package interview
 
 import (

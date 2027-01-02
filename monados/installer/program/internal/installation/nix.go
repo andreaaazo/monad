@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Both ways to ask Nix stay explicit.
 package installation
 
 import (

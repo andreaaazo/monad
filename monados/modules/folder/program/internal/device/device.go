@@ -4,8 +4,6 @@
 
 // Package device holds what the folder says of each device that writes it:
 // devices/<name>.json, with the public halves of its keys.
-//
-//nolint:maintidx // Each refusal has its own words.
 package device
 
 import (

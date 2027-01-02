@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each fact is read by one explicit function; check names the network.
+//nolint:wrapcheck // check names the network.
 package remote
 
 import (

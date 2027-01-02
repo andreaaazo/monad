@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx // As in place.go.
+//nolint:gosec // As in place.go.
 package place
 
 import (

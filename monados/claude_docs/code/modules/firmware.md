@@ -62,6 +62,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | keeping `qcom` | a PC with a chip of Qualcomm, such as a Snapdragon laptop: monados is for `x86_64` only |
 
+## Rejected
+
+| Option | Why not |
+| --- | --- |
+| Both cuts from the package that the cache has compressed (`compressFirmwareZstd`) | the same files, 100 to 150 s of a core less for each; but 127 MiB more to download, up to thirty times a year, for 0.4 to 0.6 GiB less written: on btrfs the cuts share the blocks of what they copy (trial) |
+
 ## Open points
 
 - That webcam may work through PipeWire without it (pinned outputs): no real one was tried.

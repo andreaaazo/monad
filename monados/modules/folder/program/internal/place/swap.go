@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:dogsled,gosec,maintidx // The kernel answers three words, and one counts.
+//nolint:dogsled,gosec // The kernel answers three words, and one counts.
 package place
 
 import (

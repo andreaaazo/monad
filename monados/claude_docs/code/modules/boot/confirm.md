@@ -35,7 +35,7 @@ What a switch may write on a server, by ADRs 0078, 0096 and 0142; what follows i
 | one that does not run | refused (65), before anything is activated |
 
 - A disk in use is one that a set holds now, declared by the version that started, the one that
-  runs or one in `kept`: `monad-disks missing-from`, of the first, names those the new one lacks.
+  runs or one in `kept`: `missing-from` of `monad.boot.server.disksProgram` names those the new one lacks.
   When it cannot, `confirm` warns and goes on.
 - `sudo monad-boot without <disk>...` serves one write, until a restart. The guard and the
   start menu write nothing: neither asks.

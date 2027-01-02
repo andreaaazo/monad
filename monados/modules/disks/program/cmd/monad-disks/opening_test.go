@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:dogsled,funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:dogsled,funlen,goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -23,7 +24,8 @@ import (
 )
 
 const (
-	copyFast = "dmsetup create read-fast-copy --table 0 4096 snapshot /dev/mapper/read-fast " +
+	staysShut = "the data stay closed of md_fast: "
+	copyFast  = "dmsetup create read-fast-copy --table 0 4096 snapshot /dev/mapper/read-fast " +
 		"/dev/mapper/read-fast-new N 8"
 	addOld    = "mdadm /dev/md_fast --add-spare /dev/dm-5"
 	keptFast  = results + "md_fast-read.json"
@@ -367,13 +369,14 @@ func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
 			backs + "5", backs + "1", raw + "5" + block, raw + "4" + block,
 			"integrity-fast-1 stays out of md_fast, as it is: no disk in use is a whole copy of " +
 				"its array",
+			staysShut + "integrity-fast-1 is not in its array",
 		}, 0},
 		"not with a broken one": {func(test *trial) {
 			test.changed[fast+"dev-dm-5/state"] = "faulty"
-		}, nil, 0},
+		}, []string{staysShut + "integrity-fast-1 is faulty"}, 0},
 		"not of an array that does not run": {func(test *trial) {
 			test.gone = []string{fast + "degraded"}
-		}, nil, 0},
+		}, []string{staysShut + "it does not run"}, 0},
 		"not of data in use": {func(test *trial) {
 			delete(test.changed, "proc/self/mountinfo")
 		}, nil, 0},
@@ -397,6 +400,31 @@ func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
 				}
 			})
 		})
+	}
+}
+
+// TestTheClosedDataSayWhyADiskThatCameBackOpensNone is a disk that was added, after a read and with
+// none to do.
+func TestTheClosedDataSayWhyADiskThatCameBackOpensNone(t *testing.T) {
+	t.Parallel()
+
+	noted := fast + "dev-dm-5/state"
+	for why, afters := range map[string][]map[string]string{
+		"": {nil, {noted: "faulty,blocked,spare"}, {noted: "faulty,in_sync,blocked"}},
+		"integrity-fast-1 is faulty": {
+			{noted: "faulty,blocked"}, {noted: "faulty"}, {noted: "faulty,write_mostly"},
+		},
+		"integrity-fast-1 is not in its array":            {{noted: ""}},
+		"it does not run":                                 {{fast + "degraded": ""}},
+		"it has 3 places, and this version names 2 disks": {{fast + "raid_disks": "3"}},
+	} {
+		for _, after := range afters {
+			t.Run(why+after[noted], func(t *testing.T) {
+				t.Parallel()
+				saysWhyOrOpens(t, why, after, written(ourArray, 1, 0, 1))
+				saysWhyOrOpens(t, why, after, written(ourArray, 2, 0, 1, idle))
+			})
+		}
 	}
 }
 
@@ -629,4 +657,20 @@ func withReads(layout string) string {
 	return strings.Replace(withRead(layout), array, `"read": {
 		"unit": "monad-disks-read.service", "key": "/keys/fast",
 		"result": "/var/lib/monad-disks/md_fast-read.json"}, `+array, 1)
+}
+
+// saysWhyOrOpens adds the disk whose superblock is left, and wants the data open, or the reason.
+func saysWhyOrOpens(t *testing.T, why string, after map[string]string, left string) {
+	t.Helper()
+
+	synctest.Test(t, func(t *testing.T) {
+		back := toOpen()
+		maps.Copy(back.effects[addOld], after)
+		back.prints[raw+"5"+block] = left
+		code, _, seen := attempt(t, back)
+		opens, says := slices.Contains(seen, opensAll), slices.Contains(seen, staysShut+why)
+		if code != 0 || opens != (why == "") || says == opens {
+			t.Errorf("run() = %d, %q, want it to open the data, or say %q", code, seen, why)
+		}
+	})
 }

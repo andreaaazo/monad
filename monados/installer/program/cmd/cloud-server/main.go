@@ -4,8 +4,6 @@
 
 // Command cloud-server installs monadOS on the cloud server where it runs, from the system in its
 // memory, as the PC of its owner orders.
-//
-//nolint:maintidx // The command line stays linear and explicit.
 package main
 
 import (

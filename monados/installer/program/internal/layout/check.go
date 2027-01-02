@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each part of a disk is counted in one place.
 package layout
 
 import (

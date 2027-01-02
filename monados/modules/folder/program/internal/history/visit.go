@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // As in history.go.
+//nolint:gosec,wrapcheck // As in history.go.
 package history
 
 import (
@@ -77,8 +77,8 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 func fetches(way, from, name, into string) []string {
 	return []string{
 		"-c", "protocol.version=0", "-c", "fetch.fsckObjects=true", "-c", "protocol.allow=never",
-		"-c", "protocol." + way + ".allow=always", fetch, quiet, "--no-auto-maintenance",
-		noTags, noTrace, from, "+" + name + ":" + into,
+		"-c", "protocol." + way + ".allow=always", fetch, quiet, noTags, noTrace, from,
+		"+" + name + ":" + into,
 	}
 }
 

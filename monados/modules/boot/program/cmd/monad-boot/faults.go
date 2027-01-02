@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each fact is read by one function, and systemd's errors name it.
+//nolint:wrapcheck // The errors of systemd name what was read.
 package main
 
 import (

@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each fact of the kernel is read by one explicit function.
 package sets
 
 import (

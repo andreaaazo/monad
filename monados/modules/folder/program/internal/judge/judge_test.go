@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,funlen,goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,funlen,goconst,gosec // Names and fixtures are the specification.
 package judge_test
 
 import (

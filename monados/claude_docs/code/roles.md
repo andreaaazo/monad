@@ -54,8 +54,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones.
 - The server is whole with `disks` alone, the same on one to twelve disks and on four
-  reports (tests; `claude_docs/code/modules/headless.md`). `base.nix` adds what every server
-  needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second menu, the
+  reports (tests; `claude_docs/code/modules/headless.md`). `base.nix` wires `boot` to `disks`, and adds what every
+  server needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second menu, the
   kernel's power, answers for the wire alone.
 - A service is a slice, turned on in `server.nix`, or in `base.nix` for both; its data go in
   `monad.disks.data`.

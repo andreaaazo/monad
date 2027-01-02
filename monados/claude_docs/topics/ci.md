@@ -189,8 +189,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- Test (builds) has no run yet: `test-monad-folder`, started first, took 452 to 699 s. Past 600 s `scripts/test/unit` warns
-  on the page of the run (ADR 0249), without what Test (Nix) runs before it.
+- Past 600 s `scripts/test/unit` warns on the page of the run (ADR 0288), without what Test (Nix) runs before it.
 - A task can still hide a failure in its script, or by `--help`.
 - Not yet seen on GitHub: `Speed judged` beside another benchmark's red (`reuse-workflows.md` of
   `github/docs`).

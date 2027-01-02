@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step that can fail is one line; save and replace name the file.
+//nolint:wrapcheck // save and replace name the file.
 package installation
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,goconst,gosec,maintidx,wrapcheck // Fixtures are the specification.
+//nolint:cyclop,gocognit,goconst,gosec,wrapcheck // Fixtures are the specification.
 package meet_test
 
 import (

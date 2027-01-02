@@ -5,7 +5,7 @@
 // Package question asks the owner, on their terminal, which of two versions stays. The look
 // writes the question, and does what the answer says: only it may sign.
 //
-//nolint:gosec,maintidx,wrapcheck // Each step stays explicit, and each error says what it is.
+//nolint:gosec,wrapcheck // Each error says what it is.
 package question
 
 import (

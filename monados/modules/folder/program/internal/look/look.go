@@ -5,7 +5,7 @@
 // Package look is what the unit of the folder does each minute: it gives the others
 // what changed here, once it is ready, or says what it waits for.
 //
-//nolint:cyclop,gosec,maintidx,wrapcheck // Each part says what it did.
+//nolint:cyclop,gosec,wrapcheck // Each part says what it did.
 package look
 
 import (

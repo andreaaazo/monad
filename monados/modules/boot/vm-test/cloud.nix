@@ -83,6 +83,7 @@ in
           server = {
             menu = 30;
             minutes = 1;
+            disksProgram = null;
             partitions = config.monad.disks.startPartitions;
             wayBack = "switch";
           };

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step has one function, and each error names its command.
+//nolint:wrapcheck // Each error names its command.
 package sets
 
 import (
@@ -102,7 +102,7 @@ type witness struct {
 // an answer, nor when that does not read.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	leftErr := host.leaves(ctx, layout)
-	run := host.returning(layout, nil)
+	run := host.returning(ctx, layout, nil)
 	run.waits = host.waits(layout) != nil
 	markErr := run.mark(ctx, layout)
 	rollErr := run.enrolled(ctx)
@@ -125,10 +125,13 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	return errors.Join(markErr, rollErr, stayed, run.machine.failure, leftErr, listErr)
 }
 
-func (host *Host) returning(layout *Layout, read map[string][]string) *returning {
+func (host *Host) returning(
+	ctx context.Context, layout *Layout, read map[string][]string,
+) *returning {
 	machine := look(host.Files, host.Namer)
 	machine.asked = look(host.Files, host.Namer).waiting(layout)
-	machine.judges, machine.layout = true, layout
+	host.lays(ctx, machine, layout)
+	machine.judges = true
 	machine.renewed = machine.replacing(layout)
 	machine.recall(layout, host.Now())
 	later := ""
@@ -458,7 +461,7 @@ func (run *returning) readFirst(array string) error {
 }
 
 func (run *returning) rescue(after string) string {
-	if run.machine.onTrial() {
+	if run.machine.update() != "" {
 		return rescue + ", and " + run.machine.ends("")
 	}
 

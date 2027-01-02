@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+//nolint:goconst,godoclint // Test names and fixtures are the executable specification.
 package installation
 
 import (
@@ -121,6 +121,31 @@ func TestInstallNamesTheDiskOfAWorkstationThatStopped(t *testing.T) {
 		}
 	})
 	tried.checkCause(t, stoppedDisk+"Fast, 1.0 TB, NVMe SSD\n     serial number: 1\n")
+}
+
+func TestInstallNamesNoDiskWhoseBadBlocksAreBeingNoted(t *testing.T) {
+	t.Parallel()
+
+	for state, names := range map[string]bool{
+		"faulty\n": true, "faulty,blocked\n": true,
+		"faulty,in_sync,blocked\n": false, "faulty,blocked,spare\n": false,
+	} {
+		tried := serve(t, func(tried *attempt) {
+			tried.fake.format = func() error {
+				maps.Copy(tried.system(t), filesOf(map[string]string{
+					"sys/block/md0/md/dev-dm-0/state": state,
+					"sys/block/dm-0/dm/name":          "integrity-any-0\n",
+				}))
+
+				return errProgram
+			}
+		})
+		failure := fmt.Sprint(tried.failure)
+		if strings.Contains(failure, stoppedDisk) != names {
+			t.Errorf("Install() = %q with a disk that is %q, want it named: %t", failure, state,
+				names)
+		}
+	}
 }
 
 func TestInstallNamesWhatStoppedInAnEarlierStep(t *testing.T) {

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -420,8 +420,10 @@ func TestAStartGoesOnWithACutReplace(t *testing.T) {
 func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 	t.Parallel()
 
-	shut := withThird(restarted(cutA))
+	shut, updated := withThird(restarted(cutA)), withThird(restarted(cutA))
 	shut.changed["sys/class/block/dm-10/dm/name"] = ""
+	updated.changed[leftWord] = isLeft
+	maps.Copy(updated.changed, notOpen())
 	alone := cutVolume(cutC)
 	alone.gone = append(alone.gone, "disk/b", "sys/class/block/sdb")
 	alone.layout = strings.Replace(alone.layout, `{"name": "large-2"`, `{"name": "large-3",
@@ -444,6 +446,7 @@ func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 		notNow + "/disk/c: the disk is missing":            thirdMissing(cutA),
 		notNow + "/disk/b: the disk is missing":            alone,
 		notNow + "/disk/c: integrity-fast-2 is not open":   shut,
+		notNow + onceUpdated():                             updated,
 		notNow + strings.TrimSuffix(leftOutSystem(), "\n"): half,
 		"read the kernel: read " + system + "sync_action: is a directory": {
 			changed: map[string]string{system + "sync_action": folder},
@@ -473,13 +476,13 @@ func TestAStartWaitsForTheEndOfAnUpdateBeforeItTakesTheTurn(t *testing.T) {
 	t.Parallel()
 
 	for exit, want := range map[string]string{
-		"65": "no disk can enter now: " + onTrial, "64": "no disk can enter now: " + tooOld,
+		"65": "no disk can enter now: " + onTrial,
 		"70": "find whether the version that runs stays: exit status 70",
 	} {
-		//nolint:gosec // The exit is one of these three.
+		//nolint:gosec // The exit is one of these two.
 		left := exec.CommandContext(t.Context(), "sh", "-c", "exit "+exit).Run()
 		waiting := restarted(cutA)
-		waiting.changed[boots], waiting.fails, waiting.how = "", asksTrial, left
+		waiting.heard, waiting.fails, waiting.how = true, asksTrial, left
 		waiting.holder = holder
 		waitsAMinute(t, waiting, want)
 		synctest.Test(t, func(t *testing.T) {
@@ -521,7 +524,7 @@ func TestAReplaceThatWaitsLeavesTheDisksAtRest(t *testing.T) {
 		for why, test := range map[string]*trial{
 			notNow + "/disk/c: the disk is missing": thirdMissing(cutA), copyWaits: besideACopy(),
 		} {
-			test.changed[boots], test.leaves = "", 24*time.Hour
+			test.heard, test.leaves = true, 24*time.Hour
 			_, text, seen := attempt(t, test)
 			if want := []string{waitsAlone + why, stoppedShort}; !slices.Equal(seen, want) {
 				t.Errorf("run() = %q after %q in a day, want %q", text, seen, want)
@@ -563,7 +566,7 @@ func TestAReplaceThatWaitsAsksTheKernelEachMinute(t *testing.T) {
 		back := restarted(cutA)
 		back.effects[asksTrial] = map[string]string{"disk/a": "->../dev/sda"}
 		back.later, back.late = map[string]string{"disk/a": erased}, 90*time.Second
-		back.changed[boots], back.leaves = "", 150*time.Second
+		back.heard, back.leaves = true, 150*time.Second
 		_, text, seen := attempt(t, back)
 		if tries := times(seen, asksTrial); tries != 4 {
 			t.Errorf("run() = %q after %q, not a minute after the disk went out", text, seen)
@@ -604,18 +607,20 @@ func TestAReplaceThatWaitsOpensTheNewDiskOnce(t *testing.T) {
 
 			return test
 		}
-		code, text, seen := attempt(t, shut())
-		want := []string{
-			openFast, openSystem, readFast, readSystem,
-			waitsAlone + notNow + "/disk/c: the disk is missing", stoppedShort,
-		}
-		if code != 0 || !slices.Equal(seen, want) {
-			t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)
+		updated := shut()
+		updated.gone, updated.changed[leftWord] = restarted(cutA).gone, isLeft
+		maps.Copy(updated.changed, notOpen())
+		for why, test := range map[string]*trial{
+			"/disk/c: the disk is missing": shut(), onceUpdated(): updated,
+		} {
+			joins(t, test, 0, "", []string{
+				openFast, openSystem, readFast, readSystem, waitsAlone + notNow + why, stoppedShort,
+			})
 		}
 
 		broken := shut()
 		broken.fails = openFast
-		if code, text, seen = attempt(t, broken); code != 70 ||
+		if code, text, seen := attempt(t, broken); code != 70 ||
 			!strings.Contains(strings.Join(seen, ""), saysFailed) {
 			t.Errorf("run() = %d, %q after %q, want the failure in the record", code, text, seen)
 		}
@@ -1537,6 +1542,18 @@ func thirdMissing(record string) *trial {
 	test.gone = append(test.gone, "disk/c", "sys/class/block/sdc")
 
 	return test
+}
+
+// notOpen closes the third disk of the fast data, which is there.
+func notOpen() map[string]string {
+	return map[string]string{
+		"sys/class/block/dm-10/dm/name": "", "sys/class/block/sdc/sdc4/partition": "4",
+	}
+}
+
+func onceUpdated() string {
+	return "/disk/c: integrity-fast-2 is not open: " + keeps + typed + anyOther +
+		strings.Replace(mayHang, "/disk/d", "/disk/c", 1)
 }
 
 // atRest gives the same server, whose start left the fast data stopped.

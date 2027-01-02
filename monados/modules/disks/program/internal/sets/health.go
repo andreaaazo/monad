@@ -4,12 +4,11 @@
 
 // Package sets reads from the kernel, with no privilege, whether each set of the
 // server is whole, gives a disk to them, and keeps when their blocks were read.
-//
-//nolint:maintidx // Each fact is read by one explicit function.
 package sets
 
 import (
 	"cmp"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -184,6 +183,7 @@ type server struct {
 	failure  error
 	files    fs.FS
 	layout   *Layout
+	update   func() string
 	namer    Namer
 	aside    map[string]string
 	opened   map[string]string
@@ -246,18 +246,18 @@ func NameDevice(mount, device string) (name string, size int) {
 }
 
 // ReadAll gives the sets, then the key stick, which opens the system at a start and holds no data.
-func ReadAll(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
-	found, readErr := Read(files, namer, layout, now)
-	stick, stickErr := readStick(files, layout, now)
+func ReadAll(ctx context.Context, host *Host, layout *Layout) ([]Set, error) {
+	found, readErr := Read(ctx, host, layout)
+	stick, stickErr := readStick(host.Files, layout, host.Now())
 
 	return append(found, stick), cmp.Or(readErr, stickErr)
 }
 
 // Read compares each declared set with what the kernel says in files, and with the results
 // of its scrub and of its check.
-func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
-	machine, first := look(files, namer), layout.Sets[system]
-	machine.layout = layout
+func Read(ctx context.Context, host *Host, layout *Layout) ([]Set, error) {
+	machine, first, now := look(host.Files, host.Namer), layout.Sets[system], host.Now()
+	host.lays(ctx, machine, layout)
 	machine.sift(layout)
 	for device, start := range machine.silent {
 		if start == leftOut && machine.back(device, &first) {
@@ -979,11 +979,16 @@ func (machine *server) work(folder, array string) []string {
 	return faults
 }
 
+// broken says why a disk is out of its array. The kernel calls a sound one faulty too, until md has
+// noted on it the blocks that do not read: it is then in_sync or spare as well, which one that is
+// out never is (md.c, state_show, 6.18).
 func broken(state string) string {
+	words := strings.Split(state, ",")
 	switch {
 	case state == "":
 		return " is not in its array"
-	case strings.Contains(state, faulty):
+	case slices.Contains(words, faulty) && !slices.Contains(words, inSync) &&
+		!slices.Contains(words, "spare"):
 		return " is faulty"
 	default:
 		return ""

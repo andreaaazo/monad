@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // Names and fixtures.
+//nolint:goconst,gosec // Names and fixtures.
 package main
 
 import (
@@ -51,6 +51,10 @@ type unreadEnd struct {
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
+	if !apart(t) {
+		return
+	}
+
 	if story := os.Getenv(unreadStory); story != "" {
 		goesUnread(t, story)
 

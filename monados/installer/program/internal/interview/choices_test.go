@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint // Names and fixtures are the specification.
 package interview
 
 import (

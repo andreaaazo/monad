@@ -6,7 +6,7 @@
 // had the stick may have left a copy on it: only what a device of the owner signed is
 // taken, by the list that the passphrase of the stick closes.
 //
-//nolint:gosec,maintidx,wrapcheck // The owner names the stick, and each step can fail.
+//nolint:gosec,wrapcheck // The owner names the stick, and each step can fail.
 package restore
 
 import (

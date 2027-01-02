@@ -5,7 +5,7 @@
 // Package command runs another program with an environment of its own: nothing
 // of the shell that started this one reaches it.
 //
-//nolint:gosec,maintidx,wrapcheck // The programs are the pinned ones.
+//nolint:gosec,wrapcheck // The programs are the pinned ones.
 package command
 
 import (

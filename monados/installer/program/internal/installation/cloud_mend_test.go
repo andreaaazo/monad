@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx,wrapcheck // Test names and fixtures are the specification.
+//nolint:goconst,godoclint,wrapcheck // Test names and fixtures are the specification.
 package installation
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:godoclint,gosec,maintidx // Names and fixtures are the specification.
+//nolint:godoclint,gosec // Names and fixtures are the specification.
 package main
 
 import (
@@ -18,6 +18,7 @@ const (
 	first  = "/dev/disk/by-id/a"
 	second = "/dev/disk/by-id/b"
 	gives  = "without"
+	named  = "MONAD_DISKS"
 )
 
 func TestAVersionWithoutADiskInUseIsNotWritten(t *testing.T) {
@@ -109,31 +110,46 @@ func TestDisksThatDoNotReadStopNoVersion(t *testing.T) {
 	}
 }
 
-//nolint:paralleltest // It writes a program and runs it.
-func TestTheDisksAreAskedOfTheVersionThatStarted(t *testing.T) {
-	root := t.TempDir()
-	program := filepath.Join(root, bootedLink, "sw", "bin", "monad-disks")
-
-	found, err := lacks(root)(tried, []string{started, other})
-	if found != nil || err != nil {
-		t.Errorf("with no server disks: %v, %v", found, err)
-	}
+func TestTheDisksAreAskedOfTheProgramThatIsNamed(t *testing.T) {
+	program := filepath.Join(t.TempDir(), "monad-disks")
+	t.Setenv(named, program)
 
 	for text, want := range map[string][]string{
 		`[ "$*" = "missing-from ` + tried + " " + started + " " + other + `" ] || exit 2
 echo ` + first + "; echo " + second: {first, second},
 		fails: {},
 	} {
-		err = errors.Join(os.MkdirAll(filepath.Dir(program), 0o700),
-			os.WriteFile(program, []byte("#!/bin/sh\n"+text+"\n"), 0o700))
+		err := os.WriteFile(program, []byte("#!/bin/sh\n"+text+"\n"), 0o700)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		found, err = lacks(root)(tried, []string{started, other})
+		found, err := here().lacks(tried, []string{started, other})
 		if !slices.Equal(found, want) || (err != nil) != (len(want) == 0) {
 			t.Errorf("%s: %v, %v", text, found, err)
 		}
+	}
+}
+
+func TestOnlyAServerWithNoSetsAsksNoProgram(t *testing.T) {
+	t.Setenv(named, "")
+
+	for name, want := range map[string]error{
+		"": nil, filepath.Join(t.TempDir(), "absent"): os.ErrNotExist,
+	} {
+		t.Setenv(named, name)
+
+		found, err := here().lacks(tried, []string{started})
+		if len(found) > 0 || !errors.Is(err, want) {
+			t.Errorf("%q: %v, %v", name, found, err)
+		}
+	}
+
+	err := os.Unsetenv(named)
+
+	_, failure := here().lacks(tried, []string{started})
+	if err != nil || !errors.Is(failure, errUnnamed) {
+		t.Errorf("with no name: %v, %v", err, failure)
 	}
 }
 

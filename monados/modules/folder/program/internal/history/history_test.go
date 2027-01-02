@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx,wrapcheck // Names and fixtures are the specification.
+//nolint:goconst,gosec,wrapcheck // Names and fixtures are the specification.
 package history_test
 
 import (
@@ -615,8 +615,8 @@ func TestGitObeysNobodyElse(t *testing.T) {
 	}
 	place := filepath.Join(device.State, "history")
 	want := "-c core.autocrlf=false -c core.fsync=all -c core.hooksPath=/dev/null " +
-		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c pack.threads=1 " +
-		"-c pack.windowMemory=1g -c user.email=desk -c user.name=desk " +
+		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c maintenance.auto=false " +
+		"-c pack.threads=1 -c pack.windowMemory=1g -c user.email=desk -c user.name=desk " +
 		"-c user.signingKey=key::" + device.Key + " branch --show-current\n" +
 		device.Folder + "\n" +
 		"GIT_ATTR_NOSYSTEM=1\nGIT_CONFIG_GLOBAL=/dev/null\nGIT_CONFIG_SYSTEM=/dev/null\n" +
@@ -805,6 +805,46 @@ func TestTheLocksGoAfterTheLogs(t *testing.T) {
 	}
 	if comes, failed := kept.Arriving(t.Context()); comes != nil || failed != nil {
 		t.Fatalf("after a cut in the middle an arrival is %v: %v", comes, failed)
+	}
+}
+
+// TestTheLocksGoWhileTheOwnerTypes is a commit by hand in the first minute of a machine: behind it
+// Git packs the objects, and takes away the folders that held them, while the locks are looked for.
+func TestTheLocksGoWhileTheOwnerTypes(t *testing.T) {
+	t.Parallel()
+
+	const rounds, folders = 300, 64
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	objects := filepath.Join(device.State, "history", "objects")
+	ended, packed := make(chan struct{}), make(chan error, 1)
+	go func() {
+		var err error
+
+		for number := 0; err == nil; number = (number + 1) % folders {
+			folder := filepath.Join(objects, "gone"+strconv.Itoa(number))
+			select {
+			case <-ended:
+				packed <- nil
+
+				return
+			default:
+				err = errors.Join(os.Mkdir(folder, 0o700), os.Remove(folder))
+			}
+		}
+		packed <- err
+	}()
+	for range rounds {
+		if err := kept.Unlock(t.Context()); err != nil {
+			t.Errorf("the locks stay: %v", err)
+
+			break
+		}
+	}
+	close(ended)
+	if err := <-packed; err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -1207,8 +1247,7 @@ func packs(t *testing.T, device *trial.Device) string {
 	}
 	trial.Fill(t, folder, states)
 	passing := strings.Fields(device.Git(words...))[0]
-	device.Git("-c", "maintenance.autoDetach=false", "-c", "gc.autoDetach=false", "commit",
-		"--quiet", "--allow-empty", "--message", "by hand")
+	device.Git("commit", "--quiet", "--allow-empty", "--message", "by hand")
 	if len(apart(t, device)) != 1 {
 		t.Fatal("Git packs nothing apart: the test tries nothing")
 	}

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx,wrapcheck // As in history_test.go.
+//nolint:goconst,wrapcheck // As in history_test.go.
 package history_test
 
 import (
@@ -10,8 +10,11 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
@@ -64,6 +67,45 @@ func TestNothingGoesWhileADeviceGives(t *testing.T) {
 	has, err = kept.Has(t.Context(), passing)
 	if errors.Is(asked, history.ErrFull) || has || err != nil {
 		t.Errorf("the next visit is told %v, and it is there: %v, %v", asked, has, err)
+	}
+}
+
+// TestNoGitWorksBehindTheHistory is what one device gives another, by a visit and by a server: Git
+// starts a maintenance after each fetch, and that one goes on with a lock once the fetch has ended.
+func TestNoGitWorksBehindTheHistory(t *testing.T) {
+	t.Parallel()
+
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	desk, gives := begin(t)
+	change := sign(t, gives, "one")
+	lap, box := trial.New(t), t.TempDir()
+	traced := trial.Stand(t, "git", "../trial/testdata/stand",
+		"GIT_TRACE='"+box+"/told' exec '"+git+"' \"$@\"\n")
+	ssh := trial.Stand(t, "ssh", "../trial/testdata/stand",
+		"shift $(($# - 1))\nexec sh -c \"$1\"\n")
+	takes, pack := lap.History(t, "lap", traced), filepath.Join(lap.State, "pack")
+	if err = gives.Pack(t.Context(), change, pack); err != nil {
+		t.Fatal(err)
+	}
+	_, err = takes.Unpack(t.Context(), "bed", desk.Key, pack,
+		history.Room{Largest: mebi, Memory: 1 << 30, Time: time.Minute})
+	err = errors.Join(err, takes.Take(t.Context(), "desk",
+		"ssh://desk"+filepath.Join(desk.State, "history"), ssh))
+	if err != nil {
+		t.Fatal(err)
+	}
+	said, err := fs.ReadFile(os.DirFS(box), "told")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fetched := strings.Count(string(said), "built-in: git fetch"); fetched != 3 {
+		t.Errorf("Git fetched %d times: the test tries something else", fetched)
+	}
+	if strings.Contains(string(said), "git maintenance run") {
+		t.Errorf("Git works on behind the history:\n%s", said)
 	}
 }
 

@@ -111,7 +111,7 @@ let
       "mkfs.vfat ${toString (formatted disk).esp.content.extraArgs} ${partition "esp" disk}"
     ]
     ++ lib.concatMap (set: [
-      "integritysetup ${formatting (partition (part set disk) disk)}"
+      "integritysetup ${formatting set disk}"
       (opens disk).${integrity set disk}
     ]) (setsOf disk)
     ++ lib.optionals (onBtrfs disk) [
@@ -214,8 +214,12 @@ in
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        environment.systemPackages = [ program ];
-
-        environment.etc."monad-disks/layout.json".text = builtins.toJSON layout;
+        environment = {
+          systemPackages = [ program ];
+          etc = {
+            "monad-disks/layout.json".text = builtins.toJSON layout;
+            "monad-disks/start-program".source = config.monad.disks.startProgram;
+          };
+        };
       };
 }

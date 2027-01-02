@@ -29,7 +29,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/progress.md`: how far that read is, and what a lost block asks;
 - `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
-- `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
+- `claude_docs/code/modules/disks/unread.md`: one that does not read;
+- `claude_docs/code/modules/disks/state.md`: what `state` says of a disk;
 - `claude_docs/code/modules/disks/bad-blocks.md`: a disk of a mirror that gives bad blocks, both copies good;
 - `claude_docs/code/modules/disks/turn.md`: an entering disk or an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;

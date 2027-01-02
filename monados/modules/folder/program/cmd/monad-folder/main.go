@@ -5,7 +5,7 @@
 // Package main keeps the folder of an owner's machines and people: its history, and the
 // same on each of their devices.
 //
-//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
+//nolint:gosec,wrapcheck // The names are of this program, and each error says them.
 package main
 
 import (

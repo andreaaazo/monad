@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:funlen,goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
@@ -12,8 +12,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -250,14 +248,12 @@ func TestStatusOpensNoDataThatMissAThirdDisk(t *testing.T) {
 	t.Parallel()
 
 	began := today().Add(-time.Hour)
-	text, _ := run(t.Context(), []string{"status"}, &sets.Host{
-		Files: os.DirFS(partRead(t, map[string]string{
-			keptFast:              strings.ReplaceAll(halfRead, "system", "fast"),
-			fast + "degraded":     "2",
-			fast + "raid_disks":   "3",
-			"proc/self/mountinfo": mounted("/", "/persist/large") + starts,
-		}, &began, fast+"dev-dm-5/")), Namer: named, Now: today,
-	}, 1000)
+	text, _ := run(t.Context(), []string{"status"}, hosted(os.DirFS(partRead(t, map[string]string{
+		keptFast:              strings.ReplaceAll(halfRead, "system", "fast"),
+		fast + "degraded":     "2",
+		fast + "raid_disks":   "3",
+		"proc/self/mountinfo": mounted("/", "/persist/large") + starts,
+	}, &began, fast+"dev-dm-5/"))), 1000)
 	if !strings.Contains(text, "until about 12:49\n") || strings.Contains(text, "by themselves") {
 		t.Errorf("run() = %q, want no word that these data open", text)
 	}
@@ -300,9 +296,7 @@ func TestStatusSaysNoReadOfADiskThatWaitsForNone(t *testing.T) {
 
 			files := map[string]string{wasRead: halfRead}
 			maps.Copy(files, test.files)
-			host := &sets.Host{
-				Files: os.DirFS(partRead(t, files, &began, test.gone...)), Namer: named, Now: today,
-			}
+			host := hosted(os.DirFS(partRead(t, files, &began, test.gone...)))
 			said, code := run(t.Context(), []string{"status"}, host, 1000)
 			if code != 1 || strings.Contains(said, "is read before") {
 				t.Errorf("run() = %d, %q, want no word of a read", code, said)
@@ -335,9 +329,12 @@ func TestStatusGivesTheStepsOfTheReadAlone(t *testing.T) {
 
 			changed := maps.Clone(files)
 			changed[results+"system.json"] = test.scrub
-			text, code := run(t.Context(), []string{"status"}, &sets.Host{
-				Files: os.DirFS(partRead(t, changed, test.since)), Namer: named, Now: today,
-			}, 1000)
+			text, code := run(
+				t.Context(),
+				[]string{"status"},
+				hosted(os.DirFS(partRead(t, changed, test.since))),
+				1000,
+			)
 			if want := test.want + "  /disk/a: system had errors\n"; code != 1 ||
 				!strings.Contains(text, want) || strings.Contains(text, "--reset") {
 				t.Errorf("run() = %d, %q, want %q, and no step beside those of the read", code,
@@ -351,11 +348,9 @@ func TestStatusSaysHowFarTheReadOfASpareIs(t *testing.T) {
 	t.Parallel()
 
 	began := today().Add(-time.Hour)
-	text, _ := run(t.Context(), []string{"status"}, &sets.Host{
-		Files: os.DirFS(partRead(t, map[string]string{
-			layout: asSpare(), wasRead: halfRead,
-		}, &began)), Namer: named, Now: today,
-	}, 1000)
+	text, _ := run(t.Context(), []string{"status"}, hosted(os.DirFS(partRead(t, map[string]string{
+		layout: asSpare(), wasRead: halfRead,
+	}, &began))), 1000)
 	if want := readNow + "41% read, until about 12:49\n"; !strings.Contains(text, want) {
 		t.Errorf("run() = %q, want %q", text, want)
 	}
@@ -373,10 +368,9 @@ func TestStatusSaysTheHoursOfWhoReadsIt(t *testing.T) {
 		if record == lostParts {
 			since = nil
 		}
-		text, _ := run(t.Context(), []string{"status"}, &sets.Host{
-			Files: os.DirFS(partRead(t, map[string]string{wasRead: record}, since)), Namer: named,
-			Now: func() time.Time { return today().In(time.FixedZone("CET", 3600)) },
-		}, 1000)
+		host := hosted(os.DirFS(partRead(t, map[string]string{wasRead: record}, since)))
+		host.Now = func() time.Time { return today().In(time.FixedZone("CET", 3600)) }
+		text, _ := run(t.Context(), []string{"status"}, host, 1000)
 		if !strings.Contains(text, want) {
 			t.Errorf("run() = %q, want %q", text, want)
 		}

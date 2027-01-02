@@ -4,8 +4,6 @@
 
 // Package layout works out what each disk of a server holds, from the disks that its
 // owner chose, and says what that keeps.
-//
-//nolint:maintidx // Each step of the rule stays explicit.
 package layout
 
 import (

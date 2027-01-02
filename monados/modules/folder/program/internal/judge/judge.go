@@ -5,7 +5,7 @@
 // Package judge says which machines a folder makes, by the same evaluation that an
 // update does, and which one this machine keeps.
 //
-//nolint:maintidx,wrapcheck // Nix is the pinned one, and names what fails.
+//nolint:wrapcheck // Nix is the pinned one, and names what fails.
 package judge
 
 import (

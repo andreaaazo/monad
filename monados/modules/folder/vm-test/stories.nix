@@ -2,14 +2,20 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-_:
+{ choose, config, ... }:
 let
   cores = 4;
 
   person = "alice";
+
+  plays = seeds: ''main(machine, "${person}", ${toString cores}, "${seeds}")'';
 in
 {
   name = "folder-stories";
+  passthru.pieces = {
+    folder-stories = plays "1-20";
+    folder-stories-more = plays "21-40";
+  };
 
   globalTimeout = 20 * 60;
 
@@ -31,6 +37,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./stories.py}
-    main(machine, "${person}", ${toString cores})
+    ${choose config}
   '';
 }

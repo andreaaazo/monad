@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx,paralleltest,wrapcheck // Nix is found by PATH, which is of the process.
+//nolint:goconst,paralleltest,wrapcheck // Nix is found by PATH, which is of the process.
 package data_test
 
 import (

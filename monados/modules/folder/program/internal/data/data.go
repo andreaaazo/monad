@@ -8,7 +8,7 @@
 // A file is read as a machine reads it, by its place and with what it imports: what a machine is
 // made of, and nobody else can read, would hide who enters it.
 //
-//nolint:maintidx,wrapcheck // Nix is the pinned one, and says what fails.
+//nolint:wrapcheck // Nix is the pinned one, and says what fails.
 package data
 
 import (

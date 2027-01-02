@@ -2,14 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:funlen,goconst,godoclint // Names and fixtures are the specification.
 package main
 
 import (
 	"fmt"
 	"maps"
 	"os/exec"
-	"path"
 	"slices"
 	"strings"
 	"testing"
@@ -66,7 +65,7 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 		},
 		"a disk of a server whose version stays": {
 			append([]string{asksTrial}, mirrors...),
-			trial{layout: copied(), changed: map[string]string{boots: ""}},
+			trial{layout: copied(), heard: true},
 		},
 		"nothing, once each copy has its place": {
 			nil, trial{layout: copied(), changed: opened(map[string]string{
@@ -199,17 +198,15 @@ func TestNoDiskEntersDuringATrial(t *testing.T) {
 		65: "no disk can enter now: an update is not over: the server may start another version, " +
 			"in the middle of the copy or after it. Type the command that monad-boot names " +
 			"above, and this one again once nothing is left\n",
-		64: "no disk can enter now: the version that started the server cannot say whether the " +
-			"one that runs stays. Restart the server, then type this command again\n",
 		70: "find whether the version that runs stays: exit status 70\n",
 	} {
-		//nolint:gosec // The exit is one of these three.
+		//nolint:gosec // The exit is one of these two.
 		left := exec.CommandContext(t.Context(), "sh", "-c", fmt.Sprint("exit ", exit)).Run()
 		for _, old := range []string{"", "/disk/b"} {
 			code, said, seen := attempt(t, &trial{
-				fails: asksTrial, how: left, old: old, changed: map[string]string{boots: ""},
+				fails: asksTrial, how: left, old: old, heard: true,
 			})
-			if code != max(exit, exitRefused) || said != prefix+want ||
+			if code != exit || said != prefix+want ||
 				!slices.Equal(seen, []string{asksTrial}) {
 				t.Errorf("run() = %d, %q after %q, want %d, %q", code, said, seen, exit, want)
 			}
@@ -224,13 +221,9 @@ func TestOnlyADiskThatEntersAsksForATrial(t *testing.T) {
 		"join /disk/e": true, "replace /disk/b /disk/e": true, "check-array md_fast": false,
 		"record-scrub /persist/fast 0": false, "return-disks": false, "end-check md_fast": false,
 	} {
-		for name, files := range map[string]map[string]string{
-			"a program": {boots: ""}, "what cannot be read": {path.Dir(path.Dir(boots)): ""},
-		} {
-			_, _, seen := attempt(t, &trial{asked: words, fails: asksTrial, changed: files})
-			if slices.Contains(seen, asksTrial) != want {
-				t.Errorf("%s, with %s: it ran %q", words, name, seen)
-			}
+		_, _, seen := attempt(t, &trial{asked: words, fails: asksTrial, heard: true})
+		if slices.Contains(seen, asksTrial) != want {
+			t.Errorf("%s: it ran %q", words, seen)
 		}
 	}
 }
