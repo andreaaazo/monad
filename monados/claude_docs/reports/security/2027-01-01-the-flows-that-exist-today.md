@@ -129,11 +129,17 @@ Closed in `main`:
 
 Not seen by this audit, and closed since:
 
-- The clock: who only delays the answers moved it by minutes, now by seconds (ADR 0283); in the cloud it steps past 30 (ADR 0282).
+- The clock: who only delays the answers moves it at a start alone, by some two minutes at worst (ADR 0283); in the cloud it steps past 30 s (ADR 0282).
 - The format closes and wipes only the disks to erase: #878, ADR 0284.
 - A put-out that nobody reads stops before its next yes, #875; a copy of the folder stays within a server's limit, #885.
+- A program that crashed left its environment in the journal, a key with it: #724, ADR 0250.
+- Any account could give a name to the machine before the network, by the registry of machines: #745.
+- `root` joined a bcache from any disk that says it is part of one, a stick too: #897.
+- Programs with more rights than a server needs, and a new kernel started with no restart: #725, #784.
+- A card could keep one IPv6 address made of its MAC: #658. A laptop opened a connection to each server every ten minutes, on any network: #905.
+- Who was refused was kept with no end on a server: #900; one of before keeps its two files until they are removed by hand.
 
-Open, each with its owner: one in `modules/nix/`, one in `modules/persistence/`, one in `modules/folder/`, one in nixpkgs.
+Open: one in `modules/nix/`, one in nixpkgs.
 
 Accepted, and said by the guide: the ISO holds the servers' addresses.
 
