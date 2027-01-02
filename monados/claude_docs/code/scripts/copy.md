@@ -36,7 +36,8 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    `machines.key.sum`, the hash of that half, since any device writes the folder. All equal: nothing is asked, unless a device has another
    key since, or the history never met it. No key: one is made, closed and opened by the passphrase (left empty: ten words of age). Else
    both are written from the key that it opens. With a history the key lists the devices that are in and the change that says so, and each
-   copy holds that history: `claude_docs/code/modules/folder/restore.md`. That file is a commit by hand, under `held`.
+   copy holds that history: `claude_docs/code/modules/folder/restore.md`. That file is a commit by hand, under `held`: no maintenance
+   follows, which would keep it.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial): the comparison, by the key of a single
    use, reads the stick.
@@ -44,7 +45,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    the copy alone. `sync` again. One already there first gets 16 digits after the day, a form that `restore` reads, and the
    newest keeps the day alone.
 8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
-   holds what they do. Any other may be newer, of a PC not heard yet: named, kept.
+   holds what they do. Any other may be newer: named, kept.
 9. The state goes in `copied`.
 
 - A stop, or the next copy, takes the draft away.

@@ -1,0 +1,118 @@
+diff --git a/monados/roles/benchmark/load/load.py b/monados/roles/benchmark/load/load.py
+index e240d3800..1d751d889 100644
+--- a/monados/roles/benchmark/load/load.py
++++ b/monados/roles/benchmark/load/load.py
+@@ -378,7 +378,9 @@ def resting(server):
+ 
+     def busy(row):
+         disks = row["disks"].values()
+-        if row["said"].get("error") != 0 or max((disk["busy"] for disk in disks), default=0) < 70:
++        busiest = max((disk["busy"] for disk in disks), default=0)
++        most = max((disk["operations"] for disk in disks), default=0)
++        if row["said"].get("error") != 0 or busiest < 70 and most < 0.9 * operations:
+             return f"the disk was not full: {row['said']}, {row['disks']}"
+ 
+     server.phase(
+@@ -474,37 +476,65 @@ def filling(server):
+     print("LOAD room again", round(time.monotonic() - began), said, flush=True)
+ 
+ 
+-def repairing(server):
+-    def beside(name, work):
+-        def begins():
+-            server.fio(name, LENGTH)
+-            server.root(
+-                f"systemd-run --quiet --expand-environment=no --unit=upkeep-{name} --setenv=PATH"
+-                f" bash -c {quoted(f'while true; do {work} && echo done >>/run/upkeep-{name}; sleep 1; done')}"
+-            )
+-            server.ends(LENGTH, f"upkeep-{name}")
+-        return begins
++def beside(server, name, work):
++    def begins():
++        server.fio(name, LENGTH)
++        server.root(
++            f"systemd-run --quiet --expand-environment=no --unit=upkeep-{name} --setenv=PATH"
++            f" bash -c {quoted(f'while true; do began=$EPOCHREALTIME; {work} && echo "$began $EPOCHREALTIME" >>/run/upkeep-{name}; sleep 1; done')}"
++        )
++        server.ends(LENGTH, f"upkeep-{name}")
++    return begins
+ 
+-    def ended(name):
+-        return lambda: {
+-            "fio": server.fio_said(name), "rounds": int(server.reached(f"cat /run/upkeep-{name} 2>/dev/null | wc --lines")),
++
++def upkeep_said(server, name):
++    def ended():
++        server.root("btrfs scrub cancel /persist/fast; true", fine=False)
++        server.reached("grep --quiet --line-regexp idle /sys/block/md_system/md/sync_action")
++        rounds = [
++            round(float(line.split()[1]) - float(line.split()[0]), 1)
++            for line in server.reached(f"cat /run/upkeep-{name} 2>/dev/null; true").splitlines()
++        ]
++        return {
++            "fio": server.fio_said(name), "rounds": len(rounds), "seconds": rounds,
+             "arrays": server.reached("cat /proc/mdstat")[-300:],
+         }
++    return ended
+ 
+-    def worked(row):
+-        return "" if row["said"]["rounds"] else "no round of the upkeep ended"
+ 
++def worked(row):
++    return "" if row["said"]["rounds"] else "no round of the upkeep ended"
++
++
++CHECK = "systemctl start monad-disks-md-check@md_system"
++SCRUB = "btrfs scrub start -B /persist/fast"
++
++
++def monthly(server):
++    """The scrub of 1.5 GiB beside a service, as it is and at two lower speeds, in MiB a second, each read back."""
++    server.root("dd if=/dev/urandom of=/persist/fast/held bs=1M count=1536 status=none; sync", 300)
++    server.phase("disks at their most", lambda: server.fio("alone", LENGTH), lambda: {"fio": server.fio_said("alone")})
++    for most in (0, 100, 50):
++        limit = f" --limit {most}m" if most else ""
++        server.phase(
++            "scrub" + (f", at {most} MiB" if most else ""),
++            beside(server, f"scrub{most}", SCRUB.replace(" -B", f" -B{limit}")), upkeep_said(server, f"scrub{most}"), check=worked,
++        )
++        rounds = server.rows[-1]["said"]["seconds"]
++        if most and statistics.median(rounds) < 0.8 * 1536 / most:
++            raise Wrong(f"the scrub is not held at {most} MiB: {rounds}")
++
++
++def repairing(server):
+     server.phase("disks at their most", lambda: server.fio("pair", LENGTH), lambda: {"fio": server.fio_said("pair")})
+-    server.phase("scrub and check", beside(
+-        "scrub", "systemctl start monad-disks-md-check@md_system && btrfs scrub start -B /persist/fast"
+-    ), ended("scrub"), check=worked)
++    server.phase("scrub and check", beside(server, "scrub", f"{CHECK} && {SCRUB}"), upkeep_said(server, "scrub"), check=worked)
+     name = server.root("cat /sys/block/$(basename $(readlink --canonicalize /sys/block/md_system/md/rd1/block))/dm/name").strip()
+     out = f"mdadm /dev/md/system --fail /dev/mapper/{name}; sleep 1; mdadm /dev/md/system --remove /dev/mapper/{name}"
+     server.root(out)
+     server.phase("system mirror degraded", lambda: server.fio("degraded", LENGTH), lambda: {"fio": server.fio_said("degraded")})
+     server.phase("system mirror rebuilt", beside(
+-        "rebuild", f"mdadm /dev/md/system --add-spare /dev/mapper/{name} && sleep 1; mdadm --wait /dev/md/system; {out}"
+-    ), ended("rebuild"), check=worked)
++        server, "rebuild", f"mdadm /dev/md/system --add-spare /dev/mapper/{name} && sleep 1; mdadm --wait /dev/md/system; {out}"
++    ), upkeep_said(server, "rebuild"), check=worked)
+ 
+ 
+ def parts(kind):
+@@ -518,6 +548,7 @@ def parts(kind):
+         yield "way back loaded", lambda server: returning(server, loaded=True, name="way back, loaded")
+     if kind == "pair":
+         yield "repairing", repairing
++        yield "monthly", monthly
+ 
+ 
+ def main(driver, create_machine, paths):
+diff --git a/monados/roles/benchmark/load/parts b/monados/roles/benchmark/load/parts
+index 3d87bad1b..fe89ca559 100644
+--- a/monados/roles/benchmark/load/parts
++++ b/monados/roles/benchmark/load/parts
+@@ -1,3 +1 @@
+-building
+-leaking
+-leaking alone
++monthly

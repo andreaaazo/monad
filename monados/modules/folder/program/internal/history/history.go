@@ -172,6 +172,7 @@ type History struct {
 
 // Open is the history of a folder: the first time, it begins. Each Git packs in one thread: each
 // thread takes memory of its own, a machine with more processors starts more, and a unit has 2 GiB.
+// None starts a maintenance, which would work on in the history once its own work has ended.
 func Open(ctx context.Context, settings *Settings) (*History, error) {
 	history := &History{
 		drafts: filepath.Dir(settings.Place),
@@ -196,6 +197,8 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 				"gpg.format=ssh",
 				"-c",
 				"gpg.ssh.program=" + settings.Keygen,
+				"-c",
+				"maintenance.auto=false",
 				"-c",
 				"pack.threads=1",
 				"-c",
@@ -411,15 +414,8 @@ func (history *History) Unlock(ctx context.Context) error {
 		return fmt.Errorf("the drafts of the folder: %w", err)
 	}
 
-	err = fs.WalkDir(os.DirFS(history.drafts), ".", func(
-		file string, _ fs.DirEntry, walkErr error,
-	) error {
-		if strings.HasSuffix(file, locked) {
-			left = append(left, filepath.Join(history.drafts, file))
-		}
-
-		return walkErr
-	})
+	locks, err := locksIn(history.drafts)
+	left = append(left, locks...)
 	if err == nil {
 		err = history.unbegun(ctx, left)
 	}
@@ -658,6 +654,25 @@ func begun(log string) error {
 	}
 
 	return err
+}
+
+// locksIn is each lock under a folder. One of its folders that goes meanwhile, as Git takes some
+// away for an owner who types, held none.
+func locksIn(folder string) ([]string, error) {
+	var locks []string
+
+	err := fs.WalkDir(os.DirFS(folder), ".", func(file string, _ fs.DirEntry, err error) error {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if strings.HasSuffix(file, locked) {
+			locks = append(locks, filepath.Join(folder, file))
+		}
+
+		return err
+	})
+
+	return locks, err
 }
 
 func split(printed []byte) []string {

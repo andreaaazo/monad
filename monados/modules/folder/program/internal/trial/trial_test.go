@@ -6,6 +6,8 @@
 package trial_test
 
 import (
+	"errors"
+	"io/fs"
 	"net"
 	"os"
 	"os/exec"
@@ -42,6 +44,33 @@ func TestAKilledTestLeavesNoAgent(t *testing.T) {
 		t.Fatal("the test ended by itself")
 	}
 	expect(t, folder, 0)
+}
+
+// TestNoGitWorksBehindTheOwner is what an owner types in a history that wants a maintenance: that
+// has packed the objects by the end of each commit, and holds no lock.
+func TestNoGitWorksBehindTheOwner(t *testing.T) {
+	t.Parallel()
+
+	const notes = "notes"
+
+	device := trial.New(t)
+	device.History(t, "desk", "git")
+	device.Git("config", "maintenance.geometric-repack.auto", "-1")
+	objects := filepath.Join(device.State, "history", "objects")
+	for name, types := range map[string]func(){
+		"Git":     func() { device.Git("commit", "--quiet", "--message", "one") },
+		"a shell": func() { device.Shell("git commit --quiet --message two") },
+	} {
+		device.Write(notes, name)
+		device.Git("add", "--force", notes)
+		object := device.Git("hash-object", notes)
+		types()
+		for _, left := range []string{"maintenance.lock", object[:2]} {
+			if _, err := os.Stat(filepath.Join(objects, left)); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("behind %s there is %s: %v", name, left, err)
+			}
+		}
+	}
 }
 
 func answers(t *testing.T, folder string) int {

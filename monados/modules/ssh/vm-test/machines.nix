@@ -100,6 +100,7 @@ in
           persistence.enable = true;
           ssh = {
             enable = true;
+            keepsMemory = true;
             keys.trial = key;
           };
           users = {
@@ -117,6 +118,7 @@ in
           userborn.enable = true;
         };
         specialisation = {
+          before.configuration.monad.ssh.keepsMemory = lib.mkForce false;
           cloud.configuration.monad.network.clients = "anywhere";
           port.configuration.networking.firewall.allowedTCPPorts = [ 80 ];
         };
