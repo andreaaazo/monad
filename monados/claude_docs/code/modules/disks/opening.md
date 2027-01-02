@@ -47,7 +47,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
   starts the services that needed them. It names both, as `replace` and the journal do: a mount starts no service, and a
   target starts again only what it wants itself (`transaction_drop_redundant`, systemd 262.2), while `local-fs.target`
   wants the mount. With a disk missing they stay closed: `halves.md`.
-- A disk added and nothing opened: the journal says why.
+- No disk out and nothing opened: the journal says why.
 - Data in use are read where they are mounted, and one unmounted meanwhile counts as not read.
 - A part, the add of a disk or the wait for a place that takes 30 minutes says so, and again each 30: a disk that gives no
   answer never keeps the other out in silence.

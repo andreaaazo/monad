@@ -92,29 +92,24 @@ func Hide(folder string, size int) (file string, letGo func() error, failure err
 }
 
 // starts waits until each place of the closed data has a disk, as md gives one only after its
-// other work, and starts what waited for those data. It says why it leaves data as they are: what
-// stays closed in silence waits for an owner who does not know.
+// other work, and starts what waited for those data. It gives why each of the others stays closed.
 func (host *Host) starts(
-	ctx context.Context, layout *Layout, read map[string][]string, moves chan<- string,
-) error {
+	ctx context.Context, layout *Layout, moves chan<- string,
+) (shut []string, failure error) {
 	machine := look(host.Files, host.Namer)
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
-		set := layout.Sets[name]
-		if set.Read.Key == "" {
+		set, mount := layout.Sets[name], layout.Mounts[name]
+		if set.Read.Key == "" || machine.mounted(mount) != nil {
 			continue
 		}
-		why := machine.keeps(&set, layout.Mounts[name])
-		if why == "" {
-			startErr := host.start(ctx, machine, &set, layout.Mounts[name], moves)
-			if startErr != nil {
-				return startErr
-			}
-		} else if read[set.Array] != nil {
-			host.Say("the data of ", set.Array, " stay as they are: ", why)
+		if why := machine.keeps(&set); why != "" {
+			shut = append(shut, set.Array+": "+why)
+		} else if startErr := host.start(ctx, machine, &set, mount, moves); startErr != nil {
+			return shut, startErr
 		}
 	}
 
-	return machine.failure
+	return shut, machine.failure
 }
 
 func (host *Host) start(
@@ -277,15 +272,13 @@ func (machine *server) closedBy(held *part, name, place string) *volume {
 	return closed
 }
 
-// keeps says why the data of an array are not opened now, or nothing.
-func (machine *server) keeps(set *declared, mount string) string {
+// keeps says why the closed data of an array do not open now, or nothing.
+func (machine *server) keeps(set *declared) string {
 	if !machine.runs(set.Array) {
 		return "it does not run"
 	}
-	if machine.mounted(mount) != nil {
-		return "they are open in " + mount
-	}
-	if machine.many(set, machine.sound) >= machine.places(set) {
+	places := machine.places(set)
+	if machine.many(set, machine.sound) >= places {
 		return ""
 	}
 	out := make([]string, 0, len(set.Members))
@@ -293,6 +286,10 @@ func (machine *server) keeps(set *declared, mount string) string {
 		if fault := broken(machine.value(machine.entry(set.Array, each.Name), role)); fault != "" {
 			out = append(out, each.Name+fault)
 		}
+	}
+	if len(out) == 0 {
+		return fmt.Sprintf("it has %d places, and this version names %d disks", places,
+			len(set.Members))
 	}
 
 	return strings.Join(out, ", ")

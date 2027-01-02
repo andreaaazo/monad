@@ -23,4 +23,4 @@ Each answer on whether a disk is in its array reads `state` of `/sys/block/<arra
 
 ## Tests
 
-- `opening_test.go`: each form, and what the fast data do. `causes_test.go`: which the installer names.
+- `opening_test.go`: each form, and whether the fast data open or the journal says why not. `causes_test.go`: which the installer names.
