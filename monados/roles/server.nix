@@ -58,6 +58,7 @@ in
         };
         network.clients = "wired";
         power.server.enable = true;
+        ssh.keepsMemory = true;
       }
     ];
   };

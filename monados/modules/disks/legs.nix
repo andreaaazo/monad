@@ -98,11 +98,11 @@ let
     set: disk:
     "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
 
-  paired = lib.length fast > 1;
+  light = disk: disk.type == "nvme" || !lib.elem disk active;
 
   formatting =
-    held:
-    "format --batch-mode ${lib.optionalString paired "--journal-size 8M "}--sector-size 4096 ${held}";
+    set: disk:
+    "format --batch-mode ${lib.optionalString (light disk) "--journal-size 8M "}--sector-size 4096 ${partition (part set disk) disk}";
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
 
@@ -138,7 +138,6 @@ in
     onBtrfs
     opened
     opening
-    paired
     part
     partition
     partners

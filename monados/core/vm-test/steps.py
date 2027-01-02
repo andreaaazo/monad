@@ -15,6 +15,7 @@ from queue import Empty
 from typing import TYPE_CHECKING
 
 from keyboard import TRACED, wait_for_keyboard
+from rest import LEAST, rests
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -221,6 +222,20 @@ DISKS = {
     "scrub-of-the-disks": (
         "systemctl is-active btrfs-scrub@-.timer",
         "active",
+    ),
+}
+ENTRY = {
+    "memory-of-who-enters": (
+        (
+            "cd /sys/fs/cgroup && for each in init.scope user.slice"
+            " system.slice system.slice/dbus-broker.service"
+            " system.slice/sshd.service"
+            " system.slice/systemd-journald.service"
+            " system.slice/systemd-logind.service;"
+            " do echo $(($(cat $each/memory.min) / 1048576)); done"
+            " | paste --serial --delimiters=' '"
+        ),
+        "32 96 96 16 32 32 16",
     ),
 }
 HEALTH = {
@@ -834,6 +849,7 @@ def main(
     if host.key:
         always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
+        always |= ENTRY
         always |= DISKS | {
             "start-partitions-not-mounted": (
                 (
@@ -849,7 +865,8 @@ def main(
         machine.start(allow_reboot=True)
         read, get_in = enter(machine, host)
         get_in()
-        wrong = compare(read, always)
+        wrong = rests(read, machine.log, ROOT) if host.memory == LEAST else []
+        wrong += compare(read, always)
         if host.desktop:
             wrong += compare(read, LEAN | FONTS)
             wrong += open_desktop(machine, read, host.person)

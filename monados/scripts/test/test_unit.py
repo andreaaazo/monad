@@ -22,16 +22,17 @@ if TYPE_CHECKING:
 UNIT = Path(__file__).resolve().parent / "unit"
 SHARED = ("frame.bash", "pinned.bash")
 SUITES = (
-    "monados/benchmarks",
-    "monados/modules/one/benchmark",
-    "scripts/ci",
-    "tools/checks/scripts/go",
+    "monados/benchmarks/test_trial.py",
+    "monados/modules/one/benchmark/test_trial.py",
+    "scripts/ci/test_second.py",
+    "scripts/ci/test_trial.py",
+    "tools/checks/scripts/go/test_trial.py",
 )
 LEFT_OUT = (
-    "papers/source",
-    "tools/checks/scripts",
-    "tools/checks/scripts/toml",
-    "tools/maps/scripts",
+    "papers/source/test_trial.py",
+    "tools/checks/scripts/test_trial.py",
+    "tools/checks/scripts/toml/test_trial.py",
+    "tools/maps/scripts/test_trial.py",
 )
 BUILDS = (
     "test-monad-disks",
@@ -166,7 +167,6 @@ class Trial(unittest.TestCase):
         (self.work / "tmp").mkdir()
         for name in (*SUITES, *LEFT_OUT):
             self.suite(name)
-        self.write("scripts/ci/test_second.py", "")
         for name in ("monados/papers", "papers"):
             self.write(f"{name}/.gitattributes", "* -check\n")
         attributes = self.work / "git/attributes"
@@ -222,7 +222,7 @@ class Trial(unittest.TestCase):
         files = {
             file: str(self.work / file) for file in ("during", "found", "ran")
         }
-        self.write(f"{name}/test_trial.py", SUITE.format(name=name, **files))
+        self.write(name, SUITE.format(name=name, **files))
 
     def git(self, *arguments: str) -> None:
         git = shutil.which("git")
@@ -305,11 +305,12 @@ class Unit(Trial):
             },
         )
 
-    def test_the_three_shares_are_every_part_and_have_none_in_common(
+    def test_the_four_shares_are_every_part_and_have_none_in_common(
         self,
     ) -> None:
         for share, parts, asks in (
-            ("builds", BUILDS, ["#lib.builds"]),
+            ("builds", BUILDS[1:], ["#lib.builds"]),
+            ("longest", BUILDS[:1], ["#lib.builds"]),
             ("nix", [*NIX], ["#lib.tests"]),
             ("python", SUITES, []),
         ):
@@ -574,9 +575,10 @@ fi
         )
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
-        self.suite("monados/modules/new")
+        new = "monados/modules/new/test_trial.py"
+        self.suite(new)
         self.git("add", ".")
-        self.assertIn("monados/modules/new", self.ends(0, set()))
+        self.assertIn(new, self.ends(0, set()))
 
     def test_each_red_is_named_and_stops_no_other_part(self) -> None:
         for red in ({part} for part in PARTS):
@@ -599,6 +601,13 @@ class ListOfBuilds(Trial):
         self.assertIn(
             "\nunit: error: test-disks-cards: its fault: whole\n", self.said
         )
+
+    def test_with_no_list_each_share_of_the_builds_is_red(self) -> None:
+        self.environment["BUILDS_OF_NIX"] = "[ ]"
+        for share in ("builds", "longest"):
+            with self.subTest(share):
+                self.assertEqual(self.ends(1, {"lib.builds"}, share), [])
+                (self.work / "ran").unlink()
 
     def test_with_no_list_of_builds_it_is_red_and_the_rest_runs(self) -> None:
         for builds in ('throw "broken"', "[ ]"):
@@ -647,7 +656,7 @@ esac
         self.assertEqual(self.warned(600, "true"), [])
         self.assertRegex(
             self.told,
-            rf"\nunit: {len(BUILDS)} parts in \d+ s, the longest: "
+            rf"\nunit: {len(BUILDS) - 1} parts in \d+ s, the longest: "
             r"[2-9] s test-installer, [1-8] s cloud, \d s test-\S+\n",
         )
 
