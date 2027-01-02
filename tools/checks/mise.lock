@@ -47,13 +47,13 @@ url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/8
 provenance = "github-attestations"
 
 [[tools."http:mise-schema"]]
-version = "2026.12.16"
+version = "2026.12.19"
 backend = "http:mise-schema"
-specifiers = ["2026.12.16"]
+specifiers = ["2026.12.19"]
 
 [tools."http:mise-schema"."platforms.linux-x64"]
-checksum = "sha256:7286cd34ea66a8ad2be8c6682eebf7488b35df3ae8d170e37d5e9fe097a1ba93"
-url = "https://raw.githubusercontent.com/jdx/mise/v2026.12.16/schema/mise.json"
+checksum = "sha256:70d1414f201587254da5986e6369823990fd0f37dbc06c1a2da7211f9fbd0322"
+url = "https://raw.githubusercontent.com/jdx/mise/v2026.12.19/schema/mise.json"
 
 [[tools."http:ruff-schema"]]
 version = "0.17.8"
@@ -132,14 +132,14 @@ url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762022"
 
 [[tools.tombi]]
-version = "1.12.5"
+version = "1.12.8"
 backend = "aqua:tombi-toml/tombi"
-specifiers = ["1.12.5"]
+specifiers = ["1.12.8"]
 
 [tools.tombi."platforms.linux-x64"]
-checksum = "sha256:231620e05e1fb5a7b44af9323098df4cf299b6ac427c965925613c55e22ee5f2"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.12.5/tombi-cli-1.12.5-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/935254316"
+checksum = "sha256:d44543644993567702348fb0014339e4c134f48b203abd419893bb3c34adb902"
+url = "https://github.com/tombi-toml/tombi/releases/download/v1.12.8/tombi-cli-1.12.8-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/946418823"
 provenance = "github-attestations"
 
 [[tools.uv]]

@@ -18,7 +18,7 @@ python = "3.15.3"
 ruff = "0.17.8"
 "pypi:yamllint" = "1.38.0"
 "github:NixOS/nixfmt" = "1.5.0"
-tombi = "1.12.5"
+tombi = "1.12.8"
 yamlfmt = "0.21.0"
 golangci-lint = "2.16.0"
 "pypi:clang-format" = "23.1.8"
@@ -27,7 +27,7 @@ actionlint = "1.7.12"
 "pypi:zizmor" = "1.33.1"
 
 [tools."http:mise-schema"]
-version = "2026.12.16"
+version = "2026.12.19"
 url = "https://raw.githubusercontent.com/jdx/mise/v{{ version }}/schema/mise.json"
 
 [tools."http:ruff-schema"]
