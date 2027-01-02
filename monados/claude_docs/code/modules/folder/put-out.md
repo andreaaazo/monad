@@ -41,8 +41,8 @@ no server is touched, before.
 
 ## Its tests
 
-- A Go test of `cmd/monad-folder` whose stand-ins are found by PATH begins with `apart`: it runs again in a process of its own, beside the
-  others, and is red unless that one says that it passed.
+- A Go test of `cmd/monad-folder` whose stand-ins are found by PATH begins with `apart`, once: it runs again in a process of its own,
+  beside the others, and is red unless that one says that it passed. A subtest of it does not begin so too: that is red.
 
 ## Open points
 

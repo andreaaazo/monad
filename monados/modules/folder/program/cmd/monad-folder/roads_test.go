@@ -52,7 +52,7 @@ const (
 // other devices have, and its lock is one that the thief did not write. Short of a yes nothing is
 // opened and no server is touched.
 //
-//nolint:paralleltest // It sets PATH.
+//nolint:paralleltest,tparallel // Each road sets PATH, in a process of its own.
 func TestEachRoadOutOfAPutOut(t *testing.T) {
 	const (
 		ages    = "2026-12-30\n"

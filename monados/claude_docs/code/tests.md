@@ -70,8 +70,8 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
   that forgets now is green; on a short real limit, a stop is red too.
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- A Go test that runs what it wrote is never parallel (`t.Setenv`,
-  `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). Unchecked.
+- A Go test that runs what it wrote is never parallel, or `apart` (`put-out.md`):
+  another's fork holds it open (golang/go#22315). Unchecked.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
