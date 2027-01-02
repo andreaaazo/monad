@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each line is a way to type the command.
 package main
 
 import (

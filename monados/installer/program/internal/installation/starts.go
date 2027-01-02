@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each check of a start stays explicit, and names itself.
+//nolint:wrapcheck // Each check of a start names itself.
 package installation
 
 import (

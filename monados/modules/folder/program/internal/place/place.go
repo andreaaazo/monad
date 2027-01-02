@@ -5,7 +5,7 @@
 // Package place puts a file in place whole: whoever reads it, after a power cut
 // too, finds the one of before or the new one, never a half.
 //
-//nolint:gosec,maintidx // Each step that can fail is one line.
+//nolint:gosec // Each step that can fail is one line.
 package place
 
 import (

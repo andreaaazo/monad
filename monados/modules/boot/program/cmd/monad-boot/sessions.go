@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // Each fact is read by one function, from the kernel's files.
+//nolint:gosec,wrapcheck // The files are of the kernel.
 package main
 
 import (

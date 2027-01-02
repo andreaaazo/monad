@@ -4,7 +4,7 @@
 
 // Package main provides the program that says which version the disks of a server may take.
 //
-//nolint:maintidx,wrapcheck // Each fact is read in line, and each refusal says what to type.
+//nolint:wrapcheck // Each refusal says what to type.
 package main
 
 import (

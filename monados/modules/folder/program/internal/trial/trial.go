@@ -4,7 +4,7 @@
 
 // Package trial gives the tests a device: a folder, and an agent that holds its key.
 //
-//nolint:gosec,maintidx // The tests give the names.
+//nolint:gosec // The tests give the names.
 package trial
 
 import (

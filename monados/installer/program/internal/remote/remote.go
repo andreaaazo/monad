@@ -4,7 +4,7 @@
 
 // Package remote reaches the machine of a provider from the PC of its owner.
 //
-//nolint:maintidx,wrapcheck // Each step stays explicit; Look names the one that failed.
+//nolint:wrapcheck // Look names the one that failed.
 package remote
 
 import (

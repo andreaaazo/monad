@@ -6,7 +6,7 @@
 // writes over nothing: what stands in the place of a new file comes out whole, and an edit
 // that comes out goes back in, joined.
 //
-//nolint:gosec,maintidx,wrapcheck // The history and the folder name what they are about.
+//nolint:gosec,wrapcheck // The history and the folder name what they are about.
 package arrival
 
 import (

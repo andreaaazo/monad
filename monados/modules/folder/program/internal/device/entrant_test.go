@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gocognit,goconst,maintidx // Fixtures are the specification.
+//nolint:gocognit,goconst // Fixtures are the specification.
 package device_test
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,dupword,funlen,gocognit,goconst,gosec,maintidx // Names, fixtures, and each yes.
+//nolint:cyclop,dupword,funlen,gocognit,goconst,gosec // Names, fixtures, and each yes.
 package main
 
 import (

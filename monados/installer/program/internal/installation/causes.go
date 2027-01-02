@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each sign that a machine gives of what stopped stays explicit.
 package installation
 
 import (

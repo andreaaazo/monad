@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // As in join_test.go.
+//nolint:goconst // As in join_test.go.
 package history_test
 
 import (

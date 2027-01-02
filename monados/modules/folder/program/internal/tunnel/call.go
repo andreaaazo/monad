@@ -5,7 +5,7 @@
 // Package tunnel finds the other devices of an owner on the networks of this one, with no
 // name asked to anybody, and talks to them alone: a stranger gets no packet.
 //
-//nolint:maintidx,wrapcheck // Each error names what failed.
+//nolint:wrapcheck // Each error names what failed.
 package tunnel
 
 import (

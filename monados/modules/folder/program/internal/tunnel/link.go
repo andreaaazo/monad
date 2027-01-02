@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx // The files are of the kernel.
+//nolint:gosec // The files are of the kernel.
 package tunnel
 
 import (

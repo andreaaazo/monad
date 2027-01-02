@@ -5,7 +5,7 @@
 // Package interview asks the person what a file of a host, or of a person, does
 // not say yet, and what it says but does not match the machine.
 //
-//nolint:maintidx,wrapcheck // One explicit function for each kind of field; group names the field.
+//nolint:wrapcheck // group names the field.
 package interview
 
 import (

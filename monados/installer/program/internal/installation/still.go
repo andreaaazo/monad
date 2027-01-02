@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // The telling and the step end together, in sight of each other.
 package installation
 
 import (

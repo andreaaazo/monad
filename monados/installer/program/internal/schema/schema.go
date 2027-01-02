@@ -4,8 +4,6 @@
 
 // Package schema describes what a host file may say, as the ISO wrote it from
 // the contract of the hosts.
-//
-//nolint:maintidx // The order of the fields is one comparison.
 package schema
 
 import (

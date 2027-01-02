@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each part has one explicit function; readParts names the part.
+//nolint:wrapcheck // readParts names the part.
 package machine
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // It is this program again, and the ends are its specification.
+//nolint:goconst,gosec // It is this program again, and the ends are its specification.
 package main
 
 import (

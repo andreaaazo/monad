@@ -7,7 +7,7 @@
 // The kernel starts it in place of the initrd's /init. It leaves a copy of itself, which
 // watches until the machine stops, then becomes /init.
 //
-//nolint:maintidx,wrapcheck // Each step stays linear, and the kernel's errors name the call.
+//nolint:wrapcheck // The errors of the kernel name the call.
 package main
 
 import (

@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package main provides the program of the disks of a server.
-//
-//nolint:maintidx // The command line stays linear and explicit.
 package main
 
 import (

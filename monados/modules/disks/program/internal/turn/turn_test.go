@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,gosec,maintidx // Names and fixtures are the specification.
+//nolint:goconst,godoclint,gosec // Names and fixtures are the specification.
 package turn_test
 
 import (

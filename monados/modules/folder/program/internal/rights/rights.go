@@ -11,7 +11,7 @@
 // put-out by a device that is itself out, unseen, is none. Two that put each other out are a
 // question: only the owner knows which one is theirs.
 //
-//nolint:maintidx,wrapcheck // Each rule stays explicit, and the history names what it is about.
+//nolint:wrapcheck // The history names what it is about.
 package rights
 
 import (

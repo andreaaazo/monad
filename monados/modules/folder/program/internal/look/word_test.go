@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,funlen,gocognit,goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,funlen,gocognit,goconst,gosec // Names and fixtures are the specification.
 package look_test
 
 import (

@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each way to know the kind stays explicit.
 package machine
 
 import "io/fs"

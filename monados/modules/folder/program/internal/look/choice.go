@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosmopolitan,maintidx,wrapcheck // As in look.go, and the clock is of the owner.
+//nolint:gosmopolitan,wrapcheck // As in look.go, and the clock is of the owner.
 package look
 
 import (

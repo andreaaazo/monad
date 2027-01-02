@@ -5,7 +5,7 @@
 // Package halves judges a disk that was out of a mirrored array while the others ran: whether
 // it may hold writes that they lack, and how it comes back when it holds none.
 //
-//nolint:maintidx,wrapcheck // Each rule is one explicit function, and each error says its reason.
+//nolint:wrapcheck // Each error says its reason.
 package halves
 
 import (
