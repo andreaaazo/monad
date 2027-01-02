@@ -32,6 +32,9 @@ const (
 	state   = "run/monad-boot"
 	word    = "confirm"
 
+	specAt      = "boot.json"
+	firstStart  = "dev/disk/by-id/a-part1"
+	secondStart = "dev/disk/by-id/b-part1"
 	bootedPath  = "run/booted-system"
 	currentPath = "run/current-system"
 	writes      = "MONAD_TEST_WRITES"
@@ -59,6 +62,12 @@ const (
 
 	reboots = ". When the server can restart, type:\n  sudo systemctl reboot\n"
 
+	absent = started + " runs, but no disk that is here holds it, so a restart starts another " +
+		"version. Put a new disk in the place of the dead one, as monad-disks --help says, or, " +
+		"to write it again on the disks that are here, type:\n  sudo monad-boot confirm " +
+		started + "\n"
+	half = started + " runs, but its last write did not end, so a restart may start another " +
+		"version. To end it, type:\n  sudo monad-boot confirm " + started + "\n"
 	behind = started + " runs, but it is not the last version written: the next restart starts " +
 		tried + ", if a disk took it. When " + tried + " works, restart the server once it can, " +
 		"by sudo systemctl reboot. When it does not, sudo monad-boot confirm " + started +
@@ -83,8 +92,11 @@ const (
 	stay      = "stays"
 	shows     = "status"
 	removes   = "retire"
-	triedLink = "nix/var/nix/gcroots/monad-boot/1-trial"
-	newestAt  = "nix/var/nix/gcroots/monad-boot/newest-"
+	idle      = "nothing is left to type"
+	rootsAt   = "nix/var/nix/gcroots/monad-boot/"
+	triedLink = rootsAt + "1-trial"
+	newestAt  = rootsAt + "newest-"
+	slotAt    = rootsAt + "1-b"
 	unlike    = "%s: %v, %d: %s"
 	fails     = "exit 1"
 	person    = `{"data":[{"ProcessID":{"data":71},"UnixUserID":{"data":1000}}]}`
@@ -215,6 +227,7 @@ func TestAVersionStaysOnceADiskTookIt(t *testing.T) {
 		unwritten: prefix + unwritten + undone,
 	} {
 		host, _ := serves(t, runs, tried+"\n"+other, runs)
+		records(t, host, runs)
 
 		said, code := run([]string{stay}, host)
 		if said != want || (code == 65) != (want != "") {
@@ -274,6 +287,7 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 			restarted(t, host)
 		}
 
+		records(t, host, cmp.Or(test.kept, started))
 		err := errors.Join(links(host, triedLink, tried),
 			os.WriteFile(filepath.Join(host.root, state, paused), []byte(test.waits), 0o600))
 		if err != nil {
@@ -301,10 +315,15 @@ func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
 	for _, test := range []struct {
 		written map[string]string
 		want    string
+		code    int
 	}{
-		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind},
-		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind},
-		{map[string]string{newestAt + "12": started, newestAt + "9": tried}, ""},
+		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind, 65},
+		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind, 65},
+		{map[string]string{
+			newestAt + "12": started, newestAt + "9": tried, slotAt: started,
+		}, prefix + half, 65},
+		{map[string]string{newestAt + "12": started}, prefix + absent, 0},
+		{map[string]string{newestAt + "12": started, slotAt: started}, "", 0},
 	} {
 		host, _ := serves(t, started, "", started)
 
@@ -315,7 +334,7 @@ func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
 			}
 		}
 
-		replies(t, host, 0, test.want, stay)
+		replies(t, host, test.code, test.want, stay)
 		replies(t, host, 0, cmp.Or(test.want, prefix+started+" stays: nothing is left to type.\n"),
 			shows)
 	}
@@ -329,7 +348,7 @@ func TestAVersionWrittenThatDoesNotReadSaysSo(t *testing.T) {
 
 	said, code := run([]string{stay}, host)
 	if err != nil || code != exitSoftware ||
-		!strings.HasPrefix(said, prefix+"read which version was written last: ") {
+		!strings.HasPrefix(said, prefix+"read which version newest-x names: ") {
 		t.Errorf(unlike, newestAt, err, code, said)
 	}
 }
@@ -341,8 +360,9 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 		runs, waits, gone, newest, want string
 		trial                           bool
 	}{
-		"an older one running": {runs: started, newest: tried, want: behind},
-		"only tested":          {runs: tried, want: tried + undone},
+		"an older one running":    {runs: started, newest: tried, want: behind},
+		"on no disk that is here": {runs: started, newest: started, want: absent},
+		"only tested":             {runs: tried, want: tried + undone},
 		"its restart to come": {
 			runs: tried, waits: tried, want: tried + " runs, and starts once at the next restart",
 		},
@@ -390,11 +410,12 @@ func TestVersionsRetireOnceNoUpdateIsOpen(t *testing.T) {
 	for name, prepares := range map[string]func(t *testing.T, host *server) error{
 		"the last one written": func(_ *testing.T, host *server) error {
 			return errors.Join(links(*host, newestAt+"12", started),
-				links(*host, newestAt+"9", tried))
+				links(*host, slotAt, started))
 		},
 		"the last one confirmed twice": func(t *testing.T, host *server) error {
 			t.Helper()
 			restarted(t, *host)
+			records(t, *host, tried)
 
 			return errors.Join(os.Remove(filepath.Join(host.root, currentPath)),
 				os.Symlink(tried, filepath.Join(host.root, currentPath)),
@@ -516,7 +537,7 @@ func TestAVersionTriedThatDoesNotReadSaysSo(t *testing.T) {
 
 	said, code := run([]string{stay}, host)
 	if err != nil || code != exitSoftware ||
-		!strings.HasPrefix(said, prefix+"read which version was tried: readlink ") {
+		!strings.HasPrefix(said, prefix+"read which version 1-trial names: readlink ") {
 		t.Errorf(unlike, link, err, code, said)
 	}
 }
@@ -557,6 +578,7 @@ func TestAGuardThatHasNotLookedYetWritesNothingAndSaysWhatComesNext(t *testing.T
 	replies(t, host, exitRefused, early, word, tried)
 	replies(t, host, exitRefused, prefix+tried+undone, stay)
 	replies(t, host, 0, prefix+tried+undone, shows)
+	replies(t, host, 0, command+"\n", asksWord)
 
 	if *wrote != "" {
 		t.Errorf("before the guard looked it wrote %s", *wrote)
@@ -892,6 +914,10 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	}
 
 	err := errors.Join(os.MkdirAll(filepath.Join(host.root, state), 0o700),
+		os.MkdirAll(filepath.Join(host.root, filepath.Dir(firstStart)), 0o700),
+		starting(host, started), starting(host, tried), starting(host, other),
+		os.WriteFile(filepath.Join(host.root, firstStart), nil, 0o600),
+		os.WriteFile(filepath.Join(host.root, secondStart), nil, 0o600),
 		os.MkdirAll(filepath.Join(host.root, proc), 0o700),
 		os.WriteFile(filepath.Join(host.root, line), []byte("quiet monad.minutes=10\n"), 0o600),
 		os.Symlink(started, filepath.Join(host.root, bootedPath)),
@@ -922,10 +948,27 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	return host, since
 }
 
+func starting(host server, version string) error {
+	folder := filepath.Join(host.root, version)
+
+	return errors.Join(os.MkdirAll(folder, 0o700), os.WriteFile(filepath.Join(folder, specAt),
+		[]byte(`{"org.monados.boot.v1":{"disks":[{"device":"/`+firstStart+`"},{"device":"/`+
+			secondStart+`"}]}}`), 0o600))
+}
+
 func links(host server, name, version string) error {
 	link := filepath.Join(host.root, name)
 
 	return errors.Join(os.MkdirAll(filepath.Dir(link), 0o700), os.Symlink(version, link))
+}
+
+func records(t *testing.T, host server, version string) {
+	t.Helper()
+
+	err := errors.Join(links(host, newestAt+"12", version), links(host, slotAt, version))
+	if err != nil {
+		t.Fatal(err)
+	}
 }
 
 func replies(t *testing.T, host server, exits int, want string, words ...string) {

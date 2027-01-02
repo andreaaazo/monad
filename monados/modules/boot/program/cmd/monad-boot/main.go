@@ -52,7 +52,8 @@ const (
 	forgives = prefix + "these units fail, and did before this version too, so they do not " +
 		"count against it: %s. From another machine nh ends in error for them, even once the " +
 		"version is written, unless you type --continue-on-activation-failure.\n"
-	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test in place " +
+	unstarted = "read which version started: %w"
+	untried   = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test in place " +
 		"of nh os switch or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
 		"command again, over a new connection from another machine"
 
@@ -62,6 +63,7 @@ const (
        monad-boot status [<version>]
        monad-boot restarts
        monad-boot stays
+       monad-boot left-to-type
        monad-boot before
 
 Write <version>, the store path of a system, on the disks of this server, as the one that
@@ -98,20 +100,29 @@ that, and is no failure. No way back: nh os rollback fails too, once their gener
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.
 
-stays says whether the version that runs is one of the first two, which the server never
-leaves alone, and no other waits for a restart: if not, it names the next command to type. It
-also names a version that did not stay after its restart, until another one is written, and the
-last one written, which the next restart starts, when an older one runs. Who enters the server
-reads the same. status, for a person, says it of <version>, or of the one that runs, exits 0,
-and says too when nothing is left to type.
+stays names the next command to type, and exits 65, while the version that runs is only tested or
+on trial, or is not the last one written; while its last write did not end; and while another one
+waits for a restart. With 0 it may still name a version that did not stay after its restart, until
+another one is written, or say that no disk that is here holds the one that runs: a new disk is
+then the cure, so nothing keeps it out. Who enters the server reads the same. status, for a
+person, says it of <version>, or of the one that runs, exits 0, and says too when nothing is left
+to type.
+
+left-to-type says it to a program, in one word, about the version that runs: nothing, with which
+stays exits 0, restart, or command for any other one. nothing needs each last version written to
+be the one that runs, and a disk that is here to hold it; or none written, and the one that
+started running. Any account may ask. One that is not root reads less, and command is then what
+it cannot settle, a restart too. It reads nothing in two states where root does not, as a restart
+keeps the version that runs: another one waits for it, or it is the last one written, tested over
+an older one.
 
 restarts is for the unit monad-boot-restarts: a panic of a system that runs restarts the server,
 three times in a row at most. It counts the starts that ended with no shutdown, by a power cut
 too: a shutdown in order, or an hour of work, forgets them.
 
-Exit status: 0 when a disk took the version, or it stays; 64 for wrong arguments; 65 when it
-is refused, or a restart may start another; 70 when a fact cannot be read; else that of
-monad-boot-mirror, which writes.
+Exit status: 0 when a disk took the version, it stays, or its word was said; 64 for wrong
+arguments; 65 when it is refused, or a restart may start another; 70 when a fact cannot be read;
+else that of monad-boot-mirror, which writes.
 `
 )
 
@@ -187,7 +198,7 @@ func (server server) base() (string, error) {
 func (server server) booted() (string, error) {
 	version, err := running.Started(server.root)
 	if err != nil {
-		return "", fmt.Errorf("read which version started: %w", err)
+		return "", fmt.Errorf(unstarted, err)
 	}
 
 	return version, nil
@@ -361,6 +372,8 @@ func run(words []string, server server) (text string, code int) {
 		return usage, 0
 	case slices.Equal(words, []string{"stays"}):
 		return server.stays()
+	case slices.Equal(words, []string{"left-to-type"}):
+		return server.leftToType()
 	case len(words) > 0 && len(words) <= confirmWords && words[0] == "status":
 		return server.status(words[1:])
 	default:

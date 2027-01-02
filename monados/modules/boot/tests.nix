@@ -546,18 +546,55 @@ in
     };
   };
 
-  testLocksItsWritesWhereTheGuardLooks = {
+  testKeepsTheFilesThatAnotherVersionReadsOrWrote = {
     expr =
       let
         inherit ((machine (server { })).config.environment) systemPackages;
         confirm = lib.findFirst (
           package: lib.getName package == "monad-boot"
         ) null systemPackages;
+        typed =
+          names: file:
+          lib.listToAttrs (
+            map (found: lib.nameValuePair (lib.head found) (lib.last found)) (
+              lib.filter lib.isList (
+                builtins.split "[[:space:]](${names})[[:space:]]+= ([a-zA-Z]+ [+] )?\"([^\"]*)\"" (
+                  lib.readFile file
+                )
+              )
+            )
+          );
+        linesOf =
+          word: text:
+          map lib.trim (lib.filter (lib.hasInfix word) (lib.splitString "\n" text));
       in
-      lib.filter (lib.hasInfix "MONAD_LOCK=") (
-        lib.splitString "\n" confirm.mirror.text
-      );
-    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
+      {
+        guard = typed "writeFile" ./program/cmd/monad-guard/guard.go;
+        running = typed "back|folder|given|held|kept|waits" ./program/internal/running/running.go;
+        mirror =
+          lib.concatMap (name: linesOf "${name}=" confirm.mirror.text) [
+            "MONAD_LOCK"
+            "MONAD_STATE"
+          ]
+          ++ linesOf ">\"\${MONAD_STATE}/" (lib.readFile ./mirror.sh);
+      };
+    expected = {
+      guard.writeFile = "/run/monad-boot-start/lock";
+      running = {
+        back = "/returned";
+        folder = "run/monad-boot";
+        given = "/without";
+        held = "/guard";
+        kept = "/kept";
+        waits = "/waits";
+      };
+      mirror = [
+        "MONAD_LOCK=/run/monad-boot-start/lock"
+        "MONAD_STATE=/run/monad-boot"
+        "printf '%s\\n' \"\${version}\" >>\"\${MONAD_STATE}/kept\""
+        "printf '%s\\n' \"\${trial}\" >\"\${MONAD_STATE}/waits\""
+      ];
+    };
   };
 
   testLetsOnlyRootHoldASwitch = {

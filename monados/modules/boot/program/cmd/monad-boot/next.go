@@ -7,8 +7,11 @@ package main
 
 import (
 	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,10 +22,13 @@ import (
 )
 
 const (
-	trials   = "nix/var/nix/gcroots/monad-boot/*-trial"
-	serials  = "newest-"
+	command = "command"
+	nothing = "nothing"
+	restart = "restart"
+
+	bootFile = "boot.json"
 	retiring = "--retire"
-	written  = "nix/var/nix/gcroots/monad-boot/" + serials + "*"
+	roots    = "nix/var/nix/gcroots/monad-boot"
 
 	begins = "%s runs, but in minutes the server goes back by itself to the version before. For " +
 		"it to stay, over a new connection from another machine, type:\n  nh os switch"
@@ -40,6 +46,11 @@ const (
 	older = "%[1]s runs, but it is not the last version written: the next restart starts %[2]s, " +
 		"if a disk took it. When %[2]s works, restart the server once it can, by sudo systemctl " +
 		"reboot. When it does not, sudo monad-boot confirm %[1]s keeps this one."
+	halfway = "%[1]s runs, but its last write did not end, so a restart may start another " +
+		"version. To end it, type:\n  sudo monad-boot confirm %[1]s"
+	nowhere = "%[1]s runs, but no disk that is here holds it, so a restart starts another " +
+		"version. Put a new disk in the place of the dead one, as monad-disks --help says, or, " +
+		"to write it again on the disks that are here, type:\n  sudo monad-boot confirm %[1]s"
 	ending = prefix + "nothing was retired: "
 	starts = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
 		"before it. For it to stay, over a new connection from another machine, type:\n" +
@@ -48,84 +59,202 @@ const (
 		"  sudo journalctl --identifier=monad-guard"
 )
 
-func (server server) next(version string) (word string, open bool, failure error) {
+type bootspec struct {
+	//nolint:tagliatelle // NixOS names each extension of its bootspec so.
+	Server partitions `json:"org.monados.boot.v1"`
+}
+
+type partition struct {
+	Device string `json:"device"`
+}
+
+type partitions struct {
+	Disks []partition `json:"disks"`
+}
+
+type typed struct {
+	word string
+	text string
+	bars bool
+}
+
+type record struct {
+	last  map[uint64]string
+	slots []string
+	tried []string
+}
+
+func (kept *record) closes(version, started string) bool {
+	if len(kept.last) == 0 {
+		return version == started
+	}
+
+	return slices.Contains(kept.slots, version) && kept.names(version)
+}
+
+func (kept *record) gone(booted string) string {
+	for _, tried := range kept.tried {
+		if tried != booted {
+			return tried
+		}
+	}
+
+	return ""
+}
+
+func (kept *record) names(version string) bool {
+	return len(kept.last) > 0 &&
+		!slices.ContainsFunc(slices.Collect(maps.Values(kept.last)), func(last string) bool {
+			return last != version
+		})
+}
+
+func (kept *record) newest(version string) string {
+	if len(kept.last) == 0 {
+		return version
+	}
+
+	return kept.last[slices.Max(slices.Collect(maps.Keys(kept.last)))]
+}
+
+func (kept *record) reads(link string, here []string) error {
+	kind, slot, _ := strings.Cut(filepath.Base(link), "-")
+	version, err := os.Readlink(link)
+
+	switch {
+	case kind == "newest":
+		serial, parseErr := strconv.ParseUint(slot, 10, 64)
+		kept.last[serial] = version
+
+		return errors.Join(parseErr, err)
+	case slot == "trial":
+		kept.tried = append(kept.tried, version)
+	case slices.Contains(here, kind) && (slot == "a" || slot == "b"):
+		kept.slots = append(kept.slots, version)
+	default:
+		return nil
+	}
+
+	return err
+}
+
+func (server server) leftToType() (text string, code int) {
+	version, err := server.current()
+	if err != nil {
+		return answer(err)
+	}
+
+	found, err := server.next(version)
+	if errors.Is(err, fs.ErrPermission) {
+		found, err = server.outside(version)
+	}
+
+	if err != nil {
+		return answer(err)
+	}
+
+	return found.word + "\n", 0
+}
+
+func (server server) next(version string) (typed, error) {
 	kept, err := server.keeps(version)
 	if err != nil {
-		return "", false, err
+		return typed{}, err
 	}
 
 	booted, err := server.booted()
 	if err != nil {
-		return "", false, err
+		return typed{}, err
 	}
 
 	waits, err := running.Waits(server.root)
 	if err != nil {
-		return "", false, fmt.Errorf("read which version waits for a restart: %w", err)
+		return typed{}, fmt.Errorf("read which version waits for a restart: %w", err)
 	}
 
 	switch {
 	case !kept:
-		word, err = server.trial(version, booted, waits)
+		return server.trial(version, booted, waits)
 	case len(waits) > 0:
-		word = fmt.Sprintf(leaves, version, waits[0])
+		return typed{restart, fmt.Sprintf(leaves, version, waits[0]), true}, nil
 	default:
-		word, err = server.settled(version, booted)
-
-		return word, false, err
+		return server.settled(version, booted)
 	}
-
-	return word, true, err
 }
 
-func (server server) gone(booted string) (string, error) {
-	links, err := filepath.Glob(filepath.Join(server.root, trials))
+func (server server) outside(version string) (typed, error) {
+	started, err := os.Readlink(filepath.Join(server.root, bootedLink))
 	if err != nil {
-		return "", fmt.Errorf("find the versions tried: %w", err)
+		return typed{}, fmt.Errorf(unstarted, err)
+	}
+
+	kept, err := server.record()
+	if err != nil {
+		return typed{}, err
+	}
+
+	if kept.closes(version, started) {
+		return typed{nothing, "", false}, nil
+	}
+
+	return typed{command, "", true}, nil
+}
+
+func (server server) present() ([]string, error) {
+	version, err := server.current()
+	if err != nil {
+		return nil, err
+	}
+
+	spec := bootspec{}
+
+	//nolint:gosec // The version is the one that runs.
+	text, err := os.ReadFile(filepath.Join(server.root, version, bootFile))
+	if err == nil {
+		err = json.Unmarshal(text, &spec)
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("read which disks start the server: %w", err)
+	}
+
+	here := make([]string, 0, len(spec.Server.Disks))
+
+	for number, disk := range spec.Server.Disks {
+		_, err = os.Stat(filepath.Join(server.root, disk.Device))
+		if err == nil {
+			here = append(here, strconv.Itoa(number))
+		}
+
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf("read whether disk %d is here: %w", number, err)
+		}
+	}
+
+	return here, nil
+}
+
+func (server server) record() (*record, error) {
+	kept := &record{last: make(map[uint64]string), slots: nil, tried: nil}
+
+	here, err := server.present()
+	if err != nil {
+		return nil, err
+	}
+
+	links, err := os.ReadDir(filepath.Join(server.root, roots))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("read which versions the disks hold: %w", err)
 	}
 
 	for _, link := range links {
-		tried, readErr := os.Readlink(link)
-		if readErr != nil {
-			return "", fmt.Errorf("read which version was tried: %w", readErr)
-		}
-
-		if tried != booted {
-			return tried, nil
-		}
-	}
-
-	return "", nil
-}
-
-func (server server) passed(version string) (string, error) {
-	links, err := filepath.Glob(filepath.Join(server.root, written))
-	if err != nil {
-		return "", fmt.Errorf("find the versions written: %w", err)
-	}
-
-	last, newest := uint64(0), version
-
-	for _, link := range links {
-		number := strings.TrimPrefix(filepath.Base(link), serials)
-		serial, parseErr := strconv.ParseUint(number, 10, 64)
-		target, readErr := os.Readlink(link)
-
-		err = errors.Join(parseErr, readErr)
+		err = kept.reads(filepath.Join(server.root, roots, link.Name()), here)
 		if err != nil {
-			return "", fmt.Errorf("read which version was written last: %w", err)
-		}
-
-		if serial > last {
-			last, newest = serial, target
+			return nil, fmt.Errorf("read which version %s names: %w", link.Name(), err)
 		}
 	}
 
-	if newest == version {
-		return "", nil
-	}
-
-	return fmt.Sprintf(older, version, newest), nil
+	return kept, nil
 }
 
 func (server server) retire() (text string, code int) {
@@ -151,18 +280,26 @@ func (server server) retire() (text string, code int) {
 	return answer(server.write(retiring))
 }
 
-func (server server) settled(version, booted string) (string, error) {
-	word, err := server.passed(version)
-	if err != nil || word != "" {
-		return word, err
+func (server server) settled(version, booted string) (typed, error) {
+	kept, err := server.record()
+	if err != nil {
+		return typed{}, err
 	}
 
-	tried, err := server.gone(booted)
-	if err != nil || tried == "" {
-		return "", err
-	}
+	newest, tried := kept.newest(version), kept.gone(booted)
 
-	return fmt.Sprintf(went, tried, version), nil
+	switch {
+	case newest != version:
+		return typed{command, fmt.Sprintf(older, version, newest), true}, nil
+	case kept.closes(version, booted) && tried != "":
+		return typed{nothing, fmt.Sprintf(went, tried, version), false}, nil
+	case kept.closes(version, booted):
+		return typed{nothing, "", false}, nil
+	case kept.names(version) && !slices.Contains(kept.slots, version):
+		return typed{command, fmt.Sprintf(nowhere, version), false}, nil
+	default:
+		return typed{command, fmt.Sprintf(halfway, version), true}, nil
+	}
 }
 
 func (server server) stays() (text string, code int) {
@@ -171,16 +308,16 @@ func (server server) stays() (text string, code int) {
 		return answer(err)
 	}
 
-	word, open, err := server.next(version)
-	if err != nil || word == "" {
+	found, err := server.next(version)
+	if err != nil || found.text == "" {
 		return answer(err)
 	}
 
-	if open {
+	if found.bars {
 		code = exitRefused
 	}
 
-	return prefix + word + "\n", code
+	return prefix + found.text + "\n", code
 }
 
 func (server server) status(words []string) (text string, code int) {
@@ -193,30 +330,30 @@ func (server server) status(words []string) (text string, code int) {
 		return answer(err)
 	}
 
-	word, _, err := server.next(version)
+	found, err := server.next(version)
 	if err != nil {
 		return answer(err)
 	}
 
-	return prefix + cmp.Or(word, version+" stays: nothing is left to type.") + "\n", 0
+	return prefix + cmp.Or(found.text, version+" stays: nothing is left to type.") + "\n", 0
 }
 
-func (server server) trial(version, booted string, waits []string) (string, error) {
+func (server server) trial(version, booted string, waits []string) (typed, error) {
 	if slices.Contains(waits, version) {
-		return fmt.Sprintf(comes, version), nil
+		return typed{restart, fmt.Sprintf(comes, version), true}, nil
 	}
 
 	err := unwatched(running.Watched(server.root))
 
 	switch {
 	case errors.Is(err, running.ErrAlone):
-		return fmt.Sprintf(lone, version), nil
+		return typed{restart, fmt.Sprintf(lone, version), true}, nil
 	case err != nil && !errors.Is(err, running.ErrUnseen):
-		return "", err
+		return typed{}, err
 	case version == booted:
-		return fmt.Sprintf(starts, version), nil
+		return typed{command, fmt.Sprintf(starts, version), true}, nil
 	default:
-		return fmt.Sprintf(begins, version), nil
+		return typed{command, fmt.Sprintf(begins, version), true}, nil
 	}
 }
 
@@ -226,14 +363,16 @@ func (server server) unended(version string) (string, error) {
 		return "", err
 	}
 
-	tried, err := server.gone(booted)
+	kept, err := server.record()
 	if err != nil {
 		return "", err
 	}
 
-	word, open, err := server.next(version)
-	if err != nil || open || tried == "" {
-		return word, err
+	tried := kept.gone(booted)
+
+	found, err := server.next(version)
+	if err != nil || found.word != nothing || tried == "" {
+		return found.text, err
 	}
 
 	return fmt.Sprintf(spent, tried, version), nil

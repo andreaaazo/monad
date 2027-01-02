@@ -56,9 +56,7 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## Open points
 
-- A confirmation cut after its first disk leaves two `newest-` until the next start (`../boot/cut.md`); `monad-boot
-  status` may be silent: `sudo monad-boot confirm <the version that runs>` ends it.
-- Renamed in `boot`, `newest-*`, `-a` and `-b` turn no test red: next, a word of `monad-boot`.
+- Renamed in `boot`, `newest-*`, `-a` and `-b` turn no test red: next, this program asks `monad-boot left-to-type` (`../boot/next.md`).
 - A disk whose every leg is closed is asked by nobody: its restart may not end.
 - A read error of a disk with no leg to add counts as an answer.
 - A btrfs mounted `degraded` counts its missing disk as another fault.
