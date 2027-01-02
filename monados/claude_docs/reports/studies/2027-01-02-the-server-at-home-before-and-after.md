@@ -40,7 +40,7 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 
 | Scenario | Before | After | Reference | Change | Uncertainty | Residual cost | Guarantee kept | Proof |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Weight | 983.1 MiB | 779.3, WEIGHT | equal 935, plain 974, another machine | -21% | a sum | needed 580, firmware 156 of it | each step of the README runs | `nix path-info -S`, `r2d2` |
+| Weight | 983.1 MiB | 779.3 | equal 935, plain 974, another machine | -21% | a sum | needed 580, firmware 156 of it | each step of the README runs | `nix path-info -S`, `r2d2` |
 | To download when our programs alone change, AMD | 810 MiB | 122 (#793, #799) | not measured | -85% | Nix's plan, no transfer | Python 54, Go 48 | it builds what no cache has | `2027-01-01-what-the-servers-ship.md` |
 | With a new kernel and firmware | 1152 MiB | 1067 | not measured | -7% | one move | firmware 660 | the same | the same |
 | Free room that such an update needs | not measured | 5.0 GiB of files | not measured | | btrfs takes 1.6 less (computed) | the version before stays | the way back | `space.md` |

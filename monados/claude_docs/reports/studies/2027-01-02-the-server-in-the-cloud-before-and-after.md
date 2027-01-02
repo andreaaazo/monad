@@ -38,7 +38,7 @@ past a limit.
 
 | Scenario | Before | After | Reference | Change | Uncertainty | Residual cost | Guarantee kept | Proof |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Weight | 759.4 MiB | 604.5, WEIGHT | equal 934, plain 933 | -20% | a sum | needed 405 | each step of the README runs | `nix path-info -S`, `lando` |
+| Weight; units | 759.4 MiB; 167 | 604.5; 155 | equal 934, plain 933 | -20% | a sum | needed 405 | each step of the README runs | `nix path-info -S`, `lando` |
 | To download when our programs alone change | 200 MiB | 122 (#640, #793, #799) | not measured | -39% | Nix's plan, no transfer | Python 54, Go 48 | it builds what no cache has | `2027-01-01-what-the-servers-ship.md` |
 | With a new kernel | 491 MiB | 407 | not measured | -17% | one move | drivers 128 | the same | the same |
 | Free room that such an update needs | not measured | 1.4 GiB of files | not measured | | | the version before stays | the way back | `space.md` |
