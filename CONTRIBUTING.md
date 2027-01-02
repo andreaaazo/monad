@@ -312,6 +312,7 @@ flowchart TD
         ci_hosts["VM (hosts)<br/>task test:host"]
         ci_list["List the hosts and the slices<br/>task test:changed"]
         ci_lock["Lockfiles<br/>task lock:check"]
+        ci_longest["Test (longest build)<br/>task test:unit:longest"]
         ci_nix["Test (Nix)<br/>task test:unit:nix"]
         ci_python["Test (Python)<br/>task test:unit:python"]
         ci_slices["VM (slices)<br/>task test:slice"]
@@ -326,12 +327,14 @@ flowchart TD
     ci_hosts --> ci_gate
     ci_list --> ci_gate
     ci_lock --> ci_gate
+    ci_longest --> ci_gate
     ci_nix --> ci_gate
     ci_python --> ci_gate
     ci_slices --> ci_gate
     ci_list --> ci_hosts
     pr --> ci_list
     pr --> ci_lock
+    pr --> ci_longest
     pr --> ci_nix
     pr --> ci_python
     ci_list --> ci_slices
@@ -468,6 +471,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below. "Nothing says ... any more": `task steps:words` in `monados/` |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test (builds), in the CI workflow | `task test:unit:builds` | fix the program or the test that the log names last, by what its red means |
+| Test (longest build), in the CI workflow | `task test:unit:longest` | as for Test (builds) |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
 | Test (Python), in the CI workflow | `task test:unit:python` | fix the script, or its test when the behaviour changed on purpose |
 | List the hosts and the slices, in the CI workflow | `task test:changed -- upstream/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |

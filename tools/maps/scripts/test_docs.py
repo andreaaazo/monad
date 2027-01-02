@@ -735,6 +735,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 {"tasks.test:unit:nix.cmds.0": GONE},
                 {"tasks.test:unit:builds.cmds.+": {"task": "maps:test"}},
                 {"tasks.test:unit:builds.silent": True},
+                {"tasks.test:unit:longest": GONE},
+                {"tasks.test:unit:longest.silent": True},
                 {"tasks.test:unit:python": GONE},
                 {"tasks.test:unit:python.silent": True},
             )
@@ -825,6 +827,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {"tasks.test:unit:builds.cmds.0": LOCK},
             "test:unit:builds of monados/Taskfile.yml is not test:unit",
+        ),
+        (
+            {"tasks.test:unit:longest.cmds.0": LOCK},
+            "test:unit:longest of monados/Taskfile.yml is not test:unit",
         ),
         (
             {"tasks.test:unit:python.cmds.0": LOCK},
