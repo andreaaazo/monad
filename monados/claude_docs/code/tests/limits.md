@@ -16,6 +16,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `limits.nix`: the tests of a job, all still, end in its minutes (`jobs.json`, held to the workflows), 5 of them for
   what comes before. Of 18 jobs of the hosts, that took 5.3, a host 6.8 of its 16.
 
+## A server read by SSH
+
+- `over_ssh` of `core/vm-test/steps.py` names each read in the log as it begins, then with its seconds: a red of `lando`
+  stood mute for 317 s.
+- One connection carries every read of a start. A login took 0.15 s of the 0.16 of a short read, for 121 reads, and the
+  slowest runner seen was 12 times slower or more. So a new login is tried once a start, not at each read.
+- `ServerAliveInterval` ends in 20 s a read on a machine that is gone. Without it, one caught by the power cut waited
+  the 180 s of `ANSWER`: in 12 of 15 runs of `lando` and `r2d2` in CI, by their length.
+- So `lando` takes 335 s on a PC, from 484. On that runner, where 950 did not end it, 560 to 660 (reckoned).
+
 ## Open points
 
 - A job that starts later than its 5 minutes: no test is near today; the tightest is the benchmark `disks-server`, with
