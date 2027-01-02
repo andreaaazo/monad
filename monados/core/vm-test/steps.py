@@ -15,6 +15,7 @@ from queue import Empty
 from typing import TYPE_CHECKING
 
 from keyboard import TRACED, wait_for_keyboard
+from rest import LEAST, rests
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -864,7 +865,8 @@ def main(
         machine.start(allow_reboot=True)
         read, get_in = enter(machine, host)
         get_in()
-        wrong = compare(read, always)
+        wrong = rests(read, machine.log, ROOT) if host.memory == LEAST else []
+        wrong += compare(read, always)
         if host.desktop:
             wrong += compare(read, LEAN | FONTS)
             wrong += open_desktop(machine, read, host.person)
