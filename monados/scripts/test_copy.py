@@ -1358,6 +1358,14 @@ class DevicesTest(Keeping):
         self.ends(0, "The copy is whole", answers=(TYPED,))
         self.assertEqual(f"{change} {words}\n\n{STICK}", self.git(*shown))
 
+    def test_no_git_works_on_behind_the_copy(self) -> None:
+        self.begin_history()
+        self.git("config", "maintenance.geometric-repack.auto", "-1")
+        self.git("config", "maintenance.autoDetach", "false")
+        self.ends(0, "The copy is whole")
+        packs = self.work / "state/history/objects/pack"
+        self.assertEqual([], list(packs.iterdir()))
+
     def test_a_key_that_another_device_named_gets_no_copy(self) -> None:
         self.introduce_with_history(self.begin_history())
         device = self.folder / STICK

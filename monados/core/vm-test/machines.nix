@@ -75,6 +75,7 @@ in
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
       ../../tests/keyboard.py
+      ../../tests/rest.py
       ../../tests/sizes.py
     ])
   ];
