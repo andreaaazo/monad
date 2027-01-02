@@ -314,7 +314,7 @@ in
     });
   };
 
-  testReadsWithNoQueueOfItsOwnOnlyOverTwoFastDisks = {
+  testReadsWithNoQueueOfItsOwnOnlyOverAMirror = {
     expr =
       let
         queues =
@@ -341,12 +341,12 @@ in
         disk-1 = [ ];
       };
       alone = {
-        system = [ ];
-        fast = [ ];
+        system = [ "--perf-no_read_workqueue" ];
+        fast = [ "--perf-no_read_workqueue" ];
       };
       partnered = {
-        system = [ ];
-        fast = [ ];
+        system = [ "--perf-no_read_workqueue" ];
+        fast = [ "--perf-no_read_workqueue" ];
       };
     };
   };

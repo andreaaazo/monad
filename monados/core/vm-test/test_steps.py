@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from collections import UserList
 from contextlib import contextmanager, nullcontext
+from dataclasses import replace
 from itertools import count
 from pathlib import Path
 from queue import Empty
@@ -73,7 +74,7 @@ def started(
         desktop=desktop,
         key=key,
         ssh="ssh",
-        memory=2048,
+        memory=4096,
         asks=asks,
     )
 
@@ -461,6 +462,27 @@ class Checking(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(told_by(host, right(host), get_in), "nothing")
                 self.assertEqual(get_in.call_count, 2)
+
+    def test_the_least_machine_rests_before_anyone_works_on_it(self) -> None:
+        host = replace(HOSTS["cloud"], memory=2048)
+        answer, asked = right(host), []
+
+        def read(name: str, command: str) -> str:
+            asked.append(name)
+            return answer(name, command)
+
+        with mock.patch.object(
+            steps, "rests", side_effect=lambda *_: asked.append("rest") or ["!"]
+        ) as rested:
+            self.assertEqual(told_by(host, read), "!")
+        rested.assert_called_once_with(read, mock.ANY, steps.ROOT)
+        self.assertEqual(asked[0], "rest")
+
+    def test_only_the_least_machine_is_left_to_rest(self) -> None:
+        with mock.patch.object(steps, "rests") as rested:
+            told = told_by(HOSTS["server"], right(HOSTS["server"]))
+        rested.assert_not_called()
+        self.assertEqual(told, "nothing")
 
     def test_a_host_that_is_another_after_a_reboot_ends_the_test(self) -> None:
         identities = iter(["of before", "of after"])

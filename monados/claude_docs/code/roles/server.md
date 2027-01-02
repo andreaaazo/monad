@@ -49,7 +49,7 @@ The description of `monad.host.role.server` names each with what it pays for, an
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
 | the clock right 5.2 s after a start, not 0.3; an hour lost while it runs, in half a day (ADR 0269) | waits for the user |
-| about 160 MiB more in use with two fast disks, 224 with 32 GiB; with a hard disk as partner 380 to 806, past the 256 (computed) | waits for the user |
+| about 160 MiB more in use, 224 with 32 GiB; with a hard disk as partner 266 to 354, eight fast ones 676, past the 256 (computed) | waits for the user |
 
 ## What it does not stop
 

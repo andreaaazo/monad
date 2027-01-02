@@ -305,11 +305,12 @@ class Unit(Trial):
             },
         )
 
-    def test_the_three_shares_are_every_part_and_have_none_in_common(
+    def test_the_four_shares_are_every_part_and_have_none_in_common(
         self,
     ) -> None:
         for share, parts, asks in (
-            ("builds", BUILDS, ["#lib.builds"]),
+            ("builds", BUILDS[1:], ["#lib.builds"]),
+            ("longest", BUILDS[:1], ["#lib.builds"]),
             ("nix", [*NIX], ["#lib.tests"]),
             ("python", SUITES, []),
         ):
@@ -600,6 +601,13 @@ class ListOfBuilds(Trial):
             "\nunit: error: test-disks-cards: its fault: whole\n", self.said
         )
 
+    def test_with_no_list_each_share_of_the_builds_is_red(self) -> None:
+        self.environment["BUILDS_OF_NIX"] = "[ ]"
+        for share in ("builds", "longest"):
+            with self.subTest(share):
+                self.assertEqual(self.ends(1, {"lib.builds"}, share), [])
+                (self.work / "ran").unlink()
+
     def test_with_no_list_of_builds_it_is_red_and_the_rest_runs(self) -> None:
         for builds in ('throw "broken"', "[ ]"):
             with self.subTest(builds):
@@ -647,7 +655,7 @@ esac
         self.assertEqual(self.warned(600, "true"), [])
         self.assertRegex(
             self.told,
-            rf"\nunit: {len(BUILDS)} parts in \d+ s, the longest: "
+            rf"\nunit: {len(BUILDS) - 1} parts in \d+ s, the longest: "
             r"[2-9] s test-installer, [1-8] s cloud, \d s test-\S+\n",
         )
 
