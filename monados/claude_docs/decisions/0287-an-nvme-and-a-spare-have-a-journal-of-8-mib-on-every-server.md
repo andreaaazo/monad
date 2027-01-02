@@ -16,8 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 dm-integrity keeps in RAM the journal of each leg, the part of an array on one disk: 64 MiB by the kernel. ADR 0253 gave 8
 with two fast disks alone, of any kind. It says that no table measures the system beside a partner: **false**, "One NVMe and
-its partner, an HDD" writes the programs on it. Its trial of 32 MiB left that leg at 8. A lone disk changes its size only by
-installing again.
+its partner, an HDD" writes the programs on it. A lone disk changes its size only by installing again.
 
 ## Drivers
 
@@ -27,9 +26,9 @@ installing again.
 
 ## Options
 
-Over 64 on each leg, median and lowest run; MiB past plain NixOS, computed.
+Over 64 on each leg, median and lowest run.
 
-| NVMe and its partner, a hard disk | 2: programs, large file (53210090940, four runs) | 3: two disks; eight |
+| NVMe and its partner, a hard disk | 2: programs, large file (53210090940, four runs) | 3, computed MiB past plain: two disks; eight |
 | --- | --- | --- |
 | 64 and 64, status quo | 1 | 379; 806 |
 | 8 and 8 | 0.51 (0.47), 0.72 (0.60) | 153; 241 |
@@ -42,7 +41,7 @@ Over 64 on each leg, median and lowest run; MiB past plain NixOS, computed.
 ## Decision
 
 - Chosen: 8 MiB on every NVMe and every spare. A hard disk or an SSD in use keeps the kernel's.
-- Why: on 2, only the hard disk's size counts. It loses on 3.
+- Why: on 2, hard disks, one or two, lose up to half with 8, an NVMe nothing. It loses on 3.
 - With an NVMe in use, the encryption above a mirror has no read queue.
 - Details: `claude_docs/code/modules/disks/format.md`.
 
@@ -54,12 +53,12 @@ Over 64 on each leg, median and lowest run; MiB past plain NixOS, computed.
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A leg of 64 does not enter an array born at 8 | 64 MiB of room (ADR 0278) | `disks-joined`, by size; `disks-partner`, on an array that runs |
+| A leg of 64 and an array born at 8 | 64 MiB of room (ADR 0278) | `disks-joined`, by size; `disks-partner`, on an array that runs |
 | A spare on a hard disk takes a fast disk's place | the new disk takes it back | until then, "8 and 8" |
 
 ## Confirmation
 
-- The unit test of each kind in each place; `disks-true-keys` and `disks-halves` read the kernel; `disks-server`.
+- The unit test of each kind; `disks-true-keys` and `disks-halves` read the kernel; `disks-server`.
 
 ## Critique
 
@@ -68,11 +67,12 @@ Over 64 on each leg, median and lowest run; MiB past plain NixOS, computed.
 ## Consequences
 
 - **S18 stays broken with a partner**, by 10 MiB with two disks, 98 with eight; and by eight fast hard disks or SSDs, 676.
-- A lone NVMe reads a large file at 0.92 of before, and a small read waits 0.83 (53183973736, twelve pairs). On an EPYC 9V45,
-  with no limits yet, one run read it at 0.794 of plain NixOS, past the common 0.80 (53218480254).
-- A disk that becomes the partner gets its size, as it joins only blank.
+- With a partner programs are written at 0.93 of before, 0.83 in one pair; the limits judge one of three (53218480254).
+- A lone NVMe reads a large file at 0.92 of before, a small read waits 0.83 (53183973736). On an EPYC 9V45, not judged, one run
+  read at 0.794 of plain NixOS, past the common 0.80.
+- A disk joins only blank, so a new partner gets its size.
 
 ## Revisit when
 
 - After the release (53219529146): a SATA SSD at 8 writes as at 64 (1.14, 1.00). 56 on the partner fits S18 with two
-  disks and holds programs (1.02, one run 0.86); unproved for a large file, as 32 held it too.
+  disks and holds programs (1.02, one run 0.86); its large file unproved.
