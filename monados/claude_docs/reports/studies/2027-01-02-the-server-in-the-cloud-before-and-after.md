@@ -60,6 +60,7 @@ past a limit.
 | --- | --- | --- |
 | The two queues of the encryption | without them small writes +8%, synced ones -8%, and -38 to -51% in four of twelve; 53171790747 | short of the rule set before |
 | An update that gives way to services | at low weight 3.5 times as long, at idle no end in 15 minutes; 53146648635 | a login gains nothing |
+| Memory kept for who enters | with a leak 7.3 s and 7.3, 7.8 and 7.2; 53206680214 | the limit holds without it: at home alone |
 | The menu of 30 seconds | 25 s a restart, where NixOS takes 5 | a web console is slow to open |
 | A login from 200 ms away | 1.64 s, equal 1.65; 53155863671 | 7.5 round trips of SSH itself |
 | Writes at rest | 178 to 306 KiB a minute, plain 27 to 34; 53153809778 | the same with the guard stopped |

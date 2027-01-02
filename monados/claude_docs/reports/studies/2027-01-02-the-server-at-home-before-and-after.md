@@ -32,7 +32,7 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 | A service beside the monthly scrub keeps | 17% of its work | all, at half of the disk's speed (#862) | not measured | | 1 pair | the scrub, twice as long | every block read each month | 53183327320 |
 | Enter with disk, build and memory scarce, a hard disk | 9.1, 8.4 s at worst | not touched | not measured | none | 1 pair | no build ends in 250 s | nobody refused | 53146982116 |
 | A service leaks 50 MiB/s, a hard disk: nobody gets in for | 68, 103 s | **31, 40** (#913) | not measured | -54%, -61% | 2 pairs; 37, 40 in two more | **past the 20 s of ADR 0252** | the kernel ends the leak alone | 53161049657, 53194286719 |
-| The same with memory kept for who enters | 34, 38 s | **22**, 18: NOT IN MAIN | not measured | -36%, -54% | 2 pairs | **24, 35 s with data that do not shrink** | the same | 53217713692 |
+| The same with memory kept for who enters | 34, 38 s | **22**, 18: NOT IN MAIN | not measured | -36%, -54% | 2 pairs | **24, 35 s with data that do not shrink**; 25 to 50 MiB at rest | the same | 53217713692 |
 | The image that installs it | 2268 MiB | 2038 (#778, #779) | not measured | -10% | a size | firmware 400, NVIDIA 339 | installed from it, both times | 53164750986 |
 
 ## Measured with a command, or computed
@@ -63,7 +63,7 @@ runs on one machine of CI. **Bold**: worse, or past a limit.
 | Writes at rest, all disks | 3.9 MiB a minute, plain 0.03; 53153804916 | each flush closes sections of the journals |
 | A rebuild | a service keeps 23 and 25% of its work; 53146985587 | slower is longer on one copy |
 | systemd's limit on mounts once it runs | ten times as quick, the first command does not move; 53188304304 | nobody waits for what it holds |
-| The greetings as one program | 79 to 82 ms less; 53150602790 | its fault would silence three |
+| The greetings as one program | 79 ms less; 53150602790 | its fault silences three |
 
 ## Thrown away
 
