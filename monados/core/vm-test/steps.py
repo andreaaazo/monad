@@ -224,6 +224,20 @@ DISKS = {
         "active",
     ),
 }
+ENTRY = {
+    "memory-of-who-enters": (
+        (
+            "cd /sys/fs/cgroup && for each in init.scope user.slice"
+            " system.slice system.slice/dbus-broker.service"
+            " system.slice/sshd.service"
+            " system.slice/systemd-journald.service"
+            " system.slice/systemd-logind.service;"
+            " do echo $(($(cat $each/memory.min) / 1048576)); done"
+            " | paste --serial --delimiters=' '"
+        ),
+        "32 96 96 16 32 32 16",
+    ),
+}
 HEALTH = {
     "greeting": (
         (
@@ -839,6 +853,7 @@ def main(
     if host.key:
         always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
+        always |= ENTRY
         always |= DISKS | {
             "start-partitions-not-mounted": (
                 (

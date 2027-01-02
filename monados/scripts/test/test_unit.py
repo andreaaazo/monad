@@ -22,16 +22,17 @@ if TYPE_CHECKING:
 UNIT = Path(__file__).resolve().parent / "unit"
 SHARED = ("frame.bash", "pinned.bash")
 SUITES = (
-    "monados/benchmarks",
-    "monados/modules/one/benchmark",
-    "scripts/ci",
-    "tools/checks/scripts/go",
+    "monados/benchmarks/test_trial.py",
+    "monados/modules/one/benchmark/test_trial.py",
+    "scripts/ci/test_second.py",
+    "scripts/ci/test_trial.py",
+    "tools/checks/scripts/go/test_trial.py",
 )
 LEFT_OUT = (
-    "papers/source",
-    "tools/checks/scripts",
-    "tools/checks/scripts/toml",
-    "tools/maps/scripts",
+    "papers/source/test_trial.py",
+    "tools/checks/scripts/test_trial.py",
+    "tools/checks/scripts/toml/test_trial.py",
+    "tools/maps/scripts/test_trial.py",
 )
 BUILDS = (
     "test-monad-disks",
@@ -166,7 +167,6 @@ class Trial(unittest.TestCase):
         (self.work / "tmp").mkdir()
         for name in (*SUITES, *LEFT_OUT):
             self.suite(name)
-        self.write("scripts/ci/test_second.py", "")
         for name in ("monados/papers", "papers"):
             self.write(f"{name}/.gitattributes", "* -check\n")
         attributes = self.work / "git/attributes"
@@ -222,7 +222,7 @@ class Trial(unittest.TestCase):
         files = {
             file: str(self.work / file) for file in ("during", "found", "ran")
         }
-        self.write(f"{name}/test_trial.py", SUITE.format(name=name, **files))
+        self.write(name, SUITE.format(name=name, **files))
 
     def git(self, *arguments: str) -> None:
         git = shutil.which("git")
@@ -575,9 +575,10 @@ fi
         )
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
-        self.suite("monados/modules/new")
+        new = "monados/modules/new/test_trial.py"
+        self.suite(new)
         self.git("add", ".")
-        self.assertIn("monados/modules/new", self.ends(0, set()))
+        self.assertIn(new, self.ends(0, set()))
 
     def test_each_red_is_named_and_stops_no_other_part(self) -> None:
         for red in ({part} for part in PARTS):

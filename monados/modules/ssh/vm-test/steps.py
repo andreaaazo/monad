@@ -597,6 +597,40 @@ def expect_nothing_unused(server: QemuMachine, person: str) -> None:
     expect_no_virtual_machines(server, person)
 
 
+def expect_in_from_one_version_to_another(
+    server: QemuMachine, clients: Clients, address: str
+) -> None:
+    other, owner = clients.machine, clients.near[0]
+    account = f"{clients.person}@{address}"
+    kept = (
+        "cd /sys/fs/cgroup/system.slice;"
+        " for each in dbus-broker sshd systemd-journald systemd-logind;"
+        " do cat $each.service/memory.min; done"
+        " | paste --serial --delimiters=,"
+    )
+    other.succeed(
+        f"systemd-run --unit=held ssh -n {QUIET} -i /etc/key -b {owner}"
+        f" {account} sleep infinity"
+    )
+    server.wait_until_succeeds("pgrep --full '^sleep infinity$'", timeout=WAIT)
+    for version, amounts in (
+        ("/specialisation/before", "0,0,0,0"),
+        ("", "16777216,33554432,33554432,16777216"),
+    ):
+        server.succeed("logger of-this-version")
+        server.succeed(SWITCH.format(version))
+        found = ssh(other, owner, account, kept)
+        expect(f"the memory of who enters in {version!r}", found, amounts)
+        other.succeed("systemctl is-active held")
+    other.succeed("systemctl stop held")
+    lines = server.succeed(
+        "logger of-this-version && journalctl --sync"
+        " && journalctl --boot --quiet --output=cat --grep '^of-this-version$'"
+        " | wc --lines"
+    )
+    expect("the lines of the journal", lines.strip(), "3")
+
+
 def expect_only_the_person(clients: Clients, server: str) -> None:
     other, person, owner = clients.machine, clients.person, clients.near[0]
     account = f"{person}@{server}"
@@ -828,6 +862,7 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
         expect_one_door(server, other, address)
     expect_in_during_the_floods_of_a_house(clients, here[0])
     expect_awake(server)
+    expect_in_from_one_version_to_another(server, clients, here[0])
 
     switch(server, clients, "/specialisation/port")
     expect_only_the_near(clients, here)
