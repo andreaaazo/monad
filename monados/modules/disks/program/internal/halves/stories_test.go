@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,gosec,govet,maintidx,varnamelen // A seed must replay its story.
+//nolint:goconst,godoclint,gosec,govet,varnamelen // A seed must replay its story.
 package halves_test
 
 import (

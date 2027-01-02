@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx // As in link.go.
+//nolint:gosec // As in link.go.
 package tunnel
 
 import (

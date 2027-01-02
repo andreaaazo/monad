@@ -5,7 +5,7 @@
 // Package notice holds what the folder has to say to its owner: one line for
 // each thing that waits for them. A look writes them all again.
 //
-//nolint:gosec,maintidx // The names are of this program, and each error says them.
+//nolint:gosec // The names are of this program, and each error says them.
 package notice
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Declared names the layout, and the version comes with it.
+//nolint:wrapcheck // Declared names the layout, and the version comes with it.
 package sets
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each error says what it stops.
+//nolint:wrapcheck // Each error says what it stops.
 package main
 
 import (

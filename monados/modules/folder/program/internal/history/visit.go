@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // As in history.go.
+//nolint:gosec,wrapcheck // As in history.go.
 package history
 
 import (

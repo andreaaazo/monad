@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gocognit,goconst,maintidx,paralleltest,testpackage,wrapcheck // Fixtures; tell is parallel.
+//nolint:gocognit,goconst,paralleltest,testpackage,wrapcheck // Fixtures; tell is parallel.
 package tunnel
 
 import (

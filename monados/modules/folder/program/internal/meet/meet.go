@@ -5,7 +5,7 @@
 // Package meet makes this device and the others of its owner visit each other: each takes
 // what the others give, and nobody writes on another.
 //
-//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
+//nolint:gosec,wrapcheck // The names are of this program, and each error says them.
 package meet
 
 import (

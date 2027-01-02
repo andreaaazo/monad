@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step stays explicit, and each error names its command.
+//nolint:wrapcheck // Each error names its command.
 package sets
 
 import (

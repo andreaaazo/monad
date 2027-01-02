@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,gosec,maintidx,wrapcheck // Names and fixtures are the specification.
+//nolint:cyclop,gocognit,gosec,wrapcheck // Names and fixtures are the specification.
 package place_test
 
 import (

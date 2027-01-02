@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each program is named, and explain wraps the failure of ssh.
+//nolint:wrapcheck // explain wraps the failure of ssh.
 package remote
 
 import (

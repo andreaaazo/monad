@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each step stays explicit; the work says why it failed.
+//nolint:wrapcheck // The work says why it failed.
 package remote
 
 import (

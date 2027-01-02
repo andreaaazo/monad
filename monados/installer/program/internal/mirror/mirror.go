@@ -5,8 +5,6 @@
 // Package mirror reads what mdadm says of a copy of a mirror. Which copies may be opened together
 // it never says: mdadm does not tell a copy that went on beside a spare from one merely left
 // behind.
-//
-//nolint:maintidx // Each reading stays beside the rule that uses it.
 package mirror
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each fact has one function, and each error names what it read.
+//nolint:wrapcheck // Each error names what it read.
 package sets
 
 import (

@@ -4,8 +4,6 @@
 
 // Package sets reads from the kernel, with no privilege, whether each set of the
 // server is whole, gives a disk to them, and keeps when their blocks were read.
-//
-//nolint:maintidx // Each fact is read by one explicit function.
 package sets
 
 import (

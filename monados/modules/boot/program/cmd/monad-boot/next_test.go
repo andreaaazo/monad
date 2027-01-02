@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,godoclint,gosec,maintidx // Names and fixtures are the specification.
+//nolint:funlen,godoclint,gosec // Names and fixtures are the specification.
 package main
 
 import (

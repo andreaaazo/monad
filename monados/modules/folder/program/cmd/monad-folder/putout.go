@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:err113,gosec,maintidx,wrapcheck // As in main.go, with words for the owner.
+//nolint:err113,gosec,wrapcheck // As in main.go, with words for the owner.
 package main
 
 import (

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each kind of a JSON value is explicit, and each error says all.
+//nolint:wrapcheck // Each error says all.
 package remote
 
 import (

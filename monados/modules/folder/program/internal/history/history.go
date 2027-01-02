@@ -6,7 +6,7 @@
 // owner has their own branch, to read and to write by hand; the others are given
 // Shared alone, where each change is signed by the device that made it.
 //
-//nolint:gosec,maintidx,wrapcheck // Git and the settings name what they are about.
+//nolint:gosec,wrapcheck // Git and the settings name what they are about.
 package history
 
 import (

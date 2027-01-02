@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // A seed must replay its story.
+//nolint:goconst,gosec // A seed must replay its story.
 package look_test
 
 import (

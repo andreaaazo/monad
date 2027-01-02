@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each fact names itself when it does not read.
+//nolint:wrapcheck // Each fact names itself when it does not read.
 package main
 
 import (

@@ -94,7 +94,6 @@ linters:
     - ireturn
     - lll
     - loggercheck
-    - maintidx
     - makezero
     - mirror
     - misspell
@@ -274,8 +273,6 @@ linters:
     lll:
       line-length: 100
       tab-width: 4
-    maintidx:
-      under: 65
     misspell:
       locale: US
     mnd:

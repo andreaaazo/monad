@@ -5,7 +5,7 @@
 // Package turn lets one program at a time change the disks of a server, or the version that
 // runs on it. The kernel takes a turn back from a program that ended, however it ended.
 //
-//nolint:gosec,maintidx,wrapcheck // The files are its own, and the kernel's errors name them.
+//nolint:gosec,wrapcheck // The files are its own, and the kernel's errors name them.
 package turn
 
 import (

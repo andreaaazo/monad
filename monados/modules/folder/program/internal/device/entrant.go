@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each refusal has its own words, and a sum never fails.
+//nolint:wrapcheck // Each refusal has its own words, and a sum never fails.
 package device
 
 import (

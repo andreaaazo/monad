@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // What a disk holds is read by one explicit function each.
+//nolint:wrapcheck // Each error names the disk.
 package machine
 
 import (

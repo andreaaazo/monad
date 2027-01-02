@@ -7,8 +7,6 @@
 // it found comes after. With --newest it gives the legs that wrote last, and exits 65 when another
 // one may hold writes that they lack. It opens those files and nothing else, and prints their
 // names.
-//
-//nolint:maintidx // The command line stays linear and explicit.
 package main
 
 import (

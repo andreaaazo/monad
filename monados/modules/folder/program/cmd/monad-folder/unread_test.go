@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // Names and fixtures.
+//nolint:goconst,gosec // Names and fixtures.
 package main
 
 import (

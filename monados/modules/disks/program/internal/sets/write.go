@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:dogsled,maintidx,wrapcheck // Each step has one function, and each error names its command.
+//nolint:dogsled,wrapcheck // Each error names its command.
 package sets
 
 import (

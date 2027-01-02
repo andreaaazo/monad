@@ -5,7 +5,7 @@
 // Package command runs the programs of the ISO, and keeps in a log what they
 // print.
 //
-//nolint:maintidx,wrapcheck // Each way to run a program stays explicit; failure names the program.
+//nolint:wrapcheck // failure names the program.
 package command
 
 import (
