@@ -109,6 +109,8 @@ Three speeds, so each new test has its place (the user decided):
   and nothing after `choose` would stop its release.
 - It asks three times what GitHub does not answer, and reads the jobs of a run, a cancelled one too,
   only when they can change the answer (compared with reading all, on each history of four runs).
+  It reads 30 jobs a page: of a run tried three times, 243 jobs, GitHub answered a page of 100 with a
+  502 in five tries of five, and a page of 30 in none of two (2027-01-02).
 - A commit red, running or not tested does not keep back the one before. When `stable` is
   there, Publish is skipped; when no commit is green, or each one after `stable` waits for
   its speed, Choose fails: known within a week.
