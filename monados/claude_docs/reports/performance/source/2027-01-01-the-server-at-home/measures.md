@@ -114,3 +114,15 @@ ours before, run by run. With a partner: programs 0.93, 1.06, 0.83; a large file
 
 Against plain NixOS no cell is past a limit that judges it. On the EPYC 9V45, with no limits of its own, one run read a large file at 0.794 with one NVMe, past the common 0.80; on the
 code before, one read it at 0.841 with two, past 0.85.
+
+## The read queue with one NVMe alone
+
+Run 53141334433, twelve runs, five processors: the same stack with the queue off over itself with the queue on, the journal unchanged.
+
+| Journal, MiB | Wait of a small read | Large file read |
+| --- | --- | --- |
+| 8 | 0.90 (0.86 to 0.99) | 0.93 (0.83 to 1.00) |
+| 4 | 0.91 (0.88 to 1.01) | 0.96 (0.91 to 1.08) |
+
+The journal alone, 8 over 64 with the queue on: 1.00 (0.99 to 1.02) and 0.99 (0.93 to 1.05). Both changes together over 64 with the queue: 0.90 (0.85 to 0.98) and 0.90 (0.78 to
+1.05). On the real module only both together were run.

@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Memory at rest broke its budget, unseen: 612 MiB over plain NixOS with eight disks, not 256; 520 were journals.
 - A small read waits 11% more than on plain NixOS, not twice: the page had a slow clock.
-- Power on to SSH: 26 s with eight disks, of 120.
+- Power on to SSH: 26 s of 120.
 - Worth the most: 1, 2, 4.
 
 ## Environment and method
@@ -65,15 +65,15 @@ System on two disks, twelve runs, five processors. "Equal": btrfs RAID1. Last co
 Weights: gain and resilience 3, readability 2, effort 1.
 
 1. **A journal of 8 MiB on each NVMe and each spare.** 520 MiB become 68 on eight disks; no cut of 40 halves a block. Runner-up, 8 everywhere: a hard disk in use writes programs at 0.51 to 0.60, so it keeps 64. Residual, past 256: 10 MiB with a partner, 98 with six more disks, 420 with eight hard disks. ADRs 0278, 0287. M; proof: `disks-true-keys`, `disks-partner`, `disks-server`.
-2. **No read queue above a mirror with an NVMe.** A small read waits 9% less, its p99 18%. Runner-up, no write queue either: a large file −39% on btrfs RAID1. S; proof: `disks-server`.
+2. **No read queue above a mirror with an NVMe.** A small read waits 9% less, its p99 18%. On one NVMe alone, off over on: the wait 0.90, a large read 0.93: small reads chosen. Runner-up, no write queue either: a large file −39% on btrfs RAID1. S; proof: `disks-server`.
 3. **The whole role beside an equal NixOS.** Run as a trial: 156 MiB past plain with 1. Kept as `whole-role.patch`, back once `bench:server` is over 20 away.
 4. **`disks-server` by a true clock.** ADR 0274. M.
 5. **One monthly read at a time, and room beside it.** A scrub takes 200 MB/s at most: without, a service kept 0.17 of its work. S; proof: `disks-scrubbed`.
 
 ## Next
 
-- systemd holds the mounts of a start for 2.2 s: in work.
-- After the release: the read queue of a lone NVMe, measured alone: a large read pays 6 to 10%; 8 MiB on a lone SATA SSD; 56 on a partner (ADR 0287).
+- systemd holds the mounts of a start 2.2 s.
+- After the release: that queue alone, on the real module; 8 MiB on a lone SATA SSD; 56 on a partner (ADR 0287).
 
 ## Already the best
 

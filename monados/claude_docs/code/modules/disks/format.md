@@ -34,6 +34,8 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
 - With an NVMe in use LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`); an `ssd` has none already:
   dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
   else was measured. disko writes the flag in the header; `cryptsetup refresh --persistent --allow-discards` takes it away (read, not tried).
+  - With one NVMe alone it is a choice of `manager-monados`, small reads over large ones: off over on, a small read waits 0.90
+    and a large file is read at 0.93 (53141334433, journal of 8 MiB, twelve runs, on layers built by hand).
 - disko's script brings two things that do nothing here, so a workaround, `script.nix`: disko's own `_scripts`, for
   every role, with other packages:
   - the wrapper of nixpkgs' `writers/scripts.nix` brings gcc, 285 MiB on the ISO (measured), for arguments that
