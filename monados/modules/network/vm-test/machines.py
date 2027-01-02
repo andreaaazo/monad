@@ -101,8 +101,10 @@ def expect_the_wifi_to_hide(server: QemuMachine) -> None:
     join = "iwctl --passphrase correct-horse station wlan0 connect cafe"
     held = "ip -6 -oneline address show dev wlan0 scope link"
     server.succeed(
+        "systemctl stop iwd",
         f"echo 0 >{KERNEL}/default/use_tempaddr",
         "modprobe mac80211_hwsim radios=2",
+        "systemctl start iwd",
     )
     for ready in (
         f"test $(grep --line-regexp 2 {hidden} | wc --lines) -eq 2",
