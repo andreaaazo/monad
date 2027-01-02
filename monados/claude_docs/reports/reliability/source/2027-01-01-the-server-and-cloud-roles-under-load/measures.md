@@ -14,8 +14,8 @@ The machines are the whole roles on their own disks, held by QEMU: the cloud at 
 disk at 120 and 200, 4 GiB; two fast ones at 5000 and 200, 4 GiB. A hard disk so held has no seeks.
 
 To run one again: apply `load.patch` on `b101372a`, write the setting in `roles/benchmark/load/tried` and the phases in `parts`, and
-start the workflow on the two commits. The monthly reads are in `monthly.patch`, on the form of the trial before, with the part
-`monthly`.
+start the workflow on the two commits. The monthly reads are the part `monthly` of `monthly.patch`, which was made
+on `9d8b8d88`, a commit of the trial that no branch need keep: on `load.patch` it goes by hand.
 
 ## Measures worth keeping
 
